@@ -1,9 +1,18 @@
+<!-- index.html -->
 <!DOCTYPE html>
 <html>
-    <head>
-        <link rel="stylesheet" href=".css">
-    </head>
-    <body>
-        <script src=".js"></script>
-    </body>
+  <head>
+    <title>Socket.IO Test</title>
+    <script src="/socket.io/socket.io.js"></script>
+  </head>
+  <body>
+    <h1>Socket.IO Test</h1>
+    <script>
+      const socket = io(); // create a new Socket.IO client
+
+      socket.on('connectionTest', (data) => { // listen for the 'connectionTest' event
+        console.log(data.message); // should log "Connection successful!"
+      });
+    </script>
+  </body>
 </html>
