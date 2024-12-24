@@ -1,44 +1,54 @@
 //frontDesk.js
 
-/* This route will handle requests related to the Front Desk Interface, such as:
-Viewing upcoming race sessions.
-Adding, removing, or editing races and drivers. */
+/* Front Desk Interface
+handle viewing upcoming race sessions,
+adding, removing or editing races and drivers */
 
 const express = require('express');
+const {
+    addRaceSession,
+    getAllRaceSessions, 
+    deleteRaceSession,
+    editRaceSession,
+  } = require('../models/raceSessions');
+
 const router = express.Router();
 
-let raceSession = []; // temporary data saving
-
 router.get('/', (req, res) => { // main view to all race sessions
-    res.json({ // response
+    const sessions = getAllRaceSessions();
+    res.json({ 
         message: 'Front Desk - Upcoming Races', 
-        races: raceSession, 
+        races: sessions, 
     });
 });
 
 router.post('/add', (req, res) => { // add new race session
     const { sessionName, drivers } = req.body; // get data from request body
     if (!sessionName || !Array.isArray(drivers)) { // check if data is valid
-        return res.status(400).json({ message: 'Invalid session data' }); // response
+        return res.status(400).json({ error: 'Invalid session data' }); // response
     }
 
-    const newSession = { // create new race session
-        id: raceSession.length + 1, // generate id
-        sessionName, 
-        drivers,
-    };
-    raceSession.push(newSession); // add new race session to array
+    const newSession = addRaceSession(sessionName, drivers); // add new session
     res.json({ message: `Race session ${id} added successfully`, newSession }); // response
     });
 
 router.delete('/:id', (req, res) => { // delete race session
     const { id } = req.params; // get id from request params
-    const index = raceSession.findIndex((session) => session.id == id); // find index of race session
-    if (index === -1) { // if race session not found
-        return res.status(404).json({ error: 'Race session not found' }); // response
+    const deletedSession = deleteRaceSession(Number(id));
+    if (!deletedSession) {
+        return res.status(404).json({ error: 'Race session not found' });
     }
-    raceSession.splice(index, 1); // remove race session from array
-    res.json({ message: 'Race session ${id} deleted successfully' }); // response
+        res.json({ message: `Race session ${id} deleted successfully` }); // response
 });
 
-module.exports = router;
+router.put('/:id', (req, res) => { // edit race session
+    const { id } = req.params;
+    const updates = req.body; // get updates from request body
+    const updatedSession = editRaceSession(Number(id), updates);
+    if (!updatedSession) { 
+      return res.status(404).json({ error: 'Race session not found' });
+    }
+    res.json({ message: `Race session ${id} updated successfully`, updatedSession });
+  });
+
+module.exports = router; // export the router for use in the main app

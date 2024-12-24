@@ -6,11 +6,14 @@ const { Server } = require('socket.io');
 require('dotenv').config();
 
 const frontDeskRoutes = require('./routes/frontDesk'); // import route modules
-const raceControlRoutes = require('./routes/raceControl'); 
+const { router: raceControlRoutes, attachSocketIO } = require('./routes/raceControl'); 
 
 const app = express(); 
 const server = http.createServer(app);
 const io = new Server(server); // Initialize Socket.IO
+
+
+attachSocketIO(io); 
 
 app.use(express.static('../frontend/public')); // serve static files
 
@@ -23,7 +26,7 @@ app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'
 
 io.on('connection', (socket) => { // test real-time communication
   console.log('A client connected:', socket.id);
-  socket.emit('connectionTest', { message: 'Connection successful!' });
+  //socket.emit('connectionTest', { message: 'Connection successful!' });
 
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
@@ -31,4 +34,7 @@ io.on('connection', (socket) => { // test real-time communication
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+server.listen(PORT, () => {
+  const host = 'http://localhost';
+  console.log(`Server running at ${host}:${PORT}`);
+});

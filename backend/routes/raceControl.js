@@ -1,11 +1,13 @@
 //raceControl.js
 
-/*This route will handle requests related to the Race Control Interface, such as:
-Managing race modes (Safe, Hazard, Danger, Finish).
-Starting or ending a race session. */
+/*Race Control Interface
+managing race modes, starting or ending a race session */
 
-const express = require('express'); 
+const express = require('express');
+const { startTimer, stopTimer, getTimer } = require('../models/timer');
+
 const router = express.Router(); 
+let ioInstance = null; // socket.IO instance
 
 let currentRace = { // temporary data saving, will be replaced with actual race data
   mode: 'Safe', // default race mode
@@ -13,6 +15,9 @@ let currentRace = { // temporary data saving, will be replaced with actual race 
   drivers: [], // list of drivers
 };
 
+function attachSocketIO(io) {// attach Socket.IO instance
+  ioInstance = io;
+}
 
 router.get('/', (req, res) => { // route to get the current race state
   res.json({ 
@@ -21,15 +26,27 @@ router.get('/', (req, res) => { // route to get the current race state
   });
 });
 
-router.post('/mode', (req, res) => { // route to update the race mode
-  const { mode } = req.body; // get mode from request body
-  const validModes = ['Safe', 'Hazard', 'Danger', 'Finish']; // valid race modes
-  if (!validModes.includes(mode)) { // check if mode is valid
-    return res.status(400).json({ error: 'Invalid race mode' }); 
-  }
+router.post('/start', (req, res) => { 
+  const { duration } = req.query || {}; // get the duration from the query string
+  const raceDuration = duration || currentRace.timer; // use the duration or the current timer
 
-  currentRace.mode = mode; // update race mode
-  res.json({ message: 'Race mode updated', mode }); 
+  startTimer( 
+    raceDuration, 
+    (remainingTime) => { // update the ui with the remaining time
+      currentRace.timer = remainingTime; 
+      if (ioInstance) ioInstance.emit('timerUpdate', remainingTime); // send the update to the client
+    },
+    () => {
+      if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
+    }
+  );
+
+  res.json({ message: 'Timer started', timer: raceDuration }); 
 });
 
-module.exports = router;
+router.post('/stop', (req, res) => { 
+  stopTimer(); 
+  res.json({ message: 'Timer stopped' });
+});
+
+module.exports = { router, attachSocketIO };
