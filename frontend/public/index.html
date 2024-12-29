@@ -1,20 +1,30 @@
 <!-- index.html -->
 <!DOCTYPE html>
-<html>
-  <head>
-    <title>Socket.IO Test</title>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beachside Racetrack</title>
     <script src="/socket.io/socket.io.js"></script>
+    <link rel="stylesheet" href="styles/index.css">
   </head>
   <body>
     <h1>Welcome to Beachside Racetrack</h1>
     <nav>
-        <a href="/front-desk">Front Desk</a><br>
-        <a href="/race-control">Race Control</a><br>
-        <a href="/lap-line-tracker">Lap-Line Tracker</a><br><br>
-        <a href="/leader-board">Leader Board</a><br>
-        <a href="/next-race">Next Race</a><br>
-        <a href="/leaderboard">Race Countdown</a><br>
-        <a href="/race-flag">Flag</a><br>
+      <h2>Employee interface</h2>
+      <ul>
+          <li><a href="/front-desk">Front Desk</a></li>
+          <li><a href="/race-control">Race Control</a></li>
+          <li><a href="/lap-line-tracker">Lap Line Tracker</a></li>
+      </ul>
+
+      <h2>Public screens</h2>
+      <ul>
+          <li><a href="/leader-board">Leader Board</a></li>
+          <li><a href="/next-race">Next Race</a></li>
+          <li><a href="/race-countdown">Race Countdown</a></li>
+          <li><a href="/race-flag">Flag</a></li>
+      </ul>
     </nav>
     <script>
       const socket = io(); // create a new Socket.IO client
