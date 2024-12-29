@@ -1,20 +1,30 @@
-import express from 'express';
+//index.js
+
+const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 require('dotenv').config();
 
+const { attachSocketIO } = require("./models/raceSessions");
+const frontDeskRoutes = require('./backend/routes/frontDesk'); // import route modules
+
 const app = express(); 
 const server = http.createServer(app);
-const io = new Server(server); // Initialize Socket.IO
+const io = new Server(server); 
 
-app.use(express.static('public')); // middleware serving static files for frontend
+
+attachSocketIO(io); 
+
+app.use(express.json());
+
+app.use('/front-desk', frontDeskRoutes);
 
 // defining routes as placeholders for interfaces
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
-app.get('/front-desk', (req, res) => res.send('Front Desk Interface'));
 app.get('/race-control', (req, res) => res.send('Race Control Interface'));
 app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'));
 
+app.use(express.static('public'));
 
 io.on('connection', (socket) => { // test real-time communication
   console.log('A client connected:', socket.id);
@@ -26,4 +36,7 @@ io.on('connection', (socket) => { // test real-time communication
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+server.listen(PORT, () => {
+  const host = 'http://localhost';
+  console.log(`Server running at ${host}:${PORT}`);
+});

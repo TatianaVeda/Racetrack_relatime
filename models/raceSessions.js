@@ -4,14 +4,25 @@
 adding, editing, deleting, retrieving sessions */
 
 const raceSessions = []; // Array to store race sessions
+let ioInstance = null; 
+
+function attachSocketIO(io) {
+  ioInstance = io;
+}
 
 function addRaceSession(sessionName, drivers) {
   const newSession = { // create a new session object
     id: raceSessions.length + 1, // generate a unique ID
     sessionName, 
     drivers, // array of drivers names
+    status: 'pending',
   };
   raceSessions.push(newSession); // add the new session to the array
+  
+  if (ioInstance) {
+    ioInstance.emit('raceAdded', newSession);
+  }
+
   return newSession; 
 }
 
@@ -21,10 +32,15 @@ function getAllRaceSessions() {
 
 function deleteRaceSession(id) {
   const index = raceSessions.findIndex((session) => session.id === id); // find the index of the session
-  if (index !== -1) { // if the session is found
-    return raceSessions.splice(index, 1)[0]; // remove the session and return it
+  if (index !== -1) return null; // if the session is found
+  
+  const [deletedSession] = raceSessions.splice(index, 1);
+
+  if (ioInstance) {
+    ioInstance.emit('raceDeleted', { id: deletedSession.id });
   }
-  return null; // if the session is not found
+
+  return deletedSession;
 }
 
 function editRaceSession(id, updates) {
@@ -32,6 +48,11 @@ function editRaceSession(id, updates) {
   if (!session) return null; 
 
   Object.assign(session, updates); // merge updates into the session
+  
+  if (ioInstance) {
+    ioInstance.emit('raceUpdated', session);
+  }
+
   return session;
 }
 
@@ -40,4 +61,5 @@ module.exports = { // export the functions for use in other modules
   getAllRaceSessions, 
   deleteRaceSession,
   editRaceSession,
+  attachSocketIO,
 };

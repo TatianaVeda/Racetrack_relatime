@@ -10,7 +10,7 @@ const {
     getAllRaceSessions, 
     deleteRaceSession,
     editRaceSession,
-  } = require('../models/raceSessions');
+  } = require('../../models/raceSessions');
 
 const router = express.Router();
 
@@ -29,8 +29,8 @@ router.post('/add', (req, res) => { // add new race session
     }
 
     const newSession = addRaceSession(sessionName, drivers); // add new session
-    res.json({ message: `Race session ${id} added successfully`, newSession }); // response
-    });
+    res.json({ message: `Race session ${newSession.id} added successfully`, newSession }); // response
+});
 
 router.delete('/:id', (req, res) => { // delete race session
     const { id } = req.params; // get id from request params
