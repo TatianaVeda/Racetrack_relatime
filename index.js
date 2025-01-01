@@ -14,19 +14,23 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server); 
 
+app.use(express.json()); //always before route handlers
+
+const accessControl = require('./backend/middleware/accessControl');
+
+const frontDeskKey = process.env.FRONT_DESK_KEY; // protect frontDesk with a key
+app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
+
+const raceControlKey = process.env.RACE_CONTROL_KEY;
+app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
+
 attachSocketIO(io);
 attachSocketIORaceControl(io);
 
-app.use(express.json());
-
-app.use('/front-desk', frontDeskRoutes);
-app.use('/race-control', raceControlRoutes);
-
-// defining routes as placeholders for interfaces
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'));
 
-app.use(express.static(path.join(__dirname, '../frontend/public')));
+app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
 
 io.on('connection', (socket) => { // test real-time communication
   console.log('A client connected:', socket.id);
