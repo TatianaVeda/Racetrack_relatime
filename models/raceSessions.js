@@ -32,7 +32,7 @@ function getAllRaceSessions() {
 
 function deleteRaceSession(id) {
   const index = raceSessions.findIndex((session) => session.id === id); // find the index of the session
-  if (index !== -1) return null; // if the session is found
+  if (index !== -1) return null; // if the session is not found
   
   const [deletedSession] = raceSessions.splice(index, 1);
 

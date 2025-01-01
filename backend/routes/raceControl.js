@@ -27,7 +27,7 @@ router.get('/', (req, res) => { // route to get the current race state
 });
 
 router.post('/start', (req, res) => { 
-  const { duration } = req.query || {}; // get the duration from the query string
+  const { duration } = req.body || {}; // get the duration from the query string
   const raceDuration = duration || currentRace.timer; // use the duration or the current timer
 
   startTimer( 
@@ -47,6 +47,11 @@ router.post('/start', (req, res) => {
 router.post('/stop', (req, res) => { 
   stopTimer(); 
   res.json({ message: 'Timer stopped' });
+});
+
+router.get('/timer', (req, res) => {
+  const timerValue = getTimer(); // get the current timer value
+  res.json({ message: 'Current timer value', timer: timerValue });
 });
 
 module.exports = { router, attachSocketIO };
