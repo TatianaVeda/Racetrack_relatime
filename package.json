@@ -5,7 +5,7 @@
     "http": "^0.0.1-security",
     "socket.io": "^4.8.1"
   },
-  "name": "backend",
+  "name": "racetrack",
   "version": "1.0.0",
   "main": "index.js",
   "devDependencies": {
