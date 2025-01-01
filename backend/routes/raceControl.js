@@ -27,7 +27,7 @@ router.get('/', (req, res) => { // route to get the current race state
 });
 
 router.post('/start', (req, res) => { 
-  const { duration } = req.body || {}; // get the duration from the query string
+  const { duration } = req.body || {}; // get the duration from the request body
   const raceDuration = duration || currentRace.timer; // use the duration or the current timer
 
   startTimer( 
