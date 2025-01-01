@@ -10,7 +10,7 @@ const {
     getAllRaceSessions, 
     deleteRaceSession,
     editRaceSession,
-  } = require('../../models/raceSessions');
+  } = require('../models/raceSessions');
 
 const router = express.Router();
 

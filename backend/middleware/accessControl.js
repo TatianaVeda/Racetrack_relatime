@@ -1,10 +1,16 @@
 //accessControl.js
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const failedAttempts = {}; //failed attemtps per ip
 
 const accessControl = (requiredKey) => {
   return async (req, res, next) => {
     const accessKey = req.headers['x-access-key']; // get the access key from the request headers
+    const clientIP = req.ip; // get the client's ip address
+
+    if (!(failedAttempts in failedAttempts)) {
+      failedAttempts[clientIP] = 0; //always inisialised as 0
+    }
 
     if (!accessKey) { //missing key
       await delay(2000); // delay for 2 seconds
@@ -12,8 +18,16 @@ const accessControl = (requiredKey) => {
     }
 
     if (accessKey !== requiredKey) { //invalid key
-      await delay(2000); 
+      failedAttempts[clientIP] += 1; //safe increment
+      const delayMs = failedAttempts[clientIP] * 100; //dynamic delay
+
+      console.log(`Failed attempts from ${clientIP}: ${failedAttempts[clientIP]}`);
+      await delay(delayMs); 
       return res.status(403).json({ error: 'Invalid access key.' });
+    }
+
+    if (failedAttempts[clientIP]) {
+      delete failedAttempts[clientIP];
     }
 
     next(); //valid key

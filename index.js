@@ -6,7 +6,7 @@ const { Server } = require('socket.io');
 require('dotenv').config();
 const path = require('path');
 
-const { attachSocketIO } = require("./models/raceSessions");
+const { attachSocketIO } = require("./backend/models/raceSessions");
 const frontDeskRoutes = require('./backend/routes/frontDesk'); // import route modules
 const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./backend/routes/raceControl');
 
