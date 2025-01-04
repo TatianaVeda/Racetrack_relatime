@@ -6,9 +6,9 @@ const { Server } = require('socket.io');
 require('dotenv').config();
 const path = require('path');
 
-const { attachSocketIO } = require("./backend/models/raceSessions");
-const frontDeskRoutes = require('./backend/routes/frontDesk'); // import route modules
-const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./backend/routes/raceControl');
+const { attachSocketIO } = require("./src/models/raceSessions");
+const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
+const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 
 const app = express(); 
 const server = http.createServer(app);
@@ -16,7 +16,7 @@ const io = new Server(server);
 
 app.use(express.json()); //always before route handlers
 
-const accessControl = require('./backend/middleware/accessControl');
+const accessControl = require('./src/middleware/accessControl');
 
 const frontDeskKey = process.env.FRONT_DESK_KEY; // protect frontDesk with a key
 app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
