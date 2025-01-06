@@ -12,14 +12,14 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" exact component={HomePage} />
-        <Route path="/front-desk" component={FrontDesk} />
-        <Route path="/race-control" component={RaceControl} />
-        <Route path="/lap-line-tracker" component={LapLineTracker} />
-        <Route path="/leader-board" component={LeaderBoard} />
-        <Route path="/next-race" component={NextRace} />
-        <Route path="/race-countdown" component={RaceCountdown} />
-        <Route path="/race-flag" component={RaceFlag} />
+      <Route path="/" element={<HomePage />} />
+        <Route path="/front-desk" element={<FrontDesk />} />
+        <Route path="/race-control" element={<RaceControl />} />
+        <Route path="/lap-line-tracker" element={<LapLineTracker />} />
+        <Route path="/leader-board" element={<LeaderBoard />} />
+        <Route path="/next-race" element={<NextRace />} />
+        <Route path="/race-countdown" element={<RaceCountdown />} />
+        <Route path="/race-flag" element={<RaceFlag />} />
       </Routes>
     </Router>
   );
