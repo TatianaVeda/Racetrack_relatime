@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Route, Switch } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import FrontDesk from './pages/FrontDesk';
 import RaceControl from './pages/RaceControl';
@@ -11,7 +11,7 @@ import RaceFlag from './pages/RaceFlag';
 function App() {
   return (
     <Router>
-      <Switch>
+      <Routes>
         <Route path="/" exact component={HomePage} />
         <Route path="/front-desk" component={FrontDesk} />
         <Route path="/race-control" component={RaceControl} />
@@ -20,7 +20,7 @@ function App() {
         <Route path="/next-race" component={NextRace} />
         <Route path="/race-countdown" component={RaceCountdown} />
         <Route path="/race-flag" component={RaceFlag} />
-      </Switch>
+      </Routes>
     </Router>
   );
 }
