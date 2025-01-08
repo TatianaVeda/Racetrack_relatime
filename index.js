@@ -42,6 +42,7 @@ io.on('connection', (socket) => { // test real-time communication
 });
 
 const PORT = process.env.PORT || 5000;
+console.log("gjggo loool", process.env.PORT);
 server.listen(PORT, () => {
   const host = 'http://localhost';
   console.log(`Server running at ${host}:${PORT}`);

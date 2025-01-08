@@ -8,6 +8,8 @@ const accessControl = (requiredKey) => {
     const accessKey = req.headers['x-access-key']; // get the access key from the request headers
     const clientIP = req.ip; // get the client's ip address
 
+    console.log('Access Control Middleware: Checking Access Key...');
+
     if (!(failedAttempts in failedAttempts)) {
       failedAttempts[clientIP] = 0; //always inisialised as 0
     }

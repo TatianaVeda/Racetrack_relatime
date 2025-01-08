@@ -5,6 +5,7 @@ handle viewing upcoming race sessions,
 adding, removing or editing races and drivers */
 
 const express = require('express');
+const accessControl = require('../middleware/accessControl');
 const {
     addRaceSession,
     getAllRaceSessions, 
@@ -13,6 +14,11 @@ const {
   } = require('../models/raceSessions');
 
 const router = express.Router();
+
+const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';
+console.log("wat", process.env.REACT_APP_API_URL);
+
+router.use(accessControl(FRONT_DESK_KEY));
 
 router.get('/', (req, res) => { // main view to all race sessions
     const sessions = getAllRaceSessions();
