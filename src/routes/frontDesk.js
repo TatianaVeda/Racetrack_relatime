@@ -16,7 +16,6 @@ const {
 const router = express.Router();
 
 const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';
-console.log("wat", process.env.REACT_APP_API_URL);
 
 router.use(accessControl(FRONT_DESK_KEY));
 
