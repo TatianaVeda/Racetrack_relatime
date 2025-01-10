@@ -10,7 +10,7 @@ const FrontDesk = () => {
   useEffect(() => {
     axios.get(process.env.REACT_APP_API_URL + '/front-desk', {
         headers: {
-          'x-access-key': process.env.FRONT_DESK_KEY
+          'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY
         }
       })
       .then((response) => {
