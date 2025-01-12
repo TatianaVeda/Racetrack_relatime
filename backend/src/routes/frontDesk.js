@@ -15,11 +15,14 @@ const {
 
 const router = express.Router();
 
+<<<<<<< HEAD
 const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';
 console.log("Backend API URL:", process.env.API_URL);
 
 router.use(accessControl(FRONT_DESK_KEY));
 
+=======
+>>>>>>> 6930233 (removed accesskey from frontDesk.js, it is alreafy handed in index.js., made two .env files, with prefix REACT_APP_ for frontend)
 router.get('/', (req, res) => { // main view to all race sessions
     const sessions = getAllRaceSessions();
     res.json({ 
