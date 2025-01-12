@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate  } from 'react-router-dom';
 import AccessKeyPrompt from '../components/AccessKeyPrompt';
 
 const HomePage = () => {
   const [selectedPage, setSelectedPage] = useState(null); // Tracks the selected page for access key prompt
   const [accessGranted, setAccessGranted] = useState(false); // Tracks if access has been granted
+  const navigate = useNavigate(); // Initialize the navigation hook
 
   const handleAccessGranted = () => {
     setAccessGranted(true); // When key is correct, grant access
+    navigate(selectedPage); // Navigate to the selected page
   };
 
   const handleAccessDenied = () => {
