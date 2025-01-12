@@ -1,0 +1,40 @@
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const failedAttempts = {}; // Track failed attempts per IP
+
+const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
+//app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
+
+const accessControl = (requiredKey) => {
+  return async (req, res, next) => {
+    const accessKey = req.headers['x-access-key']; // Access key from headers
+    const clientIP = req.ip; // Client's IP address
+
+    console.log('Access Control Middleware: Checking Access Key...');
+
+    if (!failedAttempts[clientIP]) {
+      failedAttempts[clientIP] = 0; // Initialize failed attempts
+    }
+
+    if (!accessKey) { // Handle missing key
+      await delay(2000); // Delay for 2 seconds
+      return res.status(401).json({ error: 'Access key is missing.' });
+    }
+
+    if (accessKey !== requiredKey) { // Handle invalid key
+      failedAttempts[clientIP] += 1;
+
+      const delayMs = Math.min(failedAttempts[clientIP] * 100, 5000); // Cap delay at 5 seconds
+      console.log(`Failed attempts from ${clientIP}: ${failedAttempts[clientIP]}`);
+      await delay(delayMs);
+      return res.status(403).json({ error: 'Invalid access key.' });
+    }
+
+    if (failedAttempts[clientIP]) {
+      delete failedAttempts[clientIP]; // Reset failed attempts on success
+    }
+
+    next(); // Continue to the next middleware/handler
+  };
+};
+
+module.exports = accessControl;
