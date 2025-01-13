@@ -35,5 +35,5 @@
       "last 1 safari version"
     ]
   },
-  "proxy": "http://localhost:5000"
+  "proxy": "http://localhost:5000" //allows the React development server (on port 3000) to proxy API requests to the backend server on port 5000.
 }

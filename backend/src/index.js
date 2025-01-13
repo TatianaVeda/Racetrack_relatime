@@ -12,7 +12,7 @@ const app = express();
 
 // Set up CORS
 app.use(cors({
-  origin: 'http://localhost:3000', // React dev server
+  origin: 'http://localhost:5000', // React dev server
   credentials: true,
 }));
 
