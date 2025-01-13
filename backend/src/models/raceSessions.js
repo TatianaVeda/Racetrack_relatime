@@ -10,6 +10,10 @@ function attachSocketIO(io) {
   ioInstance = io;
 }
 
+function emitEvent(eventName, data) { // emit an event to all connected clients
+  if (ioInstance) ioInstance.emit(eventName, data); // if the socket.io instance is available
+}
+
 function addRaceSession(sessionName, drivers) {
   const newSession = { // create a new session object
     id: raceSessions.length + 1, // generate a unique ID
@@ -19,10 +23,7 @@ function addRaceSession(sessionName, drivers) {
   };
   raceSessions.push(newSession); // add the new session to the array
   
-  if (ioInstance) {
-    ioInstance.emit('raceAdded', newSession);
-  }
-
+  emitEvent('raceAdded', newSession); // emit the event to all connected clients
   return newSession; 
 }
 
@@ -31,15 +32,12 @@ function getAllRaceSessions() {
 }
 
 function deleteRaceSession(id) {
-  const index = raceSessions.findIndex((session) => session.id === id); // find the index of the session
-  if (index !== -1) return null; // if the session is not found
+  const index = raceSessions.findIndex(session => session.id === id); // find the index of the session
+  if (index === -1) return null; // if the session is not found
   
   const [deletedSession] = raceSessions.splice(index, 1);
 
-  if (ioInstance) {
-    ioInstance.emit('raceDeleted', { id: deletedSession.id });
-  }
-
+  emitEvent('raceDeleted', { id: deletedSession.id });
   return deletedSession;
 }
 
@@ -48,11 +46,7 @@ function editRaceSession(id, updates) {
   if (!session) return null; 
 
   Object.assign(session, updates); // merge updates into the session
-  
-  if (ioInstance) {
-    ioInstance.emit('raceUpdated', session);
-  }
-
+  emitEvent('raceUpdated', session);
   return session;
 }
 

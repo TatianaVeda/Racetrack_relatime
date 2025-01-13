@@ -1,4 +1,4 @@
-//raceControl.js
+//backend/src/routes/raceControl.js
 
 /*Race Control Interface
 managing race modes, starting or ending a race session */
@@ -9,31 +9,25 @@ const { startTimer, stopTimer, getTimer } = require('../models/timer');
 const router = express.Router(); 
 let ioInstance = null; // socket.IO instance
 
-let currentRace = { // temporary data saving, will be replaced with actual race data
-  mode: 'Safe', // default race mode
-  timer: 600, // default timer, seconds
-  drivers: [], // list of drivers
-};
-
 function attachSocketIO(io) {// attach Socket.IO instance
   ioInstance = io;
-}
+ }
 
 router.get('/', (req, res) => { // route to get the current race state
+  const races = getAllRaceSessions(); // fetch current race sessions
   res.json({ 
     message: 'Race Control - Current Race State', 
-    race: currentRace, 
+    races, 
   });
 });
 
 router.post('/start', (req, res) => { 
   const { duration } = req.body || {}; // get the duration from the request body
-  const raceDuration = duration || currentRace.timer; // use the duration or the current timer
+  const raceDuration = devMode ? 60 : duration || 600;  
 
   startTimer( 
     raceDuration, 
     (remainingTime) => { // update the ui with the remaining time
-      currentRace.timer = remainingTime; 
       if (ioInstance) ioInstance.emit('timerUpdate', remainingTime); // send the update to the client
     },
     () => {
