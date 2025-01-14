@@ -1,6 +1,6 @@
 {
   "dependencies": {
-<<<<<<< HEAD
+    "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "http": "^0.0.1-security",
@@ -10,7 +10,7 @@
   },
   "name": "racetrack",
   "version": "1.0.0",
-  "main": "src/index.js",
+  "main": "index.js",
   "devDependencies": {
     "@types/express": "^5.0.0",
     "jest": "^29.7.0",
@@ -18,14 +18,10 @@
   },
   "scripts": {
     "test": "jest",
-    "start": "node src/index.js"
+    "start": "node index.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": ""
-=======
-    "socket.io-client": "^4.8.1"
-  }
->>>>>>> df67319 (moved backend to one folder (again :)), now backend log seems to look for accesskey)
 }

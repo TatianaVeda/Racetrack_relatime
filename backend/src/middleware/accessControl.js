@@ -38,11 +38,12 @@ const accessControl = (requiredKey) => {
 
     const accessKey = req.headers['x-access-key']; // get the access key from the request headers
     const clientIP = req.ip; // get the client's ip address
-
     console.log('Access Control Middleware: Checking Access Key...');
-
-    if (!(clientIP in failedAttempts)) {
-      failedAttempts[clientIP] = 0; //always inisialised as 0
+    console.log('Received Key:', accessKey);
+    console.log('Expected Key:', requiredKey);
+    
+    if (!Object.hasOwn(failedAttempts, clientIP)) { //property checks
+      failedAttempts[clientIP] = 0;
     }
 
     if (!accessKey) { //missing key
@@ -52,6 +53,7 @@ const accessControl = (requiredKey) => {
     }
 
     if (accessKey !== requiredKey) { //invalid key
+      console.warn(`Access denied for client: ${clientIP}. Received: ${accessKey}, Expected: ${requiredKey}`);
       failedAttempts[clientIP] += 1; //safe increment
       const delayMs = failedAttempts[clientIP] * 100; //dynamic delay
 
@@ -70,7 +72,7 @@ const accessControl = (requiredKey) => {
 =======
       delete failedAttempts[clientIP];
     }
-
+    console.log(`Access granted for client: ${clientIP}`);
     next(); //valid key
 >>>>>>> df67319 (moved backend to one folder (again :)), now backend log seems to look for accesskey)
   };

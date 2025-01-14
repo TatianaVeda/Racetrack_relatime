@@ -4,21 +4,40 @@ import axios from 'axios';
 const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
   const [accessKey, setAccessKey] = useState('');
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+
+
+  const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setLoading(true);
+    console.log('Headers Sent:', {
+      'x-access-key': accessKey,
+    });
+    
+    console.log('Access Key from Input:', accessKey);
+    console.log('API Request URL:', `${apiUrl}${endpoint}`);
 
     // Send the key to the backend for validation
     axios
-      .get(`${process.env.REACT_APP_API_URL}${endpoint}`, {
+      .get(`${apiUrl}${endpoint}`, {
         headers: { 'x-access-key': accessKey },
       })
       .then(() => {
         onAccessGranted(); // Call parent function to grant access
       })
       .catch((error) => {
+        if (error.response) {
+          console.error('Response Error:', error.response.data);
+          console.error('Status Code:', error.response.status);
+        } else {
+          console.error('Error Message:', error.message);
+        }
         setMessage('Access denied. Invalid key.');
-        console.error(error);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
@@ -32,7 +51,9 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
           value={accessKey}
           onChange={(e) => setAccessKey(e.target.value)}
         />
-        <button type="submit">Submit</button>
+        <button type="submit" disabled={loading}>
+          {loading ? 'Submitting...' : 'Submit'}
+        </button>
       </form>
       {message && <p>{message}</p>}
     </div>

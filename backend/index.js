@@ -1,4 +1,4 @@
-//\racetrack\src\index.js
+//\racetrack\backend\index.js
 
 const express = require('express');
 const http = require('http');
@@ -7,25 +7,30 @@ require('dotenv').config();
 const path = require('path');
 const cors = require('cors');
 
+console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
 // Initialize Express app first
 const app = express();
 
-// Set up CORS
-app.use(cors({
-  origin: 'http://localhost:3000', // React dev server
+const corsOptions = {
+  origin: 'http://localhost:3000', // Allow frontend origin
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Allowed HTTP methods
+  allowedHeaders: ['Content-Type', 'x-access-key'], // Allowed headers
   credentials: true,
-}));
+};
 
-const { attachSocketIO } = require("./models/raceSessions");
-const frontDeskRoutes = require('./routes/frontDesk'); // import route modules
-const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./routes/raceControl');
+app.use(cors(corsOptions)); // Apply CORS middleware
+
+const { attachSocketIO } = require("./src/models/raceSessions");
+const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
+const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 
 const server = http.createServer(app);
 const io = new Server(server); 
 
 app.use(express.json()); //always before route handlers
+app.use(express.urlencoded({ extended: true }));
 
-const accessControl = require('./middleware/accessControl');
+const accessControl = require('./src/middleware/accessControl');
 
 // Apply access control middleware
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
