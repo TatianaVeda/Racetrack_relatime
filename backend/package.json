@@ -1,5 +1,6 @@
 {
   "dependencies": {
+<<<<<<< HEAD
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "http": "^0.0.1-security",
@@ -23,4 +24,8 @@
   "author": "",
   "license": "ISC",
   "description": ""
+=======
+    "socket.io-client": "^4.8.1"
+  }
+>>>>>>> df67319 (moved backend to one folder (again :)), now backend log seems to look for accesskey)
 }
