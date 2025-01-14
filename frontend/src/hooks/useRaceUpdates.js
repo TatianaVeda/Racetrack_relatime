@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
-const socket = io('http://localhost:5000'); //WebSocket (io) should connect to the backend running on port 5000
+const socket = io('http://localhost:3000');
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]); 

@@ -2,7 +2,6 @@
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const failedAttempts = {}; //failed attemtps per ip
-const MAX_DELAY = 5000; //cap of 5s
 
 const accessControl = (requiredKey) => {
   return async (req, res, next) => {
@@ -12,8 +11,8 @@ const accessControl = (requiredKey) => {
 
     console.log('Access Control Middleware: Checking Access Key...');
 
-    if (!Object.hasOwn(failedAttempts, clientIP)) { //property checks
-      failedAttempts[clientIP] = 0;
+    if (!(clientIP in failedAttempts)) {
+      failedAttempts[clientIP] = 0; //always inisialised as 0
     }
 
     if (!accessKey) { //missing key
