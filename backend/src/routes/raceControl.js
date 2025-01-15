@@ -35,6 +35,8 @@ router.get('/', (req, res) => { // route to get the current race state
   });
 });
 
+const VALID_MODES = ['Safe', 'Danger', 'Finish']; //race modes
+
 router.post('/current', (req, res) => {
   const { raceId } = req.body;
   if (!raceId) return res.status(400).json({ error: 'Race ID is required.' });
@@ -46,10 +48,13 @@ router.post('/current', (req, res) => {
   res.json({ message: 'Current race set successfully.', currentRace });
 });
 
-// Update the race mode
-router.post('/mode', (req, res) => {
+router.post('/mode', (req, res) => { // update the race mode
   const { mode } = req.body;
   if (!mode) return res.status(400).json({ error: 'Race mode is required.' });
+
+  if (!VALID_MODES.includes(mode)) {
+    return res.status(400).json({ error: `Invalid mode. Supported modes are: ${VALID_MODES.join(', ')}.` });
+  }
 
   const result = updateRaceMode(mode);
   if (result.error) return res.status(400).json({ error: result.error });
@@ -58,8 +63,7 @@ router.post('/mode', (req, res) => {
   res.json({ message: `Race mode updated to ${mode}.`, currentRace: result });
 });
 
-// Fetch the current race mode
-router.get('/mode', (req, res) => {
+router.get('/mode', (req, res) => { // fetch the current race mode
   const currentRace = getCurrentRace();
   if (!currentRace) return res.status(404).json({ error: 'No active race.' });
 
