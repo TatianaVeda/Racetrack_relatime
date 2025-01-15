@@ -7,42 +7,42 @@ require('dotenv').config();
 const path = require('path');
 const cors = require('cors');
 const devMode = process.env.DEV_MODE === 'true';
-console.log('Backend DEV_MODE:', devMode);
 
+console.log('Backend DEV_MODE:', devMode);
 console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
 
 const app = express();
 
+const accessControl = require('./src/middleware/accessControl');
+
 const corsOptions = {
-  origin: 'http://localhost:3000', // sllow only the frontend to connect
+  origin: 'http://localhost:3000', // allow only the frontend to connect
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // allowed HTTP methods
   allowedHeaders: ['Content-Type', 'x-access-key'], // allowed HTTP headers
   credentials: true,
 };
 
 app.use(cors(corsOptions)); // apply CORS middleware
+app.use(express.json()); //always before route handlers
+app.use(express.urlencoded({ extended: true }));
 
-const { attachSocketIO } = require("./src/models/raceSessions");
+const { attachSocketIO: attachSocketIORaceSessions } = require("./src/models/raceSessions");
 const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
-const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
+const { createRaceControlRouter, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 
 const server = http.createServer(app);
 const io = new Server(server); 
 
-app.use(express.json()); //always before route handlers
-app.use(express.urlencoded({ extended: true }));
-
-const accessControl = require('./src/middleware/accessControl');
-
+attachSocketIORaceSessions(io);
+attachSocketIORaceControl(io);
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';// access control middleware
-app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
-
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
-app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 
-attachSocketIO(io);// attach Socket.IO
-attachSocketIORaceControl(io);
+const raceControlRoutes = createRaceControlRouter(devMode);
+
+app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
+app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'));

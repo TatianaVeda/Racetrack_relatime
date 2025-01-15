@@ -4,7 +4,19 @@
 managing race modes, starting or ending a race session */
 
 const express = require('express');
-const { startTimer, stopTimer, getTimer } = require('../models/timer');
+
+const {
+  startTimer,
+  stopTimer,
+  getTimer,
+} = require('../models/timer');
+
+const {
+  setCurrentRace,
+  updateRaceMode,
+  getCurrentRace,
+  getAllRaceSessions,
+} = require('../models/raceSessions');
 
 let ioInstance = null; // socket.IO instance
 
@@ -21,6 +33,37 @@ router.get('/', (req, res) => { // route to get the current race state
     message: 'Race Control - Current Race State', 
     races, 
   });
+});
+
+router.post('/current', (req, res) => {
+  const { raceId } = req.body;
+  if (!raceId) return res.status(400).json({ error: 'Race ID is required.' });
+
+  const currentRace = setCurrentRace(raceId);
+  if (!currentRace) return res.status(404).json({ error: 'Race not found.' });
+
+  if (ioInstance) ioInstance.emit('currentRaceUpdated', currentRace); // Notify clients
+  res.json({ message: 'Current race set successfully.', currentRace });
+});
+
+// Update the race mode
+router.post('/mode', (req, res) => {
+  const { mode } = req.body;
+  if (!mode) return res.status(400).json({ error: 'Race mode is required.' });
+
+  const result = updateRaceMode(mode);
+  if (result.error) return res.status(400).json({ error: result.error });
+
+  if (ioInstance) ioInstance.emit('raceModeUpdate', { mode }); // Notify clients
+  res.json({ message: `Race mode updated to ${mode}.`, currentRace: result });
+});
+
+// Fetch the current race mode
+router.get('/mode', (req, res) => {
+  const currentRace = getCurrentRace();
+  if (!currentRace) return res.status(404).json({ error: 'No active race.' });
+
+  res.json({ message: 'Current race mode fetched successfully.', mode: currentRace.mode });
 });
 
 router.post('/start', (req, res) => { 
@@ -53,4 +96,4 @@ router.get('/timer', (req, res) => {
 return router;
 }
 
-module.exports = { router, attachSocketIO };
+module.exports = { createRaceControlRouter, attachSocketIO };
