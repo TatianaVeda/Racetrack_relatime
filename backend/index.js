@@ -6,19 +6,21 @@ const { Server } = require('socket.io');
 require('dotenv').config();
 const path = require('path');
 const cors = require('cors');
+const devMode = process.env.DEV_MODE === 'true';
+console.log('Backend DEV_MODE:', devMode);
 
 console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
-// Initialize Express app first
+
 const app = express();
 
 const corsOptions = {
-  origin: 'http://localhost:3000', // Allow frontend origin
-  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Allowed HTTP methods
-  allowedHeaders: ['Content-Type', 'x-access-key'], // Allowed headers
+  origin: 'http://localhost:3000', // sllow only the frontend to connect
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // allowed HTTP methods
+  allowedHeaders: ['Content-Type', 'x-access-key'], // allowed HTTP headers
   credentials: true,
 };
 
-app.use(cors(corsOptions)); // Apply CORS middleware
+app.use(cors(corsOptions)); // apply CORS middleware
 
 const { attachSocketIO } = require("./src/models/raceSessions");
 const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
@@ -32,25 +34,21 @@ app.use(express.urlencoded({ extended: true }));
 
 const accessControl = require('./src/middleware/accessControl');
 
-// Apply access control middleware
-const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
+
+const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';// access control middleware
 app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
 
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
 app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 
-// Attach Socket.IO
-attachSocketIO(io);
+attachSocketIO(io);// attach Socket.IO
 attachSocketIORaceControl(io);
 
-// Basic routes
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'));
 
-// Serve static files
-app.use(express.static(path.join(__dirname, '../frontend/public')));
+app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
 
-// Socket.IO events
 io.on('connection', (socket) => {
   console.log('A client connected:', socket.id);
   socket.on('updateNeeded', () => {

@@ -19,13 +19,13 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
     console.log('Access Key from Input:', accessKey);
     console.log('API Request URL:', `${apiUrl}${endpoint}`);
 
-    // Send the key to the backend for validation
-    axios
+    
+    axios // sending the key to the backend for validation
       .get(`${apiUrl}${endpoint}`, {
         headers: { 'x-access-key': accessKey },
       })
       .then(() => {
-        onAccessGranted(); // Call parent function to grant access
+        onAccessGranted(); // call parent function to grant access
       })
       .catch((error) => {
         if (error.response) {

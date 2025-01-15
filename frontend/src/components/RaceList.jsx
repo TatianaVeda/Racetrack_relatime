@@ -4,7 +4,7 @@ import React from 'react';
 import useRaceUpdates from '../hooks/useRaceUpdates';
 
 function RaceList() {
-  const races = useRaceUpdates(); 
+  const races = useRaceUpdates();  // using the custom hook
 
   return ( 
     <div>

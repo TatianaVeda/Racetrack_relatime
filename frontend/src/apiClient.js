@@ -1,9 +1,9 @@
 import axios from 'axios';
 
-const apiClient = axios.create({
-  baseURL: process.env.REACT_APP_API_URL,
-  headers: {
-    'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+const apiClient = axios.create({ // create an Axios instance
+  baseURL: process.env.REACT_APP_API_URL, // send requests to the backend server
+  headers: { 
+    'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY, // send the access key
   },
 });
 

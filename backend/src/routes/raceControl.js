@@ -6,12 +6,14 @@ managing race modes, starting or ending a race session */
 const express = require('express');
 const { startTimer, stopTimer, getTimer } = require('../models/timer');
 
-const router = express.Router(); 
 let ioInstance = null; // socket.IO instance
 
 function attachSocketIO(io) {// attach Socket.IO instance
   ioInstance = io;
  }
+
+function createRaceControlRouter(devMode) {
+  const router = express.Router();
 
 router.get('/', (req, res) => { // route to get the current race state
   const races = getAllRaceSessions(); // fetch current race sessions
@@ -47,5 +49,8 @@ router.get('/timer', (req, res) => {
   const timerValue = getTimer(); // get the current timer value
   res.json({ message: 'Current timer value', timer: timerValue });
 });
+
+return router;
+}
 
 module.exports = { router, attachSocketIO };

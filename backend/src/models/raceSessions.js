@@ -3,7 +3,8 @@
 /*manage race session data,
 adding, editing, deleting, retrieving sessions */
 
-const raceSessions = []; // Array to store race sessions
+const raceSessions = [];
+let currentRace = null; //manage the active race state
 let ioInstance = null; 
 
 function attachSocketIO(io) {
@@ -50,10 +51,37 @@ function editRaceSession(id, updates) {
   return session;
 }
 
+function setCurrentRace(raceId, mode = 'Safe') {
+  const race = raceSessions.find((session) => session.id === raceId);
+  if (!race) return null;
+
+  currentRace = { ...race, mode, timer: 600 }; // a default timer of 10 minutes
+  emitEvent('currentRaceUpdated', currentRace);
+  return currentRace;
+}
+
+function updateRaceMode(mode) {
+  if (!currentRace) return { error: 'No active race to update.' }; 
+
+  const validModes = ['Safe', 'Hazard', 'Danger', 'Finish']; // valid race modes
+  if (!validModes.includes(mode)) return { error: 'Invalid race mode.' }; // if the mode is not valid
+
+  currentRace.mode = mode; 
+  emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
+  return currentRace; 
+}
+
+function getCurrentRace() {
+  return currentRace;
+}
+
 module.exports = { // export the functions for use in other modules
   addRaceSession, 
   getAllRaceSessions, 
   deleteRaceSession,
   editRaceSession,
+  setCurrentRace,
+  updateRaceMode,
+  getCurrentRace,
   attachSocketIO,
 };
