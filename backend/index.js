@@ -16,13 +16,13 @@ const io = new Server(server);
 
 app.use(express.json()); //always before route handlers
 
-const accessControl = require('./src/middleware/accessControl');
+const { accessControl } = require('./src/middleware/accessControl');
 
-const frontDeskKey = process.env.FRONT_DESK_KEY; // protect frontDesk with a key
-app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
+accessControl(app, {
+  '/front-desk': { key: process.env.FRONT_DESK_KEY, routes: frontDeskRoutes },
+  '/race-control': { key: process.env.RACE_CONTROL_KEY, routes: raceControlRoutes },
+});
 
-const raceControlKey = process.env.RACE_CONTROL_KEY;
-app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 
 attachSocketIO(io);
 attachSocketIORaceControl(io);
