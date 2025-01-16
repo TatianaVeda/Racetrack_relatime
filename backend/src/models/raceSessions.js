@@ -55,7 +55,15 @@ function setCurrentRace(raceId, mode = 'Safe') {
   const race = raceSessions.find((session) => session.id === raceId);
   if (!race) return null;
 
-  currentRace = { ...race, mode, timer: 600 }; // a default timer of 10 minutes
+  currentRace = { 
+    ...race,
+    mode, // default mode is 'safe'
+    timer: 600, // default timer, 10 mins
+    startTime: new Date().toISOString(), // logging the start time
+    endTime: null, // set the end time later
+    isRunning: true, // race is now active
+  };
+
   emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
 }
@@ -75,6 +83,19 @@ function getCurrentRace() {
   return currentRace;
 }
 
+function markRaceAsCompleted() {
+  if (!currentRace) return { error: 'No active race to complete.' };
+
+  currentRace.isRunning = false; 
+  currentRace.endTime = new Date().toISOString(); // log the end time
+  currentRace.status = 'completed'; // mark the race as completed
+
+  emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
+  const completedRace = currentRace; // save the completed race
+  currentRace = null; // reset the current race
+  return completedRace; 
+}
+
 module.exports = { // export the functions for use in other modules
   addRaceSession, 
   getAllRaceSessions, 
@@ -83,5 +104,6 @@ module.exports = { // export the functions for use in other modules
   setCurrentRace,
   updateRaceMode,
   getCurrentRace,
+  markRaceAsCompleted,
   attachSocketIO,
 };
