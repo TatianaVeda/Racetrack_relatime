@@ -29,12 +29,15 @@ app.use(express.urlencoded({ extended: true }));
 const { attachSocketIO: attachSocketIORaceSessions } = require("./src/models/raceSessions");
 const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
 const { createRaceControlRouter, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
+const leaderboardRoutes = require('./src/routes/leaderboard');
+const { attachSocketIO: attachSocketIOLeaderboard } = require('./src/models/leaderboard');
 
 const server = http.createServer(app);
 const io = new Server(server); 
 
 attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
+attachSocketIOLeaderboard(io);
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';// access control middleware
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
@@ -46,6 +49,7 @@ app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'));
+app.use('/leaderboard', leaderboardRoutes);
 
 app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
 

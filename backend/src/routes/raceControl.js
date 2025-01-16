@@ -16,6 +16,7 @@ const {
   updateRaceMode,
   getCurrentRace,
   getAllRaceSessions,
+  markRaceAsCompleted,
 } = require('../models/raceSessions');
 
 let ioInstance = null; // socket.IO instance
@@ -27,6 +28,8 @@ function attachSocketIO(io) {// attach Socket.IO instance
 function createRaceControlRouter(devMode) {
   const router = express.Router();
 
+const VALID_MODES = ['Safe', 'Danger', 'Finish']; //race modes
+
 router.get('/', (req, res) => { // route to get the current race state
   const races = getAllRaceSessions(); // fetch current race sessions
   res.json({ 
@@ -34,8 +37,6 @@ router.get('/', (req, res) => { // route to get the current race state
     races, 
   });
 });
-
-const VALID_MODES = ['Safe', 'Danger', 'Finish']; //race modes
 
 router.post('/current', (req, res) => {
   const { raceId } = req.body;
@@ -95,6 +96,35 @@ router.post('/stop', (req, res) => {
 router.get('/timer', (req, res) => {
   const timerValue = getTimer(); // get the current timer value
   res.json({ message: 'Current timer value', timer: timerValue });
+});
+
+router.post('/restart', (req, res) => { // restart the race timer
+  const currentRace = getCurrentRace();
+  if (!currentRace) return res.status(404).json({ error: 'No active race to restart.' });
+
+  const { duration } = req.body || {};
+  const raceDuration = devMode ? 60 : duration || 600;
+
+  startTimer(
+    raceDuration,
+    (remainingTime) => {
+      if (ioInstance) ioInstance.emit('timerUpdate', remainingTime);
+    },
+    () => {
+      if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
+    }
+  );
+
+  currentRace.timer = raceDuration;
+  res.json({ message: 'Timer restarted', timer: raceDuration });
+});
+
+router.post('/complete', (req, res) => { // mark the race as completed
+  const completedRace = markRaceAsCompleted();
+  if (!completedRace) return res.status(404).json({ error: 'No active race to complete.' });
+
+  if (ioInstance) ioInstance.emit('raceCompleted', completedRace);
+  res.json({ message: 'Race completed successfully.', completedRace });
 });
 
 return router;

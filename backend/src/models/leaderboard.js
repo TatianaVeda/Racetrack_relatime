@@ -1,0 +1,54 @@
+// backend/src/models/leaderboard.js
+
+let leaderboard = { 
+    laps: [], // array of lap entries
+  };
+  
+  let ioInstance = null;
+
+  function attachSocketIO(io) {
+    ioInstance = io;
+  }
+  
+  function emitEvent(eventName, data) {
+    if (ioInstance) ioInstance.emit(eventName, data);
+  }
+
+  function resetLeaderboard() {
+    leaderboard = { laps: [] };
+    emitEvent('leaderboardReset', leaderboard);
+
+  return leaderboard;
+  }
+  
+  function addLap(driver, car, lapTime) {
+    const entry = leaderboard.laps.find((lap) => lap.driver === driver && lap.car === car);
+    if (entry) {
+      entry.lapTimes.push(lapTime);
+      entry.fastestLap = Math.min(entry.fastestLap, lapTime);
+      entry.currentLap += 1;
+    } else {
+      leaderboard.laps.push({
+        driver,
+        car,
+        lapTimes: [lapTime],
+        fastestLap: lapTime,
+        currentLap: 1,
+      });
+    }
+    emitEvent('leaderboardUpdated', leaderboard);
+
+  return entry;
+}
+
+function getLeaderboard() {
+    return leaderboard;
+  }
+  
+  module.exports = {
+    resetLeaderboard,
+    addLap,
+    getLeaderboard,
+    attachSocketIO,
+  };
+  
