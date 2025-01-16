@@ -38,7 +38,7 @@ const accessControlMiddleware = (requiredKey) => {
   };
 };
 
-// Utility to apply middleware to specific routes
+// a utility to apply middleware to specific routes
 const accessControl = (app, routeConfigs) => {
   for (const [route, { key, routes }] of Object.entries(routeConfigs)) {
     app.use(route, accessControlMiddleware(key), routes);

@@ -6,26 +6,26 @@ const { Server } = require('socket.io');
 require('dotenv').config();
 const path = require('path');
 
+const { accessControl } = require('./src/middleware/accessControl');
 const { attachSocketIO } = require("./src/models/raceSessions");
 const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
 const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 
 const app = express(); 
 const server = http.createServer(app);
-const io = new Server(server); 
+const io = new Server(server, {
+  cors: {
+    origin: 'http://localhost:5000',
+    credentials: true,
+  },
+}); 
 
 app.use(express.json()); //always before route handlers
-
-const { accessControl } = require('./src/middleware/accessControl');
 
 accessControl(app, {
   '/front-desk': { key: process.env.FRONT_DESK_KEY, routes: frontDeskRoutes },
   '/race-control': { key: process.env.RACE_CONTROL_KEY, routes: raceControlRoutes },
 });
-
-
-attachSocketIO(io);
-attachSocketIORaceControl(io);
 
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'));
@@ -34,6 +34,8 @@ app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve st
 
 io.on('connection', (socket) => { // test real-time communication
   console.log('A client connected:', socket.id);
+  attachSocketIO(io,socket);
+  attachSocketIORaceControl(io, socket);
   socket.emit('connectionTest', { message: 'Connection successful!' });
 
   socket.on('disconnect', () => {
