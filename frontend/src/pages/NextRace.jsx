@@ -24,7 +24,7 @@ const NextRace = () => {
       {race ? (
         <div>
           <p><strong>Date:</strong> {new Date(race.date).toLocaleString()}</p>
-          <p><strong>Track:</strong> {race.track}</p>
+          
           <table>
             <thead>
               <tr>
