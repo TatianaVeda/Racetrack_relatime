@@ -1,4 +1,4 @@
-//frontDesk.js
+//backend/src/routes/frontDesk.js
 
 /* Front Desk Interface
 handle viewing upcoming race sessions,
@@ -57,4 +57,29 @@ router.put('/:id', (req, res) => { // edit race session
     res.json({ message: `Race session ${id} updated successfully`, updatedSession });
   });
 
+  const { assignCarsToDrivers } = require('../models/raceSessions'); // import assign cars
+
+  router.put('/assign-cars', (req, res) => {
+    const { raceId, assignments } = req.body;
+  
+    console.log('DEBUG: Received request for assign-cars');
+    console.log('DEBUG: Current raceSessions:', JSON.stringify(raceSessions, null, 2)); // Log the entire raceSessions array
+    console.log('DEBUG: Received raceId:', raceId);
+    console.log('DEBUG: Received assignments:', JSON.stringify(assignments, null, 2));
+  
+    if (!raceId || !assignments) {
+      return res.status(400).json({ error: 'Race ID and assignments are required.' });
+    }
+  
+    const result = assignCarsToDrivers(raceId, assignments);
+    if (result.error) {
+      console.error('DEBUG: Error in assignCarsToDrivers:', result.error);
+      return res.status(404).json({ error: result.error });
+    }
+  
+    console.log('DEBUG: Updated race:', JSON.stringify(result, null, 2));
+    res.json({ message: 'Car assignments updated successfully.', race: result });
+  });
+ 
+  
 module.exports = router; // export the router for use in the main app

@@ -16,14 +16,23 @@ function emitEvent(eventName, data) { // emit an event to all connected clients
 }
 
 function addRaceSession(sessionName, drivers) {
+  const assignedCars = drivers
+    .filter((driver) => driver.car !== null)
+    .map((driver) => driver.car); //assigned cars are unique
+  
+  if (new Set(assignedCars).size !== assignedCars.length) { // check for duplicates
+    throw new Error('Duplicate car assignments are not allowed.');
+  }
+
   const newSession = { // create a new session object
     id: raceSessions.length + 1, // generate a unique ID
     sessionName, 
     drivers, // array of drivers names
     status: 'pending',
   };
+
   raceSessions.push(newSession); // add the new session to the array
-  
+  console.log('DEBUG: Added raceSessions:', JSON.stringify(raceSessions, null, 2));
   emitEvent('raceAdded', newSession); // emit the event to all connected clients
   return newSession; 
 }
@@ -96,8 +105,18 @@ function markRaceAsCompleted() {
   return completedRace; 
 }
 
-function getNextRace() { //adding next race logic bellow
-  return raceSessions.find((session) => session.status === 'pending') || null;
+function getNextRace() { 
+  const nextRace = raceSessions.find((session) => session.status === 'pending');
+  if (!nextRace) return null;
+
+  const driverNames = nextRace.drivers; // unique drivers names
+  const uniqueNames = new Set(driverNames);
+  if (driverNames.length !== uniqueNames.size) {
+    console.error('Duplicate driver names detected in next race.');
+    return { error: 'Duplicate driver names are not allowed.' };
+  }
+
+  return nextRace;
 }
 
 function transitionToNextRace() {
@@ -118,7 +137,34 @@ function transitionToNextRace() {
   return currentRace;
 }
 
+function assignCarsToDrivers(raceId, assignments) {
+  console.log('DEBUG: Current raceSessions:', JSON.stringify(raceSessions, null, 2)); // Log all race sessions
+  console.log('DEBUG: Looking for raceId:', raceId);
+
+  const race = raceSessions.find((session) => session.id === raceId);
+  if (!race) {
+    console.error('DEBUG: Race session not found for ID:', raceId); // Log specific error
+    return { error: 'Race session not found' };
+  }
+
+  const assignedCars = assignments.map((a) => a.car); // No duplicate car assignments
+  if (new Set(assignedCars).size !== assignedCars.length) {
+    throw new Error('Duplicate car assignments are not allowed.');
+  }
+
+  assignments.forEach(({ driver, car }) => {
+    const driverEntry = race.drivers.find((d) => d.name === driver);
+    if (driverEntry) {
+      driverEntry.car = car;
+    }
+  });
+
+  emitEvent('raceUpdated', race);
+  return race;
+}
+
 module.exports = { // export the functions for use in other modules
+  raceSessions,
   addRaceSession, 
   getAllRaceSessions, 
   deleteRaceSession,
@@ -130,4 +176,5 @@ module.exports = { // export the functions for use in other modules
   attachSocketIO,
   getNextRace,
   transitionToNextRace,
+  assignCarsToDrivers,
 };

@@ -140,6 +140,10 @@ router.get('/next', (req, res) => {
   const nextRace = getNextRace();
   if (!nextRace) return res.status(404).json({ error: 'No upcoming races.' });
 
+  if (nextRace.error) {
+    return res.status(400).json({ error: nextRace.error });
+  }
+
   res.json({ message: 'Next race fetched successfully.', nextRace });
 });
 
