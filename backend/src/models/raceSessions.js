@@ -1,4 +1,4 @@
-//raceSessions.js
+//backend/src/models/raceSessions.js
 
 /*manage race session data,
 adding, editing, deleting, retrieving sessions */
@@ -96,6 +96,28 @@ function markRaceAsCompleted() {
   return completedRace; 
 }
 
+function getNextRace() { //adding next race logic bellow
+  return raceSessions.find((session) => session.status === 'pending') || null;
+}
+
+function transitionToNextRace() {
+  const nextRace = getNextRace();
+  if (!nextRace) return null;
+
+  currentRace = {
+    ...nextRace,
+    mode: 'Safe',
+    timer: 600, // default 10-minute timer
+    startTime: new Date().toISOString(),
+    endTime: null,
+    isRunning: true,
+  };
+
+  nextRace.status = 'active';
+  emitEvent('nextRaceActivated', currentRace);
+  return currentRace;
+}
+
 module.exports = { // export the functions for use in other modules
   addRaceSession, 
   getAllRaceSessions, 
@@ -106,4 +128,6 @@ module.exports = { // export the functions for use in other modules
   getCurrentRace,
   markRaceAsCompleted,
   attachSocketIO,
+  getNextRace,
+  transitionToNextRace,
 };
