@@ -11,3 +11,9 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* checking how adding styles here affects the output */
+h1 {
+  background-color: aquamarine;
+  max-width: fit-content;
+}

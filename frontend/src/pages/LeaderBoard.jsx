@@ -1,3 +1,6 @@
+// has to have information about cars, drivers, current lap, fastest lap, fastest time. 
+// Cars should be sorted in the current leading order (fastest lap time). 
+
 import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
@@ -24,8 +27,12 @@ const Leaderboard = () => {
       <table>
         <thead>
           <tr>
+            <th>Position</th>
             <th>Driver</th>
             <th>Car</th>
+            <th>Current lap</th>
+            <th>Fastest lap time</th>
+            <th>Remaining time</th>
           </tr>
         </thead>
         <tbody>
