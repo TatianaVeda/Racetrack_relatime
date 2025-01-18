@@ -3,6 +3,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
+import '../index.css';
 
 const socket = io('http://localhost:3000'); // Replace with your backend URL
 
@@ -24,7 +25,7 @@ const Leaderboard = () => {
   return (
     <div>
       <h1>Leaderboard</h1>
-      <table>
+      <table className="table">
         <thead>
           <tr>
             <th>Position</th>
@@ -38,8 +39,12 @@ const Leaderboard = () => {
         <tbody>
           {drivers.map((driver, index) => (
             <tr key={index}>
+              <td>{index + 1}</td>
               <td>{driver.name}</td>
               <td>{driver.car}</td>
+              <td>{driver.currentLap}</td>
+              <td>{driver.fastestLapTime}s</td> {/* assuming fastestLapTime is in seconds */}
+              <td>{driver.remainingTime}s</td> {/* assuming remainingTime is in seconds */}
             </tr>
           ))}
         </tbody>
