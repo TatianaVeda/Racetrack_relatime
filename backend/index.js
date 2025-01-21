@@ -10,6 +10,7 @@ const { accessControl } = require('./src/middleware/accessControl');
 const { attachSocketIO } = require("./src/models/raceSessions");
 const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
 const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
+const timer = require('./src/utils/timer');
 
 const app = express(); 
 const server = http.createServer(app);
@@ -29,6 +30,10 @@ accessControl(app, {
 
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'));
+app.get('/race-countdown', (req, res) => {
+  const currentTime = timer.getTimer();
+  res.json({ timer: currentTime });
+});
 
 app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
 

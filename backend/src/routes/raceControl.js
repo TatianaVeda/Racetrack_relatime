@@ -4,7 +4,7 @@
 managing race modes, starting or ending a race session */
 
 const express = require('express');
-const { startTimer, stopTimer, getTimer } = require('../models/timer');
+const { startTimer, stopTimer, getTimer } = require('../utils/timer');
 
 const router = express.Router(); 
 let ioInstance = null; // socket.IO instance
