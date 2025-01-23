@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { io } from 'socket.io-client';
+import useRaceUpdates from '../hooks/useRaceUpdates';
 
 console.log('API URL:', process.env.REACT_APP_API_URL);
 console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
@@ -9,6 +10,7 @@ const FrontDesk = () => {
   const [races, setRaces] = useState([]); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
   const [drivers, setDrivers] = useState(''); // storing input for drivers
+  const { races, flagMode } = useRaceUpdates(); // getting races and flag mode
 
   // fetching race data when the component loads
   useEffect(() => {
@@ -65,6 +67,7 @@ const FrontDesk = () => {
   return (
     <div>
       <h1>Front Desk - Race Management</h1>
+      <p>Current Flag Mode: {flagMode}</p>
 
       <h2>Upcoming Races</h2>
       <ul>

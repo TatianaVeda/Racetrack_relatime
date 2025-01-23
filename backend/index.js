@@ -38,6 +38,14 @@ io.on('connection', (socket) => { // test real-time communication
   attachSocketIORaceControl(io, socket);
   socket.emit('connectionTest', { message: 'Connection successful!' });
 
+  // listen to request on race mode changing 
+  socket.on('changeRaceMode', (mode) => {
+    const result = updateRaceMode(mode); // Call switch mode func
+    if (result.error) {
+      socket.emit('error', { message: result.error }); //return error to client
+    }
+  }); 
+  
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });
