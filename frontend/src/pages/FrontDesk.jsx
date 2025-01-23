@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { io } from 'socket.io-client';
+
+console.log('API URL:', process.env.REACT_APP_API_URL);
+console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
 
 const FrontDesk = () => {
   const [races, setRaces] = useState([]); // storing race data
@@ -19,6 +23,16 @@ const FrontDesk = () => {
       .catch((error) => {
         console.error('Error fetching race data:', error);
       });
+  }, []);
+
+  useEffect(() => {
+    const socket = io(process.env.REACT_APP_API_URL);
+
+    socket.on('raceAdded', (newRace) => {
+      setRaces((prevRaces) => [...prevRaces, newRace]); // update state with new race
+    });
+
+    return () => socket.disconnect(); // Cleanup when the component unmounts
   }, []);
 
   // adding a new race

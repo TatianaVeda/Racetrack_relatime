@@ -28,13 +28,14 @@ router.get('/', (req, res) => { // main view to all race sessions
     });
 });
 
-router.post('/add', (req, res) => { // add new race session
+router.post('/add', async (req, res) => { // add new race session
     const { sessionName, drivers } = req.body; // get data from request body
     if (!sessionName || !Array.isArray(drivers)) { // check if data is valid
         return res.status(400).json({ error: 'Invalid session data' }); // response
     }
 
-    const newSession = addRaceSession(sessionName, drivers); // add new session
+    const newSession = await addRaceSession(sessionName, drivers); // add new session
+    io.emit('raceAdded', newSession); // notifying the client
     res.json({ message: `Race session ${newSession.id} added successfully`, newSession }); // response
 });
 

@@ -3,11 +3,12 @@
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const failedAttempts = {}; //failed attemtps per ip
 
-const accessControl = (requiredKey) => {
+const accessControlMiddleware = (requiredKey) => {
   return async (req, res, next) => {
 
     const accessKey = req.headers['x-access-key']; // get the access key from the request headers
     const clientIP = req.ip; // get the client's ip address
+
     console.log('Access Control Middleware: Checking Access Key...');
     console.log('Received Key:', accessKey);
     console.log('Expected Key:', requiredKey);
@@ -41,4 +42,11 @@ const accessControl = (requiredKey) => {
   };
 };
 
-module.exports = accessControl;
+// a utility to apply middleware to specific routes
+const accessControl = (app, routeConfigs) => {
+  for (const [route, { key, routes }] of Object.entries(routeConfigs)) {
+    app.use(route, accessControlMiddleware(key), routes);
+  }
+};
+
+module.exports = { accessControlMiddleware, accessControl };
