@@ -28,14 +28,13 @@ router.get('/', (req, res) => { // main view to all race sessions
     });
 });
 
-router.post('/add', async (req, res) => { // add new race session
+router.post('/add', (req, res) => { // add new race session
     const { sessionName, drivers } = req.body; // get data from request body
     if (!sessionName || !Array.isArray(drivers)) { // check if data is valid
         return res.status(400).json({ error: 'Invalid session data' }); // response
     }
 
-    const newSession = await addRaceSession(sessionName, drivers); // add new session
-    io.emit('raceAdded', newSession); // notifying the client
+    const newSession = addRaceSession(sessionName, drivers); // add new session
     res.json({ message: `Race session ${newSession.id} added successfully`, newSession }); // response
 });
 
@@ -63,24 +62,37 @@ router.put('/:id', (req, res) => { // edit race session
   router.put('/assign-cars', (req, res) => {
     const { raceId, assignments } = req.body;
   
-    console.log('DEBUG: Received request for assign-cars');
-    console.log('DEBUG: Current raceSessions:', JSON.stringify(raceSessions, null, 2)); // Log the entire raceSessions array
-    console.log('DEBUG: Received raceId:', raceId);
-    console.log('DEBUG: Received assignments:', JSON.stringify(assignments, null, 2));
+    console.log('Received raceId:', raceId, 'Type:', typeof raceId);
+    console.log('Received assignments:', JSON.stringify(assignments, null, 2));
   
     if (!raceId || !assignments) {
       return res.status(400).json({ error: 'Race ID and assignments are required.' });
     }
   
-    const result = assignCarsToDrivers(raceId, assignments);
-    if (result.error) {
-      console.error('DEBUG: Error in assignCarsToDrivers:', result.error);
-      return res.status(404).json({ error: result.error });
-    }
+    raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reloading raceSessions
+    console.log('In-memory raceSessions after reload:', JSON.stringify(raceSessions, null, 2)); 
   
-    console.log('DEBUG: Updated race:', JSON.stringify(result, null, 2));
-    res.json({ message: 'Car assignments updated successfully.', race: result });
+    const numericRaceId = Number(raceId); // attempt to find the race session
+    const race = raceSessions.find((session) => session.id === numericRaceId); 
+  
+    if (!race) {
+      console.error('Race session not found. Available IDs:', raceSessions.map((s) => s.id));
+      return res.status(404).json({ error: `Race session with ID ${numericRaceId} not found.` });
+    }
+    
+    assignments.forEach(({ driver, car }) => {  // perform car assignments
+      const driverEntry = race.drivers.find((d) => d.name === driver);
+      if (!driverEntry) {
+        console.warn(`Driver ${driver} not found in race session ${numericRaceId}`);
+        return;
+      }
+      driverEntry.car = car;
+      console.log(`Assigned car ${car} to driver ${driver}`);
+    });
+  
+    saveRaceSessions();
+    console.log('Updated race session:', JSON.stringify(race, null, 2));
+    res.json({ message: 'Car assignments updated successfully.', race });
   });
- 
   
 module.exports = router; // export the router for use in the main app

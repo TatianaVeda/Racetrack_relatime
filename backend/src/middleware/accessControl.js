@@ -49,4 +49,4 @@ const accessControl = (app, routeConfigs) => {
   }
 };
 
-module.exports = { accessControlMiddleware, accessControl };
+module.exports = accessControlMiddleware;

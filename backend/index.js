@@ -33,12 +33,7 @@ const leaderboardRoutes = require('./src/routes/leaderboard');
 const { attachSocketIO: attachSocketIOLeaderboard } = require('./src/models/leaderboard');
 
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: {
-    origin: 'http://localhost:5000',
-    credentials: true,
-  },
-}); 
+const io = new Server(server); 
 
 attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
