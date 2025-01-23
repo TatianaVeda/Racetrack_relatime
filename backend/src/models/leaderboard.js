@@ -1,27 +1,27 @@
 // backend/src/models/leaderboard.js
 
-let leaderboard = { 
+let leaderboard = {
     laps: [], // array of lap entries
-  };
+};
   
-  let ioInstance = null;
+let ioInstance = null;
 
-  function attachSocketIO(io) {
+function attachSocketIO(io) {
     ioInstance = io;
-  }
+}
   
-  function emitEvent(eventName, data) {
+function emitEvent(eventName, data) {
     if (ioInstance) ioInstance.emit(eventName, data);
-  }
+}
 
-  function resetLeaderboard() {
+function resetLeaderboard() {
     leaderboard = { laps: [] };
     emitEvent('leaderboardReset', leaderboard);
-
-  return leaderboard;
-  }
+    
+    return leaderboard;
+}
   
-  function addLap(driver, car, lapTime) {
+function addLap(driver, car, lapTime) {
     const entry = leaderboard.laps.find((lap) => lap.driver === driver && lap.car === car);
     if (entry) {
       entry.lapTimes.push(lapTime);
@@ -43,12 +43,12 @@ let leaderboard = {
 
 function getLeaderboard() {
     return leaderboard;
-  }
+}
   
-  module.exports = {
+module.exports = {
     resetLeaderboard,
     addLap,
     getLeaderboard,
     attachSocketIO,
-  };
+};
   
