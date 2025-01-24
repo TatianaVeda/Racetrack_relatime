@@ -22,9 +22,20 @@ const Leaderboard = () => {
     };
   }, []);
 
+  const [flagMode, setFlagMode] = useState('Safe');
+
+  useEffect(() => {
+    socket.on('raceModeUpdate', (data) => {
+      setFlagMode(data.mode);
+    });
+
+    return () => socket.off('raceModeUpdate');
+  }, []);
+
   return (
     <div>
       <h1>Leaderboard</h1>
+      <p>Current Flag Mode: {flagMode}</p>
       <table className="table">
         <thead>
           <tr>
@@ -35,7 +46,7 @@ const Leaderboard = () => {
             <th>Fastest lap time</th>
             <th>Remaining time</th>
           </tr>
-        </thead>
+        </thead>        
         <tbody>
           {drivers.map((driver, index) => (
             <tr key={index}>

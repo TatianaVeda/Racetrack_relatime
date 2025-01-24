@@ -10,8 +10,13 @@ const FrontDesk = () => {
   const [races, setRaces] = useState([]); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
   const [drivers, setDrivers] = useState(''); // storing input for drivers
-  const { races, flagMode } = useRaceUpdates(); // getting races and flag mode
-
+  const { races: liveRaces, flagMode } = useRaceUpdates(); // getting races from hook + flag mode
+  
+  // Sync liveRaces with local races
+  useEffect(() => {
+    setRaces(liveRaces); // Update local races when liveRaces change
+  }, [liveRaces]);
+  
   // fetching race data when the component loads
   useEffect(() => {
     axios.get(process.env.REACT_APP_API_URL + '/front-desk', {
