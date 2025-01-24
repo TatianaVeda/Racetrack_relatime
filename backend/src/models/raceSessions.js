@@ -21,33 +21,24 @@ function emitEvent(eventName, data) {
 }
 
 function addRaceSession(sessionName, drivers) {
-  // Normalize drivers array
-  const normalizedDrivers = drivers.map((driver) => 
-    typeof driver === "string" 
-      ? { name: driver, car: null } // Convert strings to objects with default car value
-      : { name: driver.name, car: driver.car || null } // Ensure objects have car key
-  );
-
-  // Check for duplicate car assignments
-  const assignedCars = normalizedDrivers
-    .filter((driver) => driver.car !== null) // Only include drivers with assigned cars
+  const assignedCars = drivers
+    .filter((driver) => driver.car !== null)
     .map((driver) => driver.car);
 
   if (new Set(assignedCars).size !== assignedCars.length) {
     throw new Error('Duplicate car assignments are not allowed.');
   }
 
-  // Create new session
-  const newSession = {
-    id: raceSessions.length + 1, // Generate a unique ID
+  const newSession = { // create a new session object
+    id: raceSessions.length + 1, // generate a unique ID
     sessionName,
-    drivers: normalizedDrivers, // Use normalized drivers
+    drivers, // array of drivers names
     status: 'pending',
   };
 
   raceSessions.push(newSession);
   emitEvent('raceAdded', newSession);
-  saveRaceSessions(); // Persist sessions
+  saveRaceSessions();
   return newSession;
 }
 
@@ -153,25 +144,28 @@ function transitionToNextRace() {
 }
 
 function loadRaceSessions() {
-  console.log('DEBUG: Loading race sessions...');
-  if (!fs.existsSync(raceSessionsFile)) {
-    console.error(`DEBUG: File not found: ${raceSessionsFile}`);
-    return [];
-  }
-
-  try {
+  if (fs.existsSync(raceSessionsFile)) {
     const data = fs.readFileSync(raceSessionsFile, 'utf-8');
-    console.log('DEBUG: Raw file content:', data);
+    try {
+      const sessions = JSON.parse(data);
+      console.log('Loaded raceSessions:', JSON.stringify(sessions, null, 2));
 
-    const parsedData = JSON.parse(data);
-    console.log('DEBUG: Parsed race sessions:', parsedData);
+      sessions.forEach((session) => {
+        if (typeof session.id !== 'number') {
+          console.error(`Non-numeric ID found: ${session.id}`);
+        }
+      });
 
-    return parsedData.map((session) => ({
-      ...session,
-      id: Number(session.id), // Ensure numeric IDs
-    }));
-  } catch (err) {
-    console.error('DEBUG: Error loading raceSessions.json:', err.message);
+      return sessions.map((session) => ({
+        ...session,
+        id: Number(session.id),
+      }));
+    } catch (err) {
+      console.error('Error parsing raceSessions.json:', err.message);
+      return [];
+    }
+  } else {
+    console.warn('raceSessions.json not found. Returning empty array.');
     return [];
   }
 }
@@ -186,43 +180,39 @@ function saveRaceSessions() {
 }
 
 function assignCarsToDrivers(raceId, assignments) {
-  console.log('DEBUG: Assigning cars. Received raceId:', raceId);
+  console.log('Received raceId:', raceId, 'Type:', typeof raceId);
 
   const numericRaceId = Number(raceId);
   if (isNaN(numericRaceId)) {
-    console.error('DEBUG: Invalid raceId:', raceId);
-    return { error: 'Race ID must be a valid number.' };
+    console.error('Invalid raceId received:', raceId);
+    return { error: 'Invalid raceId. Must be a number.' };
   }
 
-  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
-  console.log('DEBUG: Loaded raceSessions:', raceSessions);
+  raceSessions.length = 0;
+  raceSessions.push(...loadRaceSessions());
+  console.log('Reloaded raceSessions:', JSON.stringify(raceSessions, null, 2));
 
   const race = raceSessions.find((session) => session.id === numericRaceId);
   if (!race) {
-    console.error('DEBUG: Race ID not found. Available IDs:', raceSessions.map((s) => s.id));
+    console.error('Race session not found. Available IDs:', raceSessions.map((s) => s.id));
     return { error: `Race session with ID ${numericRaceId} not found.` };
   }
-
-  console.log('DEBUG: Found race:', race);
 
   assignments.forEach(({ driver, car }) => {
     const driverEntry = race.drivers.find((d) => d.name === driver);
     if (!driverEntry) {
-      console.warn(`DEBUG: Driver ${driver} not found in race ID ${numericRaceId}`);
+      console.warn(`Driver ${driver} not found in race session ${numericRaceId}`);
       return;
     }
     driverEntry.car = car;
-    console.log(`DEBUG: Assigned car ${car} to driver ${driver}`);
+    console.log(`Assigned car ${car} to driver ${driver}`);
   });
 
-  saveRaceSessions();
-  console.log('DEBUG: Updated raceSessions saved.');
-
+  saveRaceSessions(); 
+  console.log('Updated race session:', JSON.stringify(race, null, 2));
   return race;
 }
 
-function recordLapTime(raceId, driverName, lapTime) {
-}
 
 module.exports = {
   raceSessions,
