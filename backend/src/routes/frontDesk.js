@@ -62,37 +62,26 @@ router.put('/:id', (req, res) => { // edit race session
   router.put('/assign-cars', (req, res) => {
     const { raceId, assignments } = req.body;
   
-    console.log('Received raceId:', raceId, 'Type:', typeof raceId);
-    console.log('Received assignments:', JSON.stringify(assignments, null, 2));
-  
     if (!raceId || !assignments) {
       return res.status(400).json({ error: 'Race ID and assignments are required.' });
     }
   
-    raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reloading raceSessions
-    console.log('In-memory raceSessions after reload:', JSON.stringify(raceSessions, null, 2)); 
-  
-    const numericRaceId = Number(raceId); // attempt to find the race session
-    const race = raceSessions.find((session) => session.id === numericRaceId); 
-  
-    if (!race) {
-      console.error('Race session not found. Available IDs:', raceSessions.map((s) => s.id));
-      return res.status(404).json({ error: `Race session with ID ${numericRaceId} not found.` });
+    const numericRaceId = Number(raceId);
+    if (isNaN(numericRaceId)) {
+      console.error('DEBUG: Invalid raceId:', raceId);
+      return res.status(400).json({ error: 'Race ID must be a valid number.' });
     }
-    
-    assignments.forEach(({ driver, car }) => {  // perform car assignments
-      const driverEntry = race.drivers.find((d) => d.name === driver);
-      if (!driverEntry) {
-        console.warn(`Driver ${driver} not found in race session ${numericRaceId}`);
-        return;
-      }
-      driverEntry.car = car;
-      console.log(`Assigned car ${car} to driver ${driver}`);
-    });
   
-    saveRaceSessions();
-    console.log('Updated race session:', JSON.stringify(race, null, 2));
-    res.json({ message: 'Car assignments updated successfully.', race });
+    console.log('DEBUG: Numeric raceId:', numericRaceId);
+    const result = assignCarsToDrivers(numericRaceId, assignments);
+  
+    if (result.error) {
+      console.error('DEBUG: Assign cars error:', result.error);
+      return res.status(404).json({ error: result.error });
+    }
+  
+    res.json({ message: 'Car assignments updated successfully.', race: result });
   });
+  
   
 module.exports = router; // export the router for use in the main app
