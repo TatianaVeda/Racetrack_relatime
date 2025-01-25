@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
-const socket = io('http://localhost:3000');
-
-function useTimer() { // custom hook to manage the timer state
-  const [timer, setTimer] = useState(0); 
+function useTimer({ socketURL = 'http://localhost:3000', apiURL = 'http://localhost:3000/race-countdown' } = {}) {
+  const [timer, setTimer] = useState(0); // Timer value in seconds
+  const [error, setError] = useState(null); // Track errors
+  const socket = io(socketURL);
 
   useEffect(() => {
     socket.on('timerUpdate', (remainingTime) => { 
