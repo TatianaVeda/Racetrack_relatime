@@ -19,7 +19,7 @@ const FrontDesk = () => {
   
   // fetching race data when the component loads
   useEffect(() => {
-    axios.get(process.env.REACT_APP_API_URL + '/front-desk', {
+    axios.get(process.env.REACT_APP_API_URL + '/front-desk', { //template literals - `${process.env.REACT_APP_API_URL}/front-desk`
         headers: {
           'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
         },

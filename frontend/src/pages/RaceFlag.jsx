@@ -1,3 +1,5 @@
+// RaceFlag.jsx
+
 import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 //import '../index.css';
@@ -45,7 +47,6 @@ const RaceFlag = () => {
     <div>
         <button class="btn-fullscreen" id="btn-fullscreen">Fullscreen</button>
         <div class="flag-full" id='flag'></div>
-        <script src="/socket.io/socket.io.js"></script>
         <script src="full-screen.js"></script>
         <script src="../controllers/race-control.js"></script>
     </div>

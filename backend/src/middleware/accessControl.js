@@ -9,11 +9,19 @@ const accessControlMiddleware = (requiredKey) => {
     const accessKey = req.headers['x-access-key']; // get the access key from the request headers
     const clientIP = req.ip; // get the client's ip address
 
-    console.log(`Access Control Middleware: Checking Access Key: ${req.originalUrl}`);
+    /* console.log(`Access Control Middleware: Checking Access Key: ${req.originalUrl}`);
 
     if (!(clientIP in failedAttempts)) {
       failedAttempts[clientIP] = 0; //always inisialised as 0
-    }
+    } */
+       
+    console.log('Access Control Middleware: Checking Access Key...');
+    console.log('Received Key:', accessKey);
+    console.log('Expected Key:', requiredKey);
+    
+    if (!Object.hasOwn(failedAttempts, clientIP)) { //property checks
+      failedAttempts[clientIP] = 0;
+    }  
 
     if (!accessKey) { //missing key
       console.warn(`Access key missing from client: ${clientIP}`);
@@ -22,6 +30,7 @@ const accessControlMiddleware = (requiredKey) => {
     }
 
     if (accessKey !== requiredKey) { //invalid key
+      console.warn(`Access denied for client: ${clientIP}. Received: ${accessKey}, Expected: ${requiredKey}`);
       failedAttempts[clientIP] += 1; //safe increment
       const delayMs = failedAttempts[clientIP] * 100; //dynamic delay
 
@@ -33,7 +42,8 @@ const accessControlMiddleware = (requiredKey) => {
     if (failedAttempts[clientIP]) {
       delete failedAttempts[clientIP];
     }
-
+    
+    console.log(`Access granted for client: ${clientIP}`);
     next(); //valid key
   };
 };

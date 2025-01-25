@@ -1,11 +1,11 @@
-//raceControl.js
+//backend/src/routes/raceControl.js
 
 /*Race Control Interface
 managing race modes, starting or ending a race session */
 
 const express = require('express');
 const { startTimer, stopTimer, getTimer } = require('../models/timer');
-
+const { updateRaceMode } = require('./src/models/raceSessions');
 const router = express.Router(); 
 let ioInstance = null; // socket.IO instance
 
@@ -30,12 +30,16 @@ router.post('/start', (req, res) => {
   const { duration } = req.body || {}; // get the duration from the request body
   const raceDuration = duration || currentRace.timer; // use the duration or the current timer
 
+  currentRace.mode = 'Safe'; 
   startTimer( 
     raceDuration, 
     (remainingTime) => { // update the ui with the remaining time
       currentRace.timer = remainingTime; 
-      if (ioInstance) ioInstance.emit('timerUpdate', remainingTime); // send the update to the client
-    },
+      if (ioInstance) {
+        ioInstance.emit('timerUpdate', remainingTime); // send the update to the client
+        ioInstance.emit('raceModeUpdate', { mode: currentRace.mode });  
+        }
+      },
     () => {
       if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
     }
@@ -43,6 +47,19 @@ router.post('/start', (req, res) => {
 
   res.json({ message: 'Timer started', timer: raceDuration }); 
 });
+
+router.post('/changeMode', (req, res) => {
+  const { mode } = req.body;
+
+  const result = updateRaceMode(mode); // update race mode
+  if (result.error) {
+    return res.status(400).json({ error: result.error });
+  }
+
+  if (ioInstance) ioInstance.emit('raceModeUpdate', { mode }); // send update to frontend
+  res.json({ message: 'Race mode updated', mode });
+});
+
 
 router.post('/stop', (req, res) => { 
   stopTimer(); 
