@@ -31,6 +31,7 @@ const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modul
 const { createRaceControlRouter, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 const leaderboardRoutes = require('./src/routes/leaderboard');
 const { attachSocketIO: attachSocketIOLeaderboard } = require('./src/models/leaderboard');
+const { attachSocketIO: attachSocketIOTimer, startTimer, stopTimer, getTimer } = require('./src/models/timer');
 
 const server = http.createServer(app);
 const io = new Server(server); 
@@ -38,6 +39,7 @@ const io = new Server(server);
 attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
 attachSocketIOLeaderboard(io);
+attachSocketIOTimer(io);
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';// access control middleware
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
