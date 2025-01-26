@@ -51,6 +51,10 @@ const accessControlMiddleware = (requiredKey) => {
 // a utility to apply middleware to specific routes
 const accessControl = (app, routeConfigs) => {
   for (const [route, { key, routes }] of Object.entries(routeConfigs)) {
+    console.log(`Setting up access control for route: ${route}, key: ${key}, routes: ${routes}`);
+    if (!key || !routes) {
+      throw new Error(`Missing key or routes for route: ${route}`);
+    }
     app.use(route, accessControlMiddleware(key), routes);
   }
 };

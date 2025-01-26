@@ -20,9 +20,9 @@ const RaceControl = () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
     };
    }, []);
-   
+
        //define flag color depending on mode
-       const getFlagStyle = () => {
+       const getFlagStyle = (mode) => {
         switch (mode) {
          case 'Safe':
            return { backgroundColor: 'green' };
