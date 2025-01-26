@@ -15,11 +15,37 @@ const {
   getNextRace,
   transitionToNextRace,
 } = require('../models/raceSessions');
+//const { default: RaceCountdown } = require('../../../frontend/src/pages/RaceCountdown');
 
 let ioInstance = null; // socket.IO instance
 
 function attachSocketIO(io) {// attach Socket.IO instance
   ioInstance = io;
+
+  io.on('connection', (socket) => {
+    console.log('A client race connected', socket.id);
+
+    socket.on('startRace', (raceId, duration) => {
+      console.log('Starting race with ID:', raceId);
+
+      const raceDuration = duration || 600;
+
+      startTimer(raceDuration, (remainingTime) => {
+        if (ioInstance) ioInstance.emit('timerUpdate', remainingTime);
+      }, () => {
+        if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
+      });
+
+      const raceSession = setCurrentRace(raceId);
+      if (ioInstance) ioInstance.emit('raceStarted', { raceSession });
+      
+      socket.emit('raceStarted', { message: 'Race started successfully', raceId });
+      });
+
+      socket.on('disconnect', () => {
+        console.log('client race disconnected:', socket.id);
+      });
+    });
  }
 
 function createRaceControlRouter(devMode) {

@@ -8,7 +8,7 @@ let ioInstance = null;
 
 function attachSocketIO(io) {
     ioInstance = io;
-  }
+}
 
 function startTimer(duration, onUpdate, onFinish) {
     clearInterval(interval); // clear any existing timer
