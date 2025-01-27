@@ -5,6 +5,16 @@ const { loadRaceSessions, raceSessions } = require('./raceSessions');
 const lapsFilePath = path.resolve(__dirname, '../../data/laps.json');
 const laps = []; // Store lap times
 
+let ioInstance = null;
+
+function attachSocketIO(io) {
+    ioInstance = io;
+}
+
+function emitEvent(eventName, data) {
+    if (ioInstance) ioInstance.emit(eventName, data);
+}
+
 function loadLaps() {
     if (fs.existsSync(lapsFilePath)) {
         try {
@@ -79,4 +89,5 @@ module.exports = {
     addLap,
     getLapsForRace,
     resetLapsForRace,
+    attachSocketIO,
 };

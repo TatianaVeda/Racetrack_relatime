@@ -15,7 +15,6 @@ const app = express();
 
 const { accessControl } = require('./src/middleware/accessControl');
 const { lapCompleted } = require('./src/sockets/raceControl');
-const lapTrackerRoutes = require('./src/routes/lapTracker');
 
 const corsOptions = {
   origin: devMode ? '*' : 'http://localhost:3000', // allow all origins in dev mode
@@ -37,6 +36,8 @@ const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modul
 const { createRaceControlRouter, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 const leaderboardRoutes = require('./src/routes/leaderboard');
 const { attachSocketIO: attachSocketIOLeaderboard } = require('./src/models/leaderboard');
+const lapLineTrackerRoutes = require('./src/routes/lapLineTracker');
+const { attachSocketIO: attachSocketIOLapLineTracker } = require('./src/models/lapLineTracker');
 
 const server = http.createServer(app);
 const io = new Server(server); 
@@ -44,15 +45,21 @@ const io = new Server(server);
 attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
 attachSocketIOLeaderboard(io);
+attachSocketIOLapLineTracker(io);
+
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
-const lapTrackerKey = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
+const lapLineTrackerKey = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
 const raceControlRoutes = createRaceControlRouter(devMode);
 
 app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
-app.use('/lap-line-tracker', lapTrackerRoutes);
+app.use((req, res, next) => {
+  console.log(`Incoming request: ${req.method} ${req.url}`);
+  next();
+});
+app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/leaderboard', leaderboardRoutes);
 
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
