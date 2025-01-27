@@ -6,7 +6,7 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+  const apiUrl = 'http://localhost:5000';
   console.log('Loaded API URL:', process.env.REACT_APP_API_URL); 
   console.log('Submitted Key:', accessKey);
 
@@ -33,10 +33,10 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
         console.error('Axios Error:', error);  
         if (error.response) {
           setMessage(`Access denied. ${error.response.data?.error || 'Unknown error.'}`);
-      } else if (error.request) {
-        setMessage('Access denied. No response from the server.');
-      } else {
-        setMessage('Access denied. Request error.');
+        } else if (error.request) {
+          setMessage('Access denied. No response from the server.');
+        } else {
+          setMessage('Access denied. Request error.');
         }
       })
       .finally(() => {

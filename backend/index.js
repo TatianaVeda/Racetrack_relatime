@@ -55,10 +55,6 @@ const raceControlRoutes = createRaceControlRouter(devMode);
 
 app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
-app.use((req, res, next) => {
-  console.log(`Incoming request: ${req.method} ${req.url}`);
-  next();
-});
 app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/leaderboard', leaderboardRoutes);
 

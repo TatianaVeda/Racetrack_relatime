@@ -8,7 +8,7 @@ router.use(accessControl(LAP_LINE_TRACKER_KEY));
 
 const { addLap, getLapsForRace, resetLapsForRace } = require('../models/lapLineTracker');
 
-router.get('/test', (req, res) => {
+router.get('', (req, res) => {
     console.log('Access Key Validated Successfully');
     res.status(200).json({ message: 'Access granted to Lap Line Tracker.' });
 });  
