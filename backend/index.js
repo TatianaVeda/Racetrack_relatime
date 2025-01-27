@@ -13,12 +13,13 @@ console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
 
 const app = express();
 
-const accessControl = require('./src/middleware/accessControl');
+const { accessControl } = require('./src/middleware/accessControl');
+const { lapCompleted } = require('./src/sockets/raceControl');
 
 const corsOptions = {
-  origin: 'http://localhost:3000', // allow only the frontend to connect
+  origin: devMode ? '*' : 'http://localhost:3000', // allow all origins in dev mode
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // allowed HTTP methods
-  allowedHeaders: ['Content-Type', 'x-access-key'], // allowed HTTP headers
+  allowedHeaders: ['Content-Type', 'x-access-key', 'Authorization'], // allowed HTTP headers
   credentials: true,
 };
 
@@ -39,25 +40,32 @@ attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
 attachSocketIOLeaderboard(io);
 
-const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';// access control middleware
+const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
-
+const lapTrackerRoutes = require('./src/routes/lapTracker');
 const raceControlRoutes = createRaceControlRouter(devMode);
 
 app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
-app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'));
+app.use('/lap-tracker', lapTrackerRoutes);
 app.use('/leaderboard', leaderboardRoutes);
 
 app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
 
 io.on('connection', (socket) => {
   console.log('A client connected:', socket.id);
+
   socket.on('updateNeeded', () => {
     socket.emit('raceUpdated', { races: getAllRaceSessions() });
   });
+
+  socket.on('lapCompleted', (data) => {
+    const { raceId, driver, car, lapTime } = data;
+    lapCompleted(io, raceId, driver, car, lapTime);
+  });
+
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });

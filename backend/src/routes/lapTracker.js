@@ -1,0 +1,45 @@
+// backend/src/routes/lapTracker.js
+
+const express = require('express');
+const router = express.Router();
+
+const { addLap, getLapsForRace, resetLapsForRace } = require('../models/lapTracker');
+
+router.post('/add', (req, res) => { // add a lap for a driver
+    const { raceId, driver, car, lapTime } = req.body;
+
+    if (!raceId || !driver || !car || lapTime == null) {
+        return res.status(400).json({ error: 'raceId, driver, car, and lapTime are required.' });
+    }
+
+    const lapEntry = addLap(raceId, driver, car, lapTime);
+    if (lapEntry.error) {
+        return res.status(400).json({ error: lapEntry.error });
+    }
+
+    res.status(201).json(lapEntry);
+});
+
+router.get('/:raceId', (req, res) => { // get  laps for a specific race
+    const { raceId } = req.params;
+
+    if (!raceId) {
+        return res.status(400).json({ error: 'raceId is required.' });
+    }
+
+    const lapsForRace = getLapsForRace(Number(raceId));
+    res.status(200).json(lapsForRace);
+});
+
+router.post('/reset/:raceId', (req, res) => { // reset laps for a specific race
+    const { raceId } = req.params;
+
+    if (!raceId) {
+        return res.status(400).json({ error: 'raceId is required.' });
+    }
+
+    const result = resetLapsForRace(Number(raceId));
+    res.status(200).json(result);
+});
+
+module.exports = router;

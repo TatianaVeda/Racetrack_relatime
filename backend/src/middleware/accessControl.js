@@ -1,52 +1,29 @@
-//accessControl.js
+// backend/src/middleware/accessControl.js
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const failedAttempts = {}; //failed attemtps per ip
+const failedAttempts = {}; // Store failed attempts per IP.
 
-const accessControlMiddleware = (requiredKey) => {
-  return async (req, res, next) => {
+function accessControl(expectedKey) {
+  return (req, res, next) => {
+      console.log('DEBUG: Access Control triggered.');
+      console.log('DEBUG: Received Key:', req.headers['x-access-key']);
+      console.log('DEBUG: Expected Key:', expectedKey);
 
-    const accessKey = req.headers['x-access-key']; // get the access key from the request headers
-    const clientIP = req.ip; // get the client's ip address
+      const receivedKey = req.headers['x-access-key'];
+      if (!receivedKey) {
+          console.error('DEBUG: Access key missing.');
+          return res.status(400).json({ error: 'Access key is missing.' });
+      }
 
-    console.log('Access Control Middleware: Checking Access Key...');
-    console.log('Received Key:', accessKey);
-    console.log('Expected Key:', requiredKey);
-    
-    if (!Object.hasOwn(failedAttempts, clientIP)) { //property checks
-      failedAttempts[clientIP] = 0;
-    }
+      if (receivedKey !== expectedKey) {
+          console.error(`DEBUG: Invalid access key. Received: ${receivedKey}`);
+          return res.status(403).json({ error: 'Invalid access key.' });
+      }
 
-    if (!accessKey) { //missing key
-      console.warn(`Access key missing from client: ${clientIP}`);
-      await delay(2000); // delay for 2 seconds
-      return res.status(401).json({ error: 'Access key is missing.' });
-    }
-
-    if (accessKey !== requiredKey) { //invalid key
-      console.warn(`Access denied for client: ${clientIP}. Received: ${accessKey}, Expected: ${requiredKey}`);
-      failedAttempts[clientIP] += 1; //safe increment
-      const delayMs = failedAttempts[clientIP] * 100; //dynamic delay
-
-      console.log(`Failed attempts from ${clientIP}: ${failedAttempts[clientIP]}`);
-      await delay(delayMs); //delay for dynamic delay
-      return res.status(403).json({ error: 'Invalid access key.' });
-    }
-
-    if (failedAttempts[clientIP]) {
-
-      delete failedAttempts[clientIP]; // Reset failed attempts on success
-    }
-    console.log(`Access granted for client: ${clientIP}`);
-    next(); //valid key
+      console.log('DEBUG: Access granted.');
+      next();
   };
-};
+}
 
-// a utility to apply middleware to specific routes
-const accessControl = (app, routeConfigs) => {
-  for (const [route, { key, routes }] of Object.entries(routeConfigs)) {
-    app.use(route, accessControlMiddleware(key), routes);
-  }
-};
+module.exports = { accessControl };
 
-module.exports = accessControlMiddleware;
