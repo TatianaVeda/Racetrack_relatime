@@ -1,7 +1,11 @@
 // backend/src/routes/lapTracker.js
 
 const express = require('express');
+const { accessControl } = require('../middleware/accessControl');
 const router = express.Router();
+const LAP_LINE_TRACKER_KEY = process.env.LAP_LINE_TRACKER_KEY;
+
+router.use(accessControl(LAP_LINE_TRACKER_KEY));
 
 const { addLap, getLapsForRace, resetLapsForRace } = require('../models/lapTracker');
 

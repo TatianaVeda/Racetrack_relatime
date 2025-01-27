@@ -5,7 +5,8 @@ handle viewing upcoming race sessions,
 adding, removing or editing races and drivers */
 
 const express = require('express');
-const accessControl = require('../middleware/accessControl');
+const { accessControl } = require('../middleware/accessControl');
+console.log('DEBUG: accessControl:', accessControl);
 const {
     addRaceSession,
     getAllRaceSessions, 
