@@ -10,7 +10,8 @@ router.use(accessControl(LAP_LINE_TRACKER_KEY));
 const { addLap, getLapsForRace, resetLapsForRace } = require('../models/lapTracker');
 
 router.post('/add', (req, res) => { // add a lap for a driver
-    const { raceId, driver, car, lapTime } = req.body;
+    const raceId = Number(req.body.raceId); //conversion to number
+    const { driver, car, lapTime } = req.body;
 
     if (!raceId || !driver || !car || lapTime == null) {
         return res.status(400).json({ error: 'raceId, driver, car, and lapTime are required.' });

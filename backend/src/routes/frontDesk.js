@@ -74,8 +74,8 @@ router.put('/:id', (req, res) => { // edit race session
     console.log('In-memory raceSessions after reload:', JSON.stringify(raceSessions, null, 2)); 
   
     const numericRaceId = Number(raceId); // attempt to find the race session
-    const race = raceSessions.find((session) => session.id === numericRaceId); 
-  
+    const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
+    
     if (!race) {
       console.error('Race session not found. Available IDs:', raceSessions.map((s) => s.id));
       return res.status(404).json({ error: `Race session with ID ${numericRaceId} not found.` });

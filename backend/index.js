@@ -49,7 +49,7 @@ app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
-app.use('/lap-tracker', lapTrackerRoutes);
+app.use('/lap-line-tracker', lapTrackerRoutes);
 app.use('/leaderboard', leaderboardRoutes);
 
 app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files

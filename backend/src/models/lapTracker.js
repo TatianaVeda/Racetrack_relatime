@@ -36,7 +36,7 @@ function addLap(raceId, driver, car, lapTime) {
         return { error: 'Lap time must be a positive number.' };
     }
 
-    const race = raceSessions.find((session) => session.id === Number(raceId));
+    const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
     if (!race) {
         console.error(`No race found with ID: ${raceId}`);
         return { error: `Invalid race ID: ${raceId}` };

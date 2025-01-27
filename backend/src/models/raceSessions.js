@@ -66,23 +66,6 @@ function editRaceSession(id, updates) {
   return session;
 }
 
-function setCurrentRace(raceId, mode = 'Safe') {
-  const race = raceSessions.find((session) => session.id === raceId);
-  if (!race) return null;
-
-  currentRace = { 
-    ...race,
-    mode, // default mode is 'safe'
-    timer: 600, // default timer, 10 mins
-    startTime: new Date().toISOString(), // logging the start time
-    endTime: null, // set the end time later
-    isRunning: true, // race is now active
-  };
-
-  emitEvent('currentRaceUpdated', currentRace);
-  return currentRace;
-}
-
 function updateRaceMode(mode) {
   if (!currentRace) return { error: 'No active race to update.' }; 
 
@@ -125,52 +108,8 @@ function getNextRace() {
   return nextRace;
 }
 
-function transitionToNextRace() {
-  const nextRace = getNextRace();
-  if (!nextRace) return null;
-
-  currentRace = {
-    ...nextRace,
-    mode: 'Safe',
-    timer: 600, // default 10-minute timer
-    startTime: new Date().toISOString(),
-    endTime: null,
-    isRunning: true,
-  };
-
-  nextRace.status = 'active';
-  emitEvent('nextRaceActivated', currentRace);
-  return currentRace;
-}
-
-function assignCarsToDrivers(raceId, assignments) {
-  console.log('DEBUG: Current raceSessions:', JSON.stringify(raceSessions, null, 2)); // Log all race sessions
-  console.log('DEBUG: Looking for raceId:', raceId);
-
-  const race = raceSessions.find((session) => session.id === raceId);
-  if (!race) {
-    console.error('DEBUG: Race session not found for ID:', raceId); // Log specific error
-    return { error: 'Race session not found' };
-  }
-
-  const assignedCars = assignments.map((a) => a.car); // No duplicate car assignments
-  if (new Set(assignedCars).size !== assignedCars.length) {
-    throw new Error('Duplicate car assignments are not allowed.');
-  }
-
-  assignments.forEach(({ driver, car }) => {
-    const driverEntry = race.drivers.find((d) => d.name === driver);
-    if (driverEntry) {
-      driverEntry.car = car;
-    }
-  });
-
-  emitEvent('raceUpdated', race);
-  return race;
-}
-
 function setCurrentRace(raceId, mode = 'Safe') {
-  const race = raceSessions.find((session) => session.id === raceId); 
+  const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
   if (!race) return null;
 
   currentRace = { 
@@ -184,48 +123,6 @@ function setCurrentRace(raceId, mode = 'Safe') {
 
   emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
-}
-
-function updateRaceMode(mode) {
-  if (!currentRace) return { error: 'No active race to update.' }; 
-
-  const validModes = ['Safe', 'Hazard', 'Danger', 'Finish'];
-  if (!validModes.includes(mode)) return { error: 'Invalid race mode.' };
-
-  currentRace.mode = mode;
-  emitEvent('raceModeUpdate', { mode });
-  return currentRace;
-}
-
-function getCurrentRace() {
-  return currentRace;
-}
-
-function markRaceAsCompleted() {
-  if (!currentRace) return { error: 'No active race to complete.' }; 
-
-  currentRace.isRunning = false;
-  currentRace.endTime = new Date().toISOString();
-  currentRace.status = 'completed';
-
-  emitEvent('raceCompleted', currentRace);
-  const completedRace = currentRace;
-  currentRace = null;
-  return completedRace;
-}
-
-function getNextRace() {
-  const nextRace = raceSessions.find((session) => session.status === 'pending');
-  if (!nextRace) return null;
-
-  const driverNames = nextRace.drivers.map((d) => d.name);
-  const uniqueNames = new Set(driverNames);
-  if (driverNames.length !== uniqueNames.size) {
-    console.error('Duplicate driver names detected in next race.');
-    return { error: 'Duplicate driver names are not allowed.' };
-  }
-
-  return nextRace;
 }
 
 function transitionToNextRace() {
@@ -295,7 +192,7 @@ function assignCarsToDrivers(raceId, assignments) {
   raceSessions.push(...loadRaceSessions());
   console.log('Reloaded raceSessions:', JSON.stringify(raceSessions, null, 2));
 
-  const race = raceSessions.find((session) => session.id === numericRaceId);
+  const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
   if (!race) {
     console.error('Race session not found. Available IDs:', raceSessions.map((s) => s.id));
     return { error: `Race session with ID ${numericRaceId} not found.` };
@@ -329,14 +226,7 @@ module.exports = {
   updateRaceMode,
   getCurrentRace,
   markRaceAsCompleted,
-  setCurrentRace,
-  updateRaceMode,
-  getCurrentRace,
-  markRaceAsCompleted,
   attachSocketIO,
-  getNextRace,
-  transitionToNextRace,
-  assignCarsToDrivers,
   getNextRace,
   transitionToNextRace,
   assignCarsToDrivers,
