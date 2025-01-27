@@ -6,41 +6,44 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-
   const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+  console.log('Loaded API URL:', process.env.REACT_APP_API_URL); 
+  console.log('Submitted Key:', accessKey);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);
-    console.log('Headers Sent:', {
-      'x-access-key': accessKey,
-    });
-    
-    console.log('Access Key from Input:', accessKey);
-    console.log('API Request URL:', `${apiUrl}${endpoint}`);
+    setLoading(true);  
+    console.log('Submitted Key:', accessKey);
+    console.log('API URL:', `${apiUrl}${endpoint}`);
 
-    
-    axios // sending the key to the backend for validation
+    axios
       .get(`${apiUrl}${endpoint}`, {
         headers: { 'x-access-key': accessKey },
       })
-      .then(() => {
-        onAccessGranted(); // call parent function to grant access
+      .then((response) => {
+        console.log('Backend Response:', response.data);
+        if (response.status === 200 && response.data.message) {          
+          setMessage(response.data.message);
+          onAccessGranted();
+        } else {
+          setMessage('Access denied. Unexpected response.');
+        }
       })
       .catch((error) => {
+        console.error('Axios Error:', error);  
         if (error.response) {
-          console.error('Response Error:', error.response.data);
-          console.error('Status Code:', error.response.status);
-        } else {
-          console.error('Error Message:', error.message);
+          setMessage(`Access denied. ${error.response.data?.error || 'Unknown error.'}`);
+      } else if (error.request) {
+        setMessage('Access denied. No response from the server.');
+      } else {
+        setMessage('Access denied. Request error.');
         }
-        setMessage('Access denied. Invalid key.');
       })
       .finally(() => {
         setLoading(false);
       });
   };
-
+  
   return (
     <div>
       <h1>Enter Access Key for {endpoint.replace('/', '')}</h1>

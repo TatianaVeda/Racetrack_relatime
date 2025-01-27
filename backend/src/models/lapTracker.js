@@ -27,7 +27,9 @@ function saveLaps() {
 function addLap(raceId, driver, car, lapTime) {
     loadRaceSessions();
     loadLaps();
-
+    console.log('DEBUG: Validating driver and car:', { driver, car });
+    console.log('DEBUG: Race drivers:', race.drivers);
+    
     if (!raceId || !driver || !car || lapTime == null) {
         return { error: 'All fields (raceId, driver, car, lapTime) are required.' };
     }

@@ -3,11 +3,15 @@
 const express = require('express');
 const { accessControl } = require('../middleware/accessControl');
 const router = express.Router();
-const LAP_LINE_TRACKER_KEY = process.env.LAP_LINE_TRACKER_KEY;
-
+const LAP_LINE_TRACKER_KEY = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
 router.use(accessControl(LAP_LINE_TRACKER_KEY));
 
 const { addLap, getLapsForRace, resetLapsForRace } = require('../models/lapTracker');
+
+router.get('/test', (req, res) => {
+    console.log('Access Key Validated Successfully');
+    res.status(200).json({ message: 'Access granted to Lap Line Tracker.' });
+});  
 
 router.post('/add', (req, res) => { // add a lap for a driver
     const raceId = Number(req.body.raceId); //conversion to number
@@ -26,6 +30,7 @@ router.post('/add', (req, res) => { // add a lap for a driver
 });
 
 router.get('/:raceId', (req, res) => { // get  laps for a specific race
+    console.log('Lap Tracker Route Reached');
     const { raceId } = req.params;
 
     if (!raceId) {

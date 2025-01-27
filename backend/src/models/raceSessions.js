@@ -213,7 +213,6 @@ function assignCarsToDrivers(raceId, assignments) {
   return race;
 }
 
-
 module.exports = {
   raceSessions,
   loadRaceSessions,

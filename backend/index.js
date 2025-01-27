@@ -15,6 +15,7 @@ const app = express();
 
 const { accessControl } = require('./src/middleware/accessControl');
 const { lapCompleted } = require('./src/sockets/raceControl');
+const lapTrackerRoutes = require('./src/routes/lapTracker');
 
 const corsOptions = {
   origin: devMode ? '*' : 'http://localhost:3000', // allow all origins in dev mode
@@ -23,6 +24,10 @@ const corsOptions = {
   credentials: true,
 };
 
+// app.use((req, res, next) => {
+//   console.log('Request Origin:', req.headers.origin);
+//   next();
+// });
 app.use(cors(corsOptions)); // apply CORS middleware
 app.use(express.json()); //always before route handlers
 app.use(express.urlencoded({ extended: true }));
@@ -42,15 +47,15 @@ attachSocketIOLeaderboard(io);
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
-const lapTrackerRoutes = require('./src/routes/lapTracker');
+const lapTrackerKey = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
 const raceControlRoutes = createRaceControlRouter(devMode);
 
 app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
-
-app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 app.use('/lap-line-tracker', lapTrackerRoutes);
 app.use('/leaderboard', leaderboardRoutes);
+
+app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 
 app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
 
