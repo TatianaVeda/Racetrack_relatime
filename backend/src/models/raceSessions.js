@@ -67,9 +67,15 @@ function deleteRaceSession(id) {
 }
 
 function editRaceSession(id, updates) {
-  const session = raceSessions.find((session) => session.id === id); // find the session by ID
-  if (!session) return null;
+  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reload race sessions from file
 
+  const session = raceSessions.find((session) => session.id === id); // find the session by ID
+  if (!session) return { error: `Race session ${id} not found` };
+
+  if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
+    return { error: `Race session ${id} cannot be edited as it is ${session.status}.` };
+  }
+  
   if (updates.drivers) { // if the drivers are being updated
     validateUniqueDriverNames(updates.drivers); // validate the unique driver names
   }
@@ -98,12 +104,15 @@ function getCurrentRace() {
 function markRaceAsCompleted() {
   if (!currentRace) return { error: 'No active race to complete.' };
 
+  console.log('Marking race as completed:', currentRace.id);
   currentRace.isRunning = false; 
   currentRace.endTime = new Date().toISOString(); // log the end time
   currentRace.status = 'completed'; // mark the race as completed
 
   emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
   const completedRace = currentRace; // save the completed race
+  saveRaceSessions(); 
+  emitEvent('raceCompleted', completedRace);
   currentRace = null; // reset the current race
   return completedRace; 
 }
@@ -126,6 +135,9 @@ function setCurrentRace(raceId, mode = 'Safe') {
   const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
   if (!race) return null;
 
+  console.log('Setting current race:', raceId, 'Initial Status:', race.status);
+  race.status = 'active';
+
   currentRace = { 
     ...race,
     mode,
@@ -135,6 +147,7 @@ function setCurrentRace(raceId, mode = 'Safe') {
     isRunning: true,
   };
 
+  saveRaceSessions(); 
   emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
 }
@@ -187,7 +200,7 @@ function loadRaceSessions() {
 function saveRaceSessions() {
   try {
     fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
-    console.log('DraceSessions saved successfully.');
+    console.log('RraceSessions saved successfully.');
   } catch (err) {
     console.error('Error saving raceSessions.json:', err.message);
   }
