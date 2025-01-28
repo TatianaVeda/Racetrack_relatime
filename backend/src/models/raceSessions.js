@@ -20,7 +20,17 @@ function emitEvent(eventName, data) {
   if (ioInstance) ioInstance.emit(eventName, data);
 }
 
+function validateUniqueDriverNames(drivers) { // validate unique driver names
+  const driverNames = drivers.map(driver => driver.name);
+  const uniqueNames = new Set(driverNames);
+  if (driverNames.length !== uniqueNames.size) {
+    throw new Error('Driver names must be unique within a race session.');
+  }
+}
+
 function addRaceSession(sessionName, drivers) {
+  validateUniqueDriverNames(drivers);
+
   const assignedCars = drivers
     .filter((driver) => driver.car !== null)
     .map((driver) => driver.car);
@@ -59,6 +69,10 @@ function deleteRaceSession(id) {
 function editRaceSession(id, updates) {
   const session = raceSessions.find((session) => session.id === id); // find the session by ID
   if (!session) return null;
+
+  if (updates.drivers) { // if the drivers are being updated
+    validateUniqueDriverNames(updates.drivers); // validate the unique driver names
+  }
 
   Object.assign(session, updates); // merge updates into the session
   emitEvent('raceUpdated', session);
