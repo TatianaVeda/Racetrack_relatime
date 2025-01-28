@@ -1,4 +1,4 @@
-//\racetrack\backend\index.js
+//racetrack/backend/index.js
 
 const express = require('express');
 const http = require('http');
@@ -10,6 +10,8 @@ const devMode = process.env.DEV_MODE === 'true';
 
 console.log('Backend DEV_MODE:', devMode);
 console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
+console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
+console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
 
 const app = express();
 
@@ -23,10 +25,7 @@ const corsOptions = {
   credentials: true,
 };
 
-// app.use((req, res, next) => {
-//   console.log('Request Origin:', req.headers.origin);
-//   next();
-// });
+
 app.use(cors(corsOptions)); // apply CORS middleware
 app.use(express.json()); //always before route handlers
 app.use(express.urlencoded({ extended: true }));
@@ -81,5 +80,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+  //console.log(`Server running at http://localhost:${PORT}`); //commented out to avoid console clutter
 });

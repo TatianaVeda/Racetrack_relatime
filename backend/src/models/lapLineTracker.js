@@ -3,7 +3,7 @@ const path = require('path');
 const { loadRaceSessions, raceSessions } = require('./raceSessions');
 
 const lapsFilePath = path.resolve(__dirname, '../../data/laps.json');
-const laps = []; // Store lap times
+const laps = []; // store lap times
 
 let ioInstance = null;
 
@@ -37,8 +37,8 @@ function saveLaps() {
 function addLap(raceId, driver, car, lapTime) {
     loadRaceSessions();
     loadLaps();
-    console.log('DEBUG: Validating driver and car:', { driver, car });
-    console.log('DEBUG: Race drivers:', race.drivers);
+    console.log('Validating driver and car:', { driver, car });
+    console.log('Race drivers:', race.drivers);
     
     if (!raceId || !driver || !car || lapTime == null) {
         return { error: 'All fields (raceId, driver, car, lapTime) are required.' };

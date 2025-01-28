@@ -6,7 +6,6 @@ adding, removing or editing races and drivers */
 
 const express = require('express');
 const { accessControl } = require('../middleware/accessControl');
-console.log('DEBUG: accessControl:', accessControl);
 const {
     addRaceSession,
     getAllRaceSessions, 
@@ -17,7 +16,6 @@ const {
 const router = express.Router();
 
 const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';
-console.log("Backend API URL:", process.env.API_URL);
 
 router.use(accessControl(FRONT_DESK_KEY));
 

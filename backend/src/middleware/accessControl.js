@@ -3,8 +3,8 @@
 function accessControl(expectedKey) {
     return (req, res, next) => {
         const receivedKey = req.headers['x-access-key'];
-        console.log('DEBUG: Received Key:', req.headers['x-access-key']);
-        console.log('DEBUG: Expected Key:', expectedKey);        
+        console.log('Received Key:', req.headers['x-access-key']);
+        console.log('Expected Key:', expectedKey);        
         
       if (!receivedKey) {
         console.error('Access key is missing.');
