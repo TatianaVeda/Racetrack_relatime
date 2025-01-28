@@ -200,7 +200,7 @@ function loadRaceSessions() {
 function saveRaceSessions() {
   try {
     fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
-    console.log('RraceSessions saved successfully.');
+    console.log('RaceSessions saved successfully.');
   } catch (err) {
     console.error('Error saving raceSessions.json:', err.message);
   }
