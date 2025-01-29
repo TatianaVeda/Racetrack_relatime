@@ -5,7 +5,7 @@ handle viewing upcoming race sessions,
 adding, removing or editing races and drivers */
 
 const express = require('express');
-const accessControl = require('../middleware/accessControl');
+const { accessControl } = require('../middleware/accessControl');
 const {
     addRaceSession,
     getAllRaceSessions, 
@@ -16,7 +16,6 @@ const {
 const router = express.Router();
 
 const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';
-console.log("Backend API URL:", process.env.API_URL);
 
 router.use(accessControl(FRONT_DESK_KEY));
 
@@ -51,8 +50,8 @@ router.put('/:id', (req, res) => { // edit race session
     const { id } = req.params;
     const updates = req.body; // get updates from request body
     const updatedSession = editRaceSession(Number(id), updates);
-    if (!updatedSession) { 
-      return res.status(404).json({ error: 'Race session not found' });
+    if (updatedSession.error) { 
+      return res.status(400).json({ error: updatedSession.error });
     }
     res.json({ message: `Race session ${id} updated successfully`, updatedSession });
   });
@@ -73,8 +72,8 @@ router.put('/:id', (req, res) => { // edit race session
     console.log('In-memory raceSessions after reload:', JSON.stringify(raceSessions, null, 2)); 
   
     const numericRaceId = Number(raceId); // attempt to find the race session
-    const race = raceSessions.find((session) => session.id === numericRaceId); 
-  
+    const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
+    
     if (!race) {
       console.error('Race session not found. Available IDs:', raceSessions.map((s) => s.id));
       return res.status(404).json({ error: `Race session with ID ${numericRaceId} not found.` });
