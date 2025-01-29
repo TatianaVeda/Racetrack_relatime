@@ -50,8 +50,8 @@ router.put('/:id', (req, res) => { // edit race session
     const { id } = req.params;
     const updates = req.body; // get updates from request body
     const updatedSession = editRaceSession(Number(id), updates);
-    if (!updatedSession) { 
-      return res.status(404).json({ error: 'Race session not found' });
+    if (updatedSession.error) { 
+      return res.status(400).json({ error: updatedSession.error });
     }
     res.json({ message: `Race session ${id} updated successfully`, updatedSession });
   });
