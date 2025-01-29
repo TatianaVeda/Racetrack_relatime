@@ -110,9 +110,14 @@ function markRaceAsCompleted() {
   currentRace.status = 'completed'; // mark the race as completed
 
   emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
+  saveRaceSessions();
+  
+  emitEvent('nextRaceUpdate', {
+    message: 'Race session completed. Please proceed to the paddock.',
+    drivers: currentRace.drivers,
+  });
+
   const completedRace = currentRace; // save the completed race
-  saveRaceSessions(); 
-  emitEvent('raceCompleted', completedRace);
   currentRace = null; // reset the current race
   return completedRace; 
 }
@@ -149,6 +154,13 @@ function setCurrentRace(raceId, mode = 'Safe') {
 
   saveRaceSessions(); 
   emitEvent('currentRaceUpdated', currentRace);
+  const nextRace = getNextRace();
+  if (nextRace) {
+    emitEvent('nextRaceUpdate', {
+      message: 'Upcoming Race Session',
+      nextRace,
+    });
+  }
   return currentRace;
 }
 
@@ -167,6 +179,16 @@ function transitionToNextRace() {
 
   nextRace.status = 'active';
   emitEvent('nextRaceActivated', currentRace);
+
+  const upcomingRace = getNextRace(); //notify clients of the new next race session
+  if (upcomingRace) {
+    emitEvent('nextRaceUpdate', {
+      message: 'Upcoming Race Session',
+      nextRace: upcomingRace,
+    });
+  }
+
+  saveRaceSessions();
   return currentRace;
 }
 
