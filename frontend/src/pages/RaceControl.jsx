@@ -2,12 +2,19 @@
 
 import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
+/* import { createRaceControlRouter, startTimer } from '../backend/src/routes/raceControl'; */
+import useTimer from '../hooks/useTimer';
+import useRaceUpdates from '../hooks/useRaceUpdates';
+/* import '../src/styles/index.css'; */
 
 const socket = io(process.env.REACT_APP_API_URL); //server connect
 
 const RaceControl = () => {
-
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
+    const { races, flagMode } = useRaceUpdates();
+    const timer = useTimer();
+    const [currentRace, setCurrentRace] = useState(null);
+    const [nextRace, setNextRace] = useState(null);
 
   useEffect(() => {
     // Listen for race mode updates from the server
@@ -15,9 +22,18 @@ const RaceControl = () => {
       setCurrentMode(data.mode);
       console.log('Race mode updated:', data.mode);
     });
+    socket.on('currentRaceUpdated', (race) => {
+      setCurrentRace(race);
+  });
+
+  socket.on('nextRaceActivated', (race) => {
+      setNextRace(race);
+  });
 
     return () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
+      socket.off('currentRaceUpdated');
+      socket.off('nextRaceActivated');
     };
    }, []);
 
@@ -39,10 +55,18 @@ const RaceControl = () => {
          }
        };
 
-    const changeRaceMode = (mode) => {
-        socket.emit('changeRaceMode', mode); //send new mode to the server
+    const updateRaceMode = (mode) => {
+        socket.emit('changeRaceMode', mode); //'raceModeUpdate'send new mode to the server
         console.log(`Race mode changed to: ${mode}`); 
-    };     
+    }; 
+    
+  const startRace = () => {
+      socket.emit('startTimer', 600);
+  };
+
+  const startNextRace = () => {
+      socket.emit('transitionToNextRace');
+  };
     return (
         <div>
             <h1>Race Control</h1>
@@ -52,21 +76,43 @@ const RaceControl = () => {
                      ...getFlagStyle(currentMode) 
                 }}></div>
             <p>Current Race Mode: {currentMode}</p>
+            <p>Race Timer: {timer} seconds</p>
+            {/* Информация о текущей гонке */}
+            {currentRace && (
+                <div>
+                    <h3>Current Race Participants:</h3>
+                    <ul>
+                        {currentRace.drivers.map((driver, index) => (
+                            <li key={index}>{driver.name} - {driver.car}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}      
+            <button onClick={startRace}>Start Race</button>
+            {/* <button onClick={() => socket.emit('startTimer', 600)}>Start</button> */}
+            
             <p>Manage the race modes in real-time:</p>
             {currentMode !== 'Finish' && (
           <>
-            <button onClick={() => changeRaceMode('Safe')}>Safe</button>
-            <button onClick={() => changeRaceMode('Hazard')}>Hazard</button>
-            <button onClick={() => changeRaceMode('Danger')}>Danger</button>
-            <button onClick={() => changeRaceMode('Finish')}>Finish</button>
+            <button onClick={() => updateRaceMode('Safe')}>Safe</button>
+            <button onClick={() => updateRaceMode('Hazard')}>Hazard</button>
+            <button onClick={() => updateRaceMode('Danger')}>Danger</button>
+            <button onClick={() => updateRaceMode('Finish')}>Finish</button>
             </>
         )}
-        {currentMode === 'Finish' && (
-            <p>The race is finished. Waiting for the next session...</p>
-        )}
+        { currentMode === 'Finish' && nextRace && (
+          <div>
+            <p>The race is finished.</p>
+            <h3>Next Race Participants:</h3>
+                    <ul>
+                        {nextRace.drivers.map((driver, index) => (
+                            <li key={index}>{driver.name} - {driver.car}</li>
+                        ))}
+                    </ul>
+                    <button onClick={startNextRace}>Start Next Race</button>
+                </div>            
+              )} 
         </div>
       );
-    };
-  
+    };  
 export default RaceControl;
-  
