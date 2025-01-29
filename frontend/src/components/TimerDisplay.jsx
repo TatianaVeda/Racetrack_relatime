@@ -2,6 +2,7 @@
 
 import React from 'react';
 import useTimer from '../hooks/useTimer';
+import styles from "../styles/raceCountdown.module.css";
 
 function TimerDisplay() { 
   const { timer, error, rawTimer } = useTimer(); // current timer value
@@ -11,9 +12,9 @@ function TimerDisplay() {
   }
   
   return (
-    <div className="timer-container">
-      <h2 className="timer-title">Race Timer</h2>
-      <div className="timer-display">{timer}</div>
+    <div className={styles.timerContainer}>
+      <h2 className={styles.timerTitle}>Race Timer</h2>
+      <div className={styles.timerDisplay}>{timer}</div>
     </div>
   );
 }

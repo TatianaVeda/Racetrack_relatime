@@ -14,7 +14,7 @@ code {
 
 /* checking how adding styles here affects the output */
 h1 {
-  background-color: aquamarine;
+  background-color: #1a6578;
   max-width: fit-content;
 }
 
@@ -32,33 +32,4 @@ h1 {
   background-color: #f9f9f9;
 }
 
-/* Timer styling */
-.timer-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background-color: #f9f9f9; /* Light background */
-  padding: 20px; /* Space inside the box */
-  border-radius: 10px; /* Rounded corners */
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow */
-  max-width: 300px; /* Limit width */
-  margin: 20px auto; /* Center horizontally */
-}
 
-.timer-title {
-  font-size: 1.5rem; /* Large font */
-  font-weight: bold; /* Bold text */
-  margin-bottom: 10px; /* Space below the title */
-  color: #333; /* Dark gray text */
-}
-
-.timer-display {
-  font-size: 2.5rem; /* Bigger font size for the timer */
-  font-weight: bold; /* Bold text */
-  color: #007bff; /* Blue color for emphasis */
-  border: 2px solid #007bff; /* Blue border */
-  padding: 10px 20px; /* Space inside the timer box */
-  border-radius: 5px; /* Slightly rounded corners */
-  background-color: #ffffff; /* White background */
-}
