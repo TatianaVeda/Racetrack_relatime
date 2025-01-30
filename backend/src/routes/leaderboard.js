@@ -1,32 +1,16 @@
 //backend/src/routes/leaderboard.js
 
 const express = require('express');
-//const { resetLeaderboard, addLap, getLeaderboard } = require('./leaderboard');
-
-let leaderboard = [];
-
-function resetLeaderboard() {
-  leaderboard = [];
-}
-
-function addLap(driver, car, lapTime) {
-  const entry = leaderboard.find((item) => item.driver === driver && item.car === car);
-  if (entry) {
-    entry.lapTimes.push(lapTime);
-  } else {
-    leaderboard.push({ driver, car, lapTimes: [lapTime] });
-  }
-  return leaderboard.find((item) => item.driver === driver && item.car === car);
-}
-
-function getLeaderboard() {
+const { resetLeaderboard, addLap, getLeaderboard } = require('../models/leaderboard');
+/* 
+unction getLeaderboard() {
   return leaderboard.map((item) => ({
     driver: item.driver,
     car: item.car,
     bestLap: Math.min(...item.lapTimes),
   }));
-}
-
+}*/
+ 
 const router = express.Router();
 
 router.post('/reset', (req, res) => {

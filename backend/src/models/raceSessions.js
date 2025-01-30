@@ -19,10 +19,20 @@ function emitEvent(eventName, data) {
   if (ioInstance) ioInstance.emit(eventName, data);
 }
 
+function validateUniqueDriverNames(drivers) { // validate unique driver names
+  const driverNames = drivers.map(driver => driver.name);
+  const uniqueNames = new Set(driverNames);
+  if (driverNames.length !== uniqueNames.size) {
+    throw new Error('Driver names must be unique within a race session.');
+  }
+}
+
 function addRaceSession(sessionName, drivers) {
- const assignedCars = drivers
-  .filter((driver) => driver.car !== null)
-  .map((driver) => driver.car);
+  validateUniqueDriverNames(drivers);
+
+  const assignedCars = drivers
+    .filter((driver) => driver.car !== null)
+    .map((driver) => driver.car);
 
   if (new Set(assignedCars).size !== assignedCars.length) {
     throw new Error('Duplicate car assignments are not allowed.');
@@ -34,6 +44,7 @@ function addRaceSession(sessionName, drivers) {
     drivers, // array of drivers names
     status: 'pending',
   };
+
   raceSessions.push(newSession); // add the new session to the array
   emitEvent('raceAdded', newSession);
   saveRaceSessions();
@@ -55,17 +66,31 @@ function deleteRaceSession(id) {
 }
 
 function editRaceSession(id, updates) {
+  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reload race sessions from file
+
   const session = raceSessions.find((session) => session.id === id); // find the session by ID
-  if (!session) return null; 
+  if (!session) return  { error: `Race session ${id} not found` };
+
+  if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
+    return { error: `Race session ${id} cannot be edited as it is ${session.status}.` };
+  }
+  
+  if (updates.drivers) { // if the drivers are being updated
+    validateUniqueDriverNames(updates.drivers); // validate the unique driver names
+  }
 
   Object.assign(session, updates); // merge updates into the session
   emitEvent('raceUpdated', session);
   saveRaceSessions();
   return session;
 }
+
 function setCurrentRace(raceId, mode = 'Safe') {
   const race = raceSessions.find((session) => session.id === raceId);
   if (!race) return null;
+
+  console.log('Setting current race:', raceId, 'Initial Status:', race.status);
+  race.status = 'active';
 
   currentRace = { 
     ...race,
@@ -76,19 +101,9 @@ function setCurrentRace(raceId, mode = 'Safe') {
     isRunning: true, // race is now active
   };
 
+  saveRaceSessions(); 
   emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
-}
-
-function updateRaceMode(mode) {
-  if (!currentRace) return { error: 'No active race to update.' }; 
-
-  const validModes = ['Safe', 'Hazard', 'Danger', 'Finish']; // valid race modes
-  if (!validModes.includes(mode)) return { error: 'Invalid race mode.' }; // if the mode is not valid
-
-  currentRace.mode = mode; 
-  emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
-  return currentRace; 
 }
 
 function getCurrentRace() {
@@ -98,117 +113,27 @@ function getCurrentRace() {
 function markRaceAsCompleted() {
   if (!currentRace) return { error: 'No active race to complete.' };
 
+  console.log('Marking race as completed:', currentRace.id);
   currentRace.isRunning = false; 
   currentRace.endTime = new Date().toISOString(); // log the end time
   currentRace.status = 'completed'; // mark the race as completed
 
   emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
   const completedRace = currentRace; // save the completed race
+  saveRaceSessions(); 
+  emitEvent('raceCompleted', completedRace);
   currentRace = null; // reset the current race
   return completedRace; 
 }
-
-function getNextRace() { 
-  const nextRace = raceSessions.find((session) => session.status === 'pending');
-  if (!nextRace) return null;
-
-  const driverNames = nextRace.drivers; // unique drivers names
-  const uniqueNames = new Set(driverNames);
-  if (driverNames.length !== uniqueNames.size) {
-    console.error('Duplicate driver names detected in next race.');
-    return { error: 'Duplicate driver names are not allowed.' };
-  }
-
-  return nextRace;
-}
-
-function transitionToNextRace() {
-  const nextRace = getNextRace();
-  if (!nextRace) return null;
-
-  currentRace = {
-    ...nextRace,
-    mode: 'Safe',
-    timer: 600, // default 10-minute timer
-    startTime: new Date().toISOString(),
-    endTime: null,
-    isRunning: true,
-  };
-
-  nextRace.status = 'active';
-  emitEvent('nextRaceActivated', currentRace);
-  return currentRace;
-}
-
-function assignCarsToDrivers(raceId, assignments) {
-  console.log('DEBUG: Current raceSessions:', JSON.stringify(raceSessions, null, 2)); // Log all race sessions
-  console.log('DEBUG: Looking for raceId:', raceId);
-
-  const race = raceSessions.find((session) => session.id === raceId);
-  if (!race) {
-    console.error('DEBUG: Race session not found for ID:', raceId); // Log specific error
-    return { error: 'Race session not found' };
-  }
-
-  const assignedCars = assignments.map((a) => a.car); // No duplicate car assignments
-  if (new Set(assignedCars).size !== assignedCars.length) {
-    throw new Error('Duplicate car assignments are not allowed.');
-  }
-
-  assignments.forEach(({ driver, car }) => {
-    const driverEntry = race.drivers.find((d) => d.name === driver);
-    if (driverEntry) {
-      driverEntry.car = car;
-    }
-  });
-
-  emitEvent('raceUpdated', race);
-  return race;
-}
-
-function setCurrentRace(raceId, mode = 'Safe') {
-  const race = raceSessions.find((session) => session.id === raceId); 
-  if (!race) return null;
-
-  currentRace = { 
-    ...race,
-    mode,
-    timer: 600,
-    startTime: new Date().toISOString(),
-    endTime: null,
-    isRunning: true,
-  };
-
-  emitEvent('currentRaceUpdated', currentRace);
-  return currentRace;
-}
-
 function updateRaceMode(mode) {
   if (!currentRace) return { error: 'No active race to update.' }; 
 
-  const validModes = ['Safe', 'Hazard', 'Danger', 'Finish'];
-  if (!validModes.includes(mode)) return { error: 'Invalid race mode.' };
+  const validModes = ['Safe', 'Hazard', 'Danger', 'Finish']; // valid race modes
+  if (!validModes.includes(mode)) return { error: 'Invalid race mode.' }; // if the mode is not valid
 
   currentRace.mode = mode;
-  emitEvent('raceModeUpdate', { mode });
+  emitEvent('raceModeUpdate', { mode });  // emit the event to all connected clients
   return currentRace;
-}
-
-function getCurrentRace() {
-  return currentRace;
-}
-
-function markRaceAsCompleted() {
-  if (!currentRace) return { error: 'No active race to complete.' }; 
-
-  currentRace.isRunning = false;
-  currentRace.endTime = new Date().toISOString();
-  currentRace.status = 'completed';
-
-  emitEvent('raceCompleted', currentRace);
-  const completedRace = currentRace;
-  currentRace = null;
-  return completedRace;
 }
 
 function getNextRace() {
@@ -325,15 +250,8 @@ module.exports = { // export the functions for use in other modules
   updateRaceMode,
   getCurrentRace,
   markRaceAsCompleted,
-  setCurrentRace,
-  updateRaceMode,
-  getCurrentRace,
-  markRaceAsCompleted,
   attachSocketIO,
   getNextRace,
   transitionToNextRace,
   assignCarsToDrivers,
-  getNextRace,
-  transitionToNextRace,
-  assignCarsToDrivers,
-};
+  };

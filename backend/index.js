@@ -9,21 +9,23 @@ const cors = require('cors');
 
 const app = express(); 
 const server = http.createServer(app);
-const io = new Server(server); 
-
 const devMode = process.env.DEV_MODE === 'true';
+const io = new Server(server, { //corsOptions);
+// Middleware  const corsOptions = {
+  cors: {
+  origin: devMode ? '*' : 'http://localhost:3000', // allow only the frontend to connect
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE'], // allowed HTTP methods
+  allowedHeaders: ['Content-Type', 'x-access-key'], // allowed HTTP headers
+  credentials: true,
+},
+});
 
 console.log('Backend DEV_MODE:', devMode);
 console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
-// Middleware
-const corsOptions = {
-  origin: 'http://localhost:3000', // allow only the frontend to connect
-  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // allowed HTTP methods
-  allowedHeaders: ['Content-Type', 'x-access-key'], // allowed HTTP headers
-  credentials: true,
-};
+console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
+console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
 
-app.use(cors(corsOptions)); // apply CORS middleware
+app.use(cors); // apply CORS middleware
 app.use(express.json()); //always before route handlers
 app.use(express.urlencoded({ extended: true }));
 
@@ -31,24 +33,26 @@ app.use(express.urlencoded({ extended: true }));
 const { accessControl } = require('./src/middleware/accessControl');
 const { attachSocketIO: attachSocketIORaceSessions } = require("./src/models/raceSessions");
 const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
-//const { raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
-const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
+const { createRaceControlRouter, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
+//const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 const { updateRaceMode } = require('./src/models/raceSessions');
 const leaderboardRoutes = require('./src/routes/leaderboard');
 const { attachSocketIO: attachSocketIOLeaderboard } = require('./src/models/leaderboard');
 const lapLineTrackerRoutes = require('./src/routes/lapLineTracker');
+const { attachSocketIO: attachSocketIOLapLineTracker } = require('./src/models/lapLineTracker');
 const { getNextRace } = require('./src/models/raceSessions'); 
 
 // Attach Socket.IO
 attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
 attachSocketIOLeaderboard(io);
+attachSocketIOLapLineTracker(io);
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';// access control middleware
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
 const lapLineTrackerKey = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
 
-//const raceControlRoutes = createRaceControlRouter(devMode);
+const raceControlRoutes = createRaceControlRouter(devMode);
 
 /* app.use(express.json()); //always before route handlers
 accessControl(app, {
@@ -76,31 +80,40 @@ const routeConfigs = {
 accessControl(app, routeConfigs);
 
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
-//app.get('/lap-line-tracker', (req, res) => res.send('Lap Line Tracker Interface'));
+app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/leaderboard', leaderboardRoutes);
 app.use('/next-race', getNextRace);
-//app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
+app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
+app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/race-flag', updateRaceMode);
 
 app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
 
 io.on('connection', (socket) => { // test real-time communication
-  console.log('A client connected:', socket.id);
-  attachSocketIO(io,socket);
+  console.log('Client connected:', socket.id);
+  //attachSocketIO(io,socket);
   attachSocketIORaceControl(io, socket);
-  socket.emit('connectionTest', { message: 'Connection successful!' });
-
-  // listen to request on race mode changing 
+  //socket.emit('connectionTest', { message: 'Connection successful!' });
+      
+      //listen to request on race mode changing 
   socket.on('changeRaceMode', (mode) => {
-    const result = updateRaceMode(mode); // Call switch mode func
-    if (result.error) {
+     //const result = updateRaceMode(mode);  Call switch mode func
+    console.log(`Changing mode to: ${mode}`);
+        io.emit("raceModeUpdate", { mode });
+   /*  if (result.error) {
       socket.emit('error', { message: result.error }); //return error to client
-    }
-  });
+    } */
+   });
+  
+  socket.on("startRace", () => {
+      console.log("Received startRace event");
+      io.emit("raceStarted", { message: "Race has started!" });
+   });
+
   socket.on('updateNeeded', () => {
     socket.emit('raceUpdated', { races: getAllRaceSessions() });
   });
-
+ 
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });

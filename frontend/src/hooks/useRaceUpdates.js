@@ -3,20 +3,21 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
-const socket = io('http://localhost:3000');
+//const socket = io('http://localhost:3000');
+const socket = io(process.env.REACT_APP_API_URL);
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]);
   const [flagMode, setFlagMode] = useState('Safe');  
 
   useEffect(() => { // subscribe to socket events
-    socket.on('raceAdded', race => {  // listen for raceAdded events
+    socket.on('raceAdded', (race) => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
     });
 
-    socket.on('raceUpdated', updatedRace => { 
+    socket.on('raceUpdated', (updatedRace) => { 
       setRaces(prev => 
-        prev.map(race => (race.id === updatedRace.id ? updatedRace : race))
+        prev.map((race) => (race.id === updatedRace.id ? updatedRace : race))
       );
     });
 

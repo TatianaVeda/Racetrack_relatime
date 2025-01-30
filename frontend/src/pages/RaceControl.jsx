@@ -4,14 +4,16 @@ import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 /* import { createRaceControlRouter, startTimer } from '../backend/src/routes/raceControl'; */
 import useTimer from '../hooks/useTimer';
-import useRaceUpdates from '../hooks/useRaceUpdates';
+//import useRaceUpdates from '../hooks/useRaceUpdates';
 /* import '../src/styles/index.css'; */
 
-const socket = io(process.env.REACT_APP_API_URL); //server connect
+//const socket = io(process.env.REACT_APP_API_URL); //server connect
+const socket = io("http://localhost:5000");
+
 
 const RaceControl = () => {
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
-    const { races, flagMode } = useRaceUpdates();
+    //const { race, mode } = updateRaceMode();
     const timer = useTimer();
     const [currentRace, setCurrentRace] = useState(null);
     const [nextRace, setNextRace] = useState(null);
@@ -19,14 +21,13 @@ const RaceControl = () => {
   useEffect(() => {
     // Listen for race mode updates from the server
     socket.on('raceModeUpdate', (data) => {
-      setCurrentMode(data.mode);
       console.log('Race mode updated:', data.mode);
+      setCurrentMode(data.mode);      
     });
     socket.on('currentRaceUpdated', (race) => {
       setCurrentRace(race);
   });
-
-  socket.on('nextRaceActivated', (race) => {
+    socket.on('nextRaceActivated', (race) => {
       setNextRace(race);
   });
 
@@ -36,9 +37,23 @@ const RaceControl = () => {
       socket.off('nextRaceActivated');
     };
    }, []);
+    const updateRaceMode = (mode) => {
+        socket.emit('changeRaceMode', mode); //'raceModeUpdate'send new mode to the server
+        console.log(`Race mode changed to: ${mode}`); 
+    }; 
+    
+  const startRace = () => {
+      //socket.emit('startTimer', 600);
+      socket.emit("startRace");
+      console.log("Race started!");
+    };
 
-       //define flag color depending on mode
-       const getFlagStyle = (mode) => {
+  const startNextRace = () => {
+      socket.emit('transitionToNextRace');
+      console.log("Next race is ready to go");
+  };
+  //define flag color depending on mode
+  const getFlagStyle = (mode) => {
         switch (mode) {
          case 'Safe':
            return { backgroundColor: 'green' };
@@ -55,18 +70,6 @@ const RaceControl = () => {
          }
        };
 
-    const updateRaceMode = (mode) => {
-        socket.emit('changeRaceMode', mode); //'raceModeUpdate'send new mode to the server
-        console.log(`Race mode changed to: ${mode}`); 
-    }; 
-    
-  const startRace = () => {
-      socket.emit('startTimer', 600);
-  };
-
-  const startNextRace = () => {
-      socket.emit('transitionToNextRace');
-  };
     return (
         <div>
             <h1>Race Control</h1>

@@ -1,5 +1,9 @@
 // src/models/leaderboard.js
 
+let leaderboard = {
+  laps: [], // array of lap entries
+};
+
 let ioInstance = null; 
 
 function attachSocketIO(io) {
@@ -7,28 +11,53 @@ function attachSocketIO(io) {
 }
 
 
-function emitLeaderboardUpdate(data) {
+function emitEvent(eventName,data) {
   if (ioInstance) {
-    ioInstance.emit('leaderboardUpdate', data); 
+    ioInstance.emit(eventName, data); 
   }
 }
 
 function resetLeaderboard() {
+  leaderboard = { laps: [] };
+  emitEvent('leaderboardReset', leaderboard);    
+  return leaderboard;
     
   }
   
   function addLap(driver, car, lapTime) {
+    const entry = leaderboard.laps.find((lap) => lap.driver === driver && lap.car === car);
     
+    if (entry) {
+      entry.lapTimes.push(lapTime);
+      entry.fastestLap = Math.min(entry.fastestLap, lapTime);
+      entry.currentLap += 1;
+    } else {
+      leaderboard.laps.push({
+        driver,
+        car,
+        lapTimes: [lapTime],
+        fastestLap: lapTime,
+        currentLap: 1,
+      });
+    }
+
+    leaderboard.laps.sort((a, b) => a.fastestLap - b.fastestLap); // sort by fastest lap
+    emitEvent('leaderboardUpdated', leaderboard);
+
+  return entry;
   }
   
-  function getLeaderboard() {
-    
+  function getLeaderboard(){
+    return leaderboard.laps.map((entry) => ({ // map the leaderboard entries
+      driver: entry.driver,
+      car: entry.car,
+      fastestLap: entry.fastestLap,
+      currentLap: entry.currentLap,
+    }));
   }
-  
 
 module.exports = {
   attachSocketIO,
-  emitLeaderboardUpdate, 
   resetLeaderboard,
   addLap,
   getLeaderboard,
