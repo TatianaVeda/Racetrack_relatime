@@ -1,6 +1,17 @@
+.container {
+  text-align: center;
+  padding: 20px;
+}
+
 .heading {
-    color: white;
-    font-size: 2rem;
+  font-size: 2rem;
+}
+
+.timer {
+  background-color: #de8989;
+  padding: 20px;
+  border-radius: 10px;
+  margin-top: 20px;
 }
 
 /* Timer styling */
@@ -28,8 +39,8 @@
     font-size: 2.5rem;
     font-weight: bold; 
     color: black; 
-    border: 2px solid aquamarine; 
+    border: 2px solid rgb(40, 113, 134); 
     padding: 10px 20px;
     border-radius: 5px; 
-    background-color: #771bd8;
+    background-color: #18afd5;
   }

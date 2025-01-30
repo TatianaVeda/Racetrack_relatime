@@ -1,9 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import TimerDisplay from "../components/TimerDisplay";
 import styles from "../styles/raceCountdown.module.css";
 
 const RaceCountdown = ({ raceId }) => {
-    //const [time, setTime] = useState(600); // 10 min
+    const [time, setTime] = useState(600); // 10 min
 
     return (
         <div className={styles.container}>
@@ -12,7 +12,7 @@ const RaceCountdown = ({ raceId }) => {
                 raceId={raceId}
                 headingText="Race Countdown"
                 className={styles.timer}
-                renderContnet={(timeRemaining) => (
+                renderContent={(timeRemaining) => (
                     <p>{timeRemaining > 0 ? 'Prepare for the race!' : 'The race has started'}</p>
                 )}
             />

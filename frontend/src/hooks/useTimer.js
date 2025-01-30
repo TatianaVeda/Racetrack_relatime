@@ -1,4 +1,4 @@
-// fronetnd/src/hooks/useTimer.js
+// frontend/src/hooks/useTimer.js
 
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
