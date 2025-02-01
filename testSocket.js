@@ -1,29 +1,30 @@
-const { io } = require('socket.io-client');
+const io = require('socket.io-client');
+const socket = io("http://localhost:5000", { transports: ["websocket"] });
 
-// Connect to the backend server
-const socket = io('http://localhost:5000');
+socket.on("connect", () => {
+    console.log("Connected to Socket.IO!");
 
-// Emit the 'lapCompleted' event
-socket.emit('lapCompleted', {
-  raceId: 1,
-  driver: 'Driver A',
-  car: 101,
-  lapTime: 123.45,
-});
+    console.log("Requesting leaderboard data...");
+    socket.emit("requestLeaderboard");
+    socket.emit("lapCompleted", { raceId: 2, driver: "Driver X", car: "Car 3", lapTime: 52.3 });
 
-socket.on('lapCompleted', (lapEntry) => {
-  console.log('Lap Completed Event Acknowledged:', lapEntry);
-});
+    socket.on("leaderboardFetched", (data) => {
+        console.log("Leaderboard Data Received:", data);
+    });
 
-// Listen for any errors or other events
-socket.on('connect', () => {
-  console.log('Connected to the backend Socket.IO server');
-});
+    setTimeout(() => {
+        console.log("Sending lapCompleted event...");
+        socket.emit("lapCompleted", { raceId: 2, driver: "Driver X", car: "Car 3", lapTime: 52.3 });
 
-socket.on('disconnect', () => {
-  console.log('Disconnected from the backend Socket.IO server');
-});
+        setTimeout(() => {
+            console.log("Requesting leaderboard again...");
+            socket.emit("requestLeaderboard");
+        }, 2000);
 
-socket.on('connect_error', (err) => {
-  console.error('Connection Error:', err.message);
+    }, 1000);
+
+    setTimeout(() => {
+        console.log("Disconnecting...");
+        socket.disconnect();
+    }, 5000);
 });

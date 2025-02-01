@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
-const socket = io('http://localhost:3000');
+const socket = io('http://localhost:5000');
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]); 
@@ -13,7 +13,7 @@ function useRaceUpdates() {
       setRaces(prev => [...prev, race]); // add the new
     });
 
-    socket.on('raceUpdated', updatedRace => { 
+    socket.on('nextRaceUpdate', updatedRace => { 
       setRaces(prev => 
         prev.map(race => (race.id === updatedRace.id ? updatedRace : race))
       );
@@ -25,7 +25,7 @@ function useRaceUpdates() {
     
     return () => { // cleanup on unmount
       socket.off('raceAdded');
-      socket.off('raceUpdated');
+      socket.off('nextRaceUpdate');
       socket.off('raceDeleted');
     };
   }, []);

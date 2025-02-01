@@ -42,6 +42,12 @@ function createRaceControlRouter(devMode) {
     });
   });
 
+  router.get('/current', (req, res) => {
+    const currentRace = getCurrentRace();
+    if (!currentRace) return res.status(404).json({ error: 'No active race.' }); // ✅ Added return
+    return res.json({ message: 'Current race fetched successfully.', currentRace });
+  });
+
   router.post('/current', (req, res) => {
     const { raceId } = req.body;
     if (!raceId) return res.status(400).json({ error: 'Race ID is required.' });
@@ -49,7 +55,7 @@ function createRaceControlRouter(devMode) {
     const currentRace = setCurrentRace(raceId);
     if (!currentRace) return res.status(404).json({ error: 'Race not found.' });
 
-    if (ioInstance) ioInstance.emit('currentRaceUpdated', currentRace); // Notify clients
+    if (ioInstance) ioInstance.emit('currentRaceUpdated', currentRace); // notify clients
     res.json({ message: 'Current race set successfully.', currentRace });
   });
 
@@ -64,7 +70,7 @@ router.post('/mode', (req, res) => { // update the race mode
   const result = updateRaceMode(mode);
   if (result.error) return res.status(400).json({ error: result.error });
 
-  if (ioInstance) ioInstance.emit('raceModeUpdate', { mode }); // Notify clients
+  if (ioInstance) ioInstance.emit('raceModeUpdate', { mode }); // notify clients
   res.json({ message: `Race mode updated to ${mode}.`, currentRace: result });
 });
 

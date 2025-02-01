@@ -1,51 +1,55 @@
 //racetrack/backend/index.js
 
 const express = require('express');
-const http = require('http');
-const { Server } = require('socket.io');
+const http = require('http'); 
+const { initSocket } = require('./src/sockets/socketServer');
+
+const app = express(); 
+const server = http.createServer(app);
+
+const io = initSocket(server); 
+
 require('dotenv').config();
 const path = require('path');
 const cors = require('cors');
-const devMode = process.env.DEV_MODE === 'true';
 
+const devMode = process.env.DEV_MODE === 'true';
 console.log('Backend DEV_MODE:', devMode);
 console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
 console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
 console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
 
-const app = express();
-
 const { accessControl } = require('./src/middleware/accessControl');
 const { lapCompleted } = require('./src/sockets/raceControl');
+const { loadRaceSessions, raceSessions } = require('./src/models/raceSessions');
+const { getLeaderboard } = require("./src/models/leaderboard");
+
+console.log('Loading race sessions on startup...');
+loadRaceSessions();
 
 const corsOptions = {
-  origin: devMode ? '*' : 'http://localhost:3000', // allow all origins in dev mode
-  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // allowed HTTP methods
+  origin: ["http://localhost:3000", "*"], // allow all
+  methods: ['GET,HEAD,PUT,PATCH,POST,DELETE'], // allowed HTTP methods
   allowedHeaders: ['Content-Type', 'x-access-key', 'Authorization'], // allowed HTTP headers
   credentials: true,
 };
-
 
 app.use(cors(corsOptions)); // apply CORS middleware
 app.use(express.json()); //always before route handlers
 app.use(express.urlencoded({ extended: true }));
 
 const { attachSocketIO: attachSocketIORaceSessions } = require("./src/models/raceSessions");
-const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
+const frontDeskRoutes = require('./src/routes/frontDesk');
 const { createRaceControlRouter, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 const leaderboardRoutes = require('./src/routes/leaderboard');
-const { attachSocketIO: attachSocketIOLeaderboard } = require('./src/models/leaderboard');
+const { attachSocketIO: attachLeaderboardSocket } = require('./src/models/leaderboard');
 const lapLineTrackerRoutes = require('./src/routes/lapLineTracker');
-const { attachSocketIO: attachSocketIOLapLineTracker } = require('./src/models/lapLineTracker');
-
-const server = http.createServer(app);
-const io = new Server(server); 
+const { attachSocketIO: attachLapLineTrackerSocket } = require('./src/models/lapLineTracker');
 
 attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
-attachSocketIOLeaderboard(io);
-attachSocketIOLapLineTracker(io);
-
+attachLeaderboardSocket(io);
+attachLapLineTrackerSocket(io);
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
@@ -59,26 +63,30 @@ app.use('/leaderboard', leaderboardRoutes);
 
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 
-app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
+app.use(express.static(path.join(__dirname, '../frontend/public')));
 
-io.on('connection', (socket) => {
-  console.log('A client connected:', socket.id);
+io.on("connection", (socket) => {
+  console.log("Client connected:", socket.id);
 
-  socket.on('updateNeeded', () => {
-    socket.emit('raceUpdated', { races: getAllRaceSessions() });
+  function handleLapCompleted(data) {
+    console.log("lapCompleted event received!", data);
+    lapCompleted(io, data.raceId, data.driver, data.car, data.lapTime);
+}
+
+socket.off("lapCompleted", handleLapCompleted);
+socket.on("lapCompleted", handleLapCompleted); 
+
+  socket.on("requestLeaderboard", () => {
+      console.log("Leaderboard requested...");
+      socket.emit("leaderboardFetched", getLeaderboard());
   });
 
-  socket.on('lapCompleted', (data) => {
-    const { raceId, driver, car, lapTime } = data;
-    lapCompleted(io, raceId, driver, car, lapTime);
-  });
-
-  socket.on('disconnect', () => {
-    console.log('Client disconnected:', socket.id);
+  socket.on("disconnect", () => {
+      console.log("Client disconnected:", socket.id);
   });
 });
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
-  //console.log(`Server running at http://localhost:${PORT}`); //commented out to avoid console clutter
+  //console.log(`Server running at http://localhost:${PORT}`);
 });

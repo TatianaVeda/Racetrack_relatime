@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import '../index.css';
 
-const socket = io('http://localhost:3000'); // Replace with your backend URL
+const socket = io('http://localhost:5000'); // Replace with your backend URL
 
 const Leaderboard = () => {
   const [drivers, setDrivers] = useState([]);
