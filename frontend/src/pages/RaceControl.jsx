@@ -80,7 +80,7 @@ const RaceControl = () => {
                 }}></div>
             <p>Current Race Mode: {currentMode}</p>
             <p>Race Timer: {timer} seconds</p>
-            {/* Информация о текущей гонке */}
+            {/* current race info */}
             {currentRace && (
                 <div>
                     <h3>Current Race Participants:</h3>

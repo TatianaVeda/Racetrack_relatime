@@ -10,7 +10,7 @@ const cors = require('cors');
 const app = express(); 
 const server = http.createServer(app);
 const devMode = process.env.DEV_MODE === 'true';
-const io = new Server(server, { //corsOptions);
+const io = new Server(5000, { //corsOptions);
 // Middleware  const corsOptions = {
   cors: {
   origin: devMode ? '*' : 'http://localhost:3000', // allow only the frontend to connect
