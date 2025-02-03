@@ -41,16 +41,16 @@ function addLap(raceId, driver, car, lapTime) {
     loadRaceSessions();
     loadLaps();
 
-    if (!raceId || !driver || !car || lapTime == null) { 
+    if (!raceId || !driver || !car || lapTime == null) { // check for missing fields
         return { error: "All fields (raceId, driver, car, lapTime) are required." };
     }
 
-    if (typeof lapTime !== "number" || lapTime <= 0) { 
+    if (typeof lapTime !== "number" || lapTime <= 0) { // check for valid lap time
         return { error: "Lap time must be a positive number." };
     }
 
     const race = raceSessions.find((session) => Number(session.id) === Number(raceId)); 
-    if (!race) {
+    if (!race) { // check if race exists
         console.error(`No race found with ID: ${raceId}`);
         return { error: `Invalid race ID: ${raceId}` };
     }
@@ -58,16 +58,16 @@ function addLap(raceId, driver, car, lapTime) {
     console.log("Found race:", race);
 
     const driverInRace = race.drivers.find((d) => d.name === driver && d.car === car); 
-    if (!driverInRace) {
+    if (!driverInRace) { // check if driver and car are part of
         return { error: `Driver ${driver} with car ${car} is not part of race ${raceId}.` };
     }
 
-    const now = Date.now();
+    const now = Date.now(); // check for duplicate lap within 5 seconds
     const DUPLICATE_LAP_INTERVAL = 5000; // 5 seconds
 
     const lastLap = laps  // find last recorded lap for this driver and car
-        .filter(lap => lap.raceId === raceId && lap.driver === driver && lap.car === car)
-        .sort((a, b) => b.timestamp - a.timestamp)[0];
+        .filter(lap => lap.raceId === raceId && lap.driver === driver && lap.car === car) // filter by raceId, driver, and car
+        .sort((a, b) => b.timestamp - a.timestamp)[0]; // sort by timestamp and get the first element
    
     if (lastLap && (now - lastLap.timestamp) < DUPLICATE_LAP_INTERVAL) { // check if the last lap was too recent
         console.warn(`Duplicate lap detected within 5 seconds. Ignoring.`);

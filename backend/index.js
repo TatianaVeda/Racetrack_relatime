@@ -24,9 +24,6 @@ const { lapCompleted } = require('./src/sockets/raceControl');
 const { loadRaceSessions, raceSessions } = require('./src/models/raceSessions');
 const { getLeaderboard } = require("./src/models/leaderboard");
 
-console.log('Loading race sessions on startup...');
-loadRaceSessions();
-
 const corsOptions = {
   origin: ["http://localhost:3000", "*"], // allow all
   methods: ['GET,HEAD,PUT,PATCH,POST,DELETE'], // allowed HTTP methods
@@ -50,6 +47,9 @@ attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
 attachLeaderboardSocket(io);
 attachLapLineTrackerSocket(io);
+
+console.log('Loading race sessions on startup...');
+loadRaceSessions();
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';

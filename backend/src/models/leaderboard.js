@@ -43,7 +43,7 @@ function updateLeaderboard(driver, car, lapTime) {
   const now = Date.now();
   const DUPLICATE_LAP_INTERVAL = 5000;
 
-  let entry = leaderboard.laps.find(lap => lap.driver === driver && lap.car === car);
+  let entry = leaderboard.laps.find(lap => lap.driver === driver && lap.car === car); // find existing entry
 
   if (entry) {      
       if (entry.lastLapTimestamp && (now - entry.lastLapTimestamp) < DUPLICATE_LAP_INTERVAL) { // check if this lap is a duplicate
@@ -53,7 +53,7 @@ function updateLeaderboard(driver, car, lapTime) {
       
       entry.lastLapTimestamp = now; // update existing entry
       entry.lapTimes.push(lapTime);
-      entry.fastestLap = Math.min(entry.fastestLap, lapTime);
+      entry.fastestLap = Math.min(entry.fastestLap, lapTime); // update fastest lap
       entry.currentLap += 1;
   } else {      
       entry = { // create new entry if none exists

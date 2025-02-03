@@ -9,12 +9,17 @@ const path = require('path');
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
 const { getSocketInstance, initSocket } = require('../sockets/socketServer');
 
-const raceSessions = []; // array to store race sessions
+let raceSessions = [];
 let currentRace = null;
 let ioInstance = null;
 
 function attachSocketIO(io) {
-  ioInstance = io;
+  if (!ioInstance) {
+    ioInstance = io;
+    console.log("WebSocket attached to Race Sessions");
+  } else {
+    console.warn("WebSocket instance already attached.");
+  }
 }
 
 function emitEvent(eventName, data) {
@@ -47,6 +52,10 @@ function addRaceSession(sessionName, drivers) {
 
   if (new Set(assignedCars).size !== assignedCars.length) {
     throw new Error('Duplicate car assignments are not allowed.');
+  }
+
+  if (raceSessions.some(session => session.drivers.some(d => drivers.some(newD => newD.name === d.name)))) {
+    throw new Error('A driver with the same name already exists in another race.');
   }
 
   const newSession = { // create a new session object
@@ -189,6 +198,7 @@ function transitionToNextRace() {
 
   nextRace.status = 'active';
   emitEvent('nextRaceActivated', currentRace);
+  emitEvent('leaderboardReset', { message: 'New race started!' });  // notify clients
 
   const upcomingRace = getNextRace(); // notify clients of the new next race session
   if (upcomingRace) {
@@ -219,6 +229,8 @@ function loadRaceSessions() {
     return [];
   }
 }
+
+raceSessions = loadRaceSessions();
 
 function saveRaceSessions() {
   try {
