@@ -23,12 +23,12 @@ function attachSocketIO(io) {
 }
 
 function emitEvent(eventName, data) {
-  const io = getSocketInstance();
-  if (io) {
-    io.emit(eventName, data);
-  } else {
+  if (!ioInstance) {
     console.error(`WebSocket instance is not available. Failed to emit event: ${eventName}`);
+    return;
   }
+  console.log(`WebSocket Event Emitted: ${eventName}`, data);
+  ioInstance.emit(eventName, data);
 }
 
 setTimeout(() => {
@@ -122,26 +122,24 @@ function getCurrentRace() {
 
 function markRaceAsCompleted() {
   if (!currentRace) return { error: 'No active race to complete.' };
-  
+
   console.log('Marking race as completed:', currentRace.id);
-  
+
   if (currentRace.status === 'completed') return { error: 'Race already completed.' };
 
-  currentRace.isRunning = false;
-  currentRace.endTime = new Date().toISOString();
-  currentRace.status = 'completed';
+  const raceIndex = raceSessions.findIndex(r => r.id === currentRace.id);
+  if (raceIndex !== -1) {
+    raceSessions[raceIndex].status = 'completed';
+    raceSessions[raceIndex].endTime = new Date().toISOString();
+    raceSessions[raceIndex].isRunning = false;
+  }
 
-  emitEvent('raceCompleted', currentRace);
   saveRaceSessions();
 
-  emitEvent('nextRaceUpdate', {
-      message: 'Race session completed. Please proceed to the paddock.',
-      drivers: currentRace.drivers,
-  });
+  emitEvent('raceCompleted', { raceId: currentRace.id, message: "Race has been completed" });
 
-  const completedRace = currentRace;
-  currentRace = null;  // reset current race
-  return completedRace;
+  currentRace = null;  // reset current race after completion
+  return { message: "Race successfully completed" };
 }
 
 function getNextRace() { 
@@ -159,6 +157,12 @@ function getNextRace() {
 }
 
 function setCurrentRace(raceId, mode = 'Safe') {
+  raceSessions.forEach((session) => { // mark all other sessions as completed
+    if (session.status === 'active') {
+      session.status = 'completed';
+    }
+  });
+  
   const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
   if (!race) return { error: "Race not found." };
 

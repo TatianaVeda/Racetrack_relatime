@@ -81,6 +81,11 @@ socket.on("lapCompleted", handleLapCompleted);
       socket.emit("leaderboardFetched", getLeaderboard());
   });
 
+  socket.on("raceEndedMessage", (data) => {
+    console.log("Race Ended Event:", data);
+    socket.emit("raceEndedMessage", data);
+  });
+
   socket.on("disconnect", () => {
       console.log("Client disconnected:", socket.id);
   });
