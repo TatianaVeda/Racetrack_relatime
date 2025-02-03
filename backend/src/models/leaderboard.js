@@ -37,33 +37,37 @@ function saveLeaderboard() {
 
 loadLeaderboard();
 
-function resetLeaderboard() {
-  leaderboard.laps = []; 
-  emitEvent("leaderboardUpdated", leaderboard.laps);
-  console.log("Leaderboard Reset:", leaderboard.laps);
-  return leaderboard;
-}
-
 function updateLeaderboard(driver, car, lapTime) {
   console.log(`Updating Leaderboard:`, { driver, car, lapTime });
 
-  let entry = leaderboard.laps.find((lap) => lap.driver === driver && lap.car === car); // find driver entry
-  
-  if (entry) {
+  const now = Date.now();
+  const DUPLICATE_LAP_INTERVAL = 5000;
+
+  let entry = leaderboard.laps.find(lap => lap.driver === driver && lap.car === car);
+
+  if (entry) {      
+      if (entry.lastLapTimestamp && (now - entry.lastLapTimestamp) < DUPLICATE_LAP_INTERVAL) { // check if this lap is a duplicate
+          console.warn(`⚠️ Duplicate lap detected within 5 seconds. Ignoring.`);
+          return;
+      }
+      
+      entry.lastLapTimestamp = now; // update existing entry
       entry.lapTimes.push(lapTime);
-      entry.fastestLap = Math.min(entry.fastestLap, lapTime); // update fastest lap
+      entry.fastestLap = Math.min(entry.fastestLap, lapTime);
       entry.currentLap += 1;
-  } else {
-      entry = { // create new entry
+  } else {      
+      entry = { // create new entry if none exists
           driver,
           car,
           lapTimes: [lapTime],
           fastestLap: lapTime,
           currentLap: 1,
+          lastLapTimestamp: now,
       };
       leaderboard.laps.push(entry);
   }
 
+  saveLeaderboard();
   emitEvent("leaderboardUpdated", getLeaderboard());
 }
 

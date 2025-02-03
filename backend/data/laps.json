@@ -1,0 +1,30 @@
+[
+  {
+    "raceId": 2,
+    "driver": "Driver X",
+    "car": "Car 3",
+    "lapTime": 52.3,
+    "timestamp": 1738578737054
+  },
+  {
+    "raceId": 2,
+    "driver": "Driver X",
+    "car": "Car 3",
+    "lapTime": 52.3,
+    "timestamp": 1738579300164
+  },
+  {
+    "raceId": 2,
+    "driver": "Driver X",
+    "car": "Car 3",
+    "lapTime": 52.3,
+    "timestamp": 1738580599536
+  },
+  {
+    "raceId": 2,
+    "driver": "Driver X",
+    "car": "Car 3",
+    "lapTime": 52.3,
+    "timestamp": 1738581078243
+  }
+]
