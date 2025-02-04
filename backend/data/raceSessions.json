@@ -1,154 +1,31 @@
 [
   {
     "id": 1,
-    "sessionName": "Race 1",
+    "sessionName": "Valid Session",
     "drivers": [
       {
         "name": "Driver A",
-        "car": null
+        "car": "Car 1"
       },
       {
         "name": "Driver B",
-        "car": null
+        "car": "Car 3"
       }
     ],
-    "status": "pending"
+    "status": "active"
   },
   {
     "id": 2,
-    "sessionName": "Race 1",
-    "drivers": [
-      {
-        "name": "Driver A",
-        "car": null
-      },
-      {
-        "name": "Driver B",
-        "car": null
-      }
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 3,
-    "sessionName": "Race 1",
-    "drivers": [
-      {
-        "name": "Driver A",
-        "car": null
-      },
-      {
-        "name": "Driver B",
-        "car": null
-      }
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 4,
-    "sessionName": "Race 1",
-    "drivers": [
-      {
-        "name": "Driver A",
-        "car": null
-      },
-      {
-        "name": "Driver B",
-        "car": null
-      }
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 5,
-    "sessionName": "Race 1",
-    "drivers": [
-      {
-        "name": "Driver A",
-        "car": null
-      },
-      {
-        "name": "Driver B",
-        "car": null
-      }
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 6,
-    "sessionName": "Race 1",
-    "drivers": [
-      {
-        "name": "Driver A",
-        "car": null
-      },
-      {
-        "name": "Driver B",
-        "car": null
-      }
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 7,
-    "sessionName": "Race 1",
-    "drivers": [
-      {
-        "name": "Driver A",
-        "car": null
-      },
-      {
-        "name": "Driver B",
-        "car": null
-      }
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 8,
-    "sessionName": "Race 1",
-    "drivers": [
-      {
-        "name": "Driver A",
-        "car": null
-      },
-      {
-        "name": "Driver B",
-        "car": null
-      }
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 9,
-    "sessionName": "Race 1",
-    "drivers": [
-      {
-        "name": "Driver A",
-        "car": null
-      },
-      {
-        "name": "Driver B",
-        "car": null
-      }
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 10,
     "sessionName": "Test Race",
     "drivers": [
-      "Driver1",
-      "Driver2"
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 11,
-    "sessionName": "Test Race",
-    "drivers": [
-      "Driver1",
-      "Driver2"
+      {
+        "name": "Driver X",
+        "car": "Car 8"
+      },
+      {
+        "name": "Driver Z",
+        "car": "Car 9"
+      }
     ],
     "status": "pending"
   }
