@@ -1,34 +1,72 @@
-// frontend/src/pages/RaceControl.jsx
+//RaceControl.jsx
 
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 
-const socket = io('http://localhost:3000'); // Adjust the URL if needed
+const socket = io(process.env.REACT_APP_API_URL); //server connect
 
 const RaceControl = () => {
-  const startTimer = () => {
-    socket.emit('startTimer'); // Emits the startTimer event to the server
-  };
+
+    const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
 
   useEffect(() => {
-    socket.on('timerStarted', () => {
-      console.log('Timer has started');
+    // Listen for race mode updates from the server
+    socket.on('raceModeUpdate', (data) => {
+      setCurrentMode(data.mode);
+      console.log('Race mode updated:', data.mode);
     });
 
     return () => {
-      socket.off('timerStarted');
+      socket.off('raceModeUpdate'); // Cleanup on unmount
     };
-  }, []);
+   }, []);
 
-  return (
-    <div style={{ textAlign: 'center', marginTop: '50px' }}>
-      <h1>Race Control Panel</h1>
-      <button onClick={startTimer} style={{ padding: '10px 20px', fontSize: '16px' }}>
-        Start Timer
-      </button>
-    </div>
-  );
-};
+       //define flag color depending on mode
+       const getFlagStyle = (mode) => {
+        switch (mode) {
+         case 'Safe':
+           return { backgroundColor: 'green' };
+         case 'Hazard':
+           return { backgroundColor: 'yellow' };
+         case 'Danger':
+           return { backgroundColor: 'red' };
+         case 'Finish':
+           return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
+           backgroundSize: 'cover',
+           };
+         default:
+           return {};
+         }
+       };
 
+    const changeRaceMode = (mode) => {
+        socket.emit('changeRaceMode', mode); //send new mode to the server
+        console.log(`Race mode changed to: ${mode}`); 
+    };     
+    return (
+        <div>
+            <h1>Race Control</h1>
+                <div style={{ 
+                    width: '50px', 
+                    height: '30px', 
+                     ...getFlagStyle(currentMode) 
+                }}></div>
+            <p>Current Race Mode: {currentMode}</p>
+            <p>Manage the race modes in real-time:</p>
+            {currentMode !== 'Finish' && (
+          <>
+            <button onClick={() => changeRaceMode('Safe')}>Safe</button>
+            <button onClick={() => changeRaceMode('Hazard')}>Hazard</button>
+            <button onClick={() => changeRaceMode('Danger')}>Danger</button>
+            <button onClick={() => changeRaceMode('Finish')}>Finish</button>
+            </>
+        )}
+        {currentMode === 'Finish' && (
+            <p>The race is finished. Waiting for the next session...</p>
+        )}
+        </div>
+      );
+    };
+  
 export default RaceControl;
   
