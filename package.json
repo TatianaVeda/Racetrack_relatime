@@ -9,12 +9,16 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
   "devDependencies": {
     "concurrently": "^9.1.2"
   },
   "dependencies": {
     "react-scripts": "^5.0.1",
     "webpack-dev-server": "^5.2.0"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://gitea.koodsisu.fi/mariamelnikova/racetrack"
+  },
+  "description": ""
 }
