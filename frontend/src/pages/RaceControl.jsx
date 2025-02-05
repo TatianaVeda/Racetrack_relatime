@@ -7,8 +7,13 @@ import useTimer from '../hooks/useTimer';
 //import useRaceUpdates from '../hooks/useRaceUpdates';
 /* import '../src/styles/index.css'; */
 
-//const socket = io(process.env.REACT_APP_API_URL); //server connect
-const socket = io("http://localhost:5000");
+//const socket = io(process.env.REACT_APP_RACE_CONTROL_KEY); //server connect
+//const socket = io("http://localhost:5000");
+//const socket = io(process.env.REACT_APP_API_URL);
+const socket = io("http://localhost:5000", {
+  transports: ["websocket", "polling"],
+  withCredentials: true, // если сервер требует CORS
+});
 
 
 const RaceControl = () => {

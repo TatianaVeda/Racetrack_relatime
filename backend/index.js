@@ -10,7 +10,7 @@ const cors = require('cors');
 const app = express(); 
 const server = http.createServer(app);
 const devMode = process.env.DEV_MODE === 'true';
-const io = new Server(5000, { //corsOptions);
+const io = new Server(server, { //corsOptions);
 // Middleware  const corsOptions = {
   cors: {
   origin: devMode ? '*' : 'http://localhost:3000', // allow only the frontend to connect
@@ -25,7 +25,8 @@ console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
 console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
 console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
 
-app.use(cors); // apply CORS middleware
+app.use(cors({ origin: "http://localhost:3000", credentials: true }));
+//app.use(cors); // apply CORS middleware
 app.use(express.json()); //always before route handlers
 app.use(express.urlencoded({ extended: true }));
 
