@@ -1,0 +1,67 @@
+== Info: Host localhost:5000 was resolved.
+== Info: IPv6: ::1
+== Info: IPv4: 127.0.0.1
+== Info:   Trying [::1]:5000...
+== Info: Connected to localhost (::1) port 5000
+== Info: using HTTP/1.x
+=> Send header, 174 bytes (0xae)
+0000: 50 55 54 20 2f 66 72 6f 6e 74 2d 64 65 73 6b 2f PUT /front-desk/
+0010: 61 73 73 69 67 6e 2d 63 61 72 73 20 48 54 54 50 assign-cars HTTP
+0020: 2f 31 2e 31 0d 0a 48 6f 73 74 3a 20 6c 6f 63 61 /1.1..Host: loca
+0030: 6c 68 6f 73 74 3a 35 30 30 30 0d 0a 55 73 65 72 lhost:5000..User
+0040: 2d 41 67 65 6e 74 3a 20 63 75 72 6c 2f 38 2e 31 -Agent: curl/8.1
+0050: 31 2e 31 0d 0a 41 63 63 65 70 74 3a 20 2a 2f 2a 1.1..Accept: */*
+0060: 0d 0a 43 6f 6e 74 65 6e 74 2d 54 79 70 65 3a 20 ..Content-Type: 
+0070: 61 70 70 6c 69 63 61 74 69 6f 6e 2f 6a 73 6f 6e application/json
+0080: 0d 0a 78 2d 61 63 63 65 73 73 2d 6b 65 79 3a 20 ..x-access-key: 
+0090: 78 79 7a 37 38 39 0d 0a 43 6f 6e 74 65 6e 74 2d xyz789..Content-
+00a0: 4c 65 6e 67 74 68 3a 20 39 32 0d 0a 0d 0a       Length: 92....
+=> Send data, 92 bytes (0x5c)
+0000: 7b 22 72 61 63 65 49 64 22 3a 31 2c 22 61 73 73 {"raceId":1,"ass
+0010: 69 67 6e 6d 65 6e 74 73 22 3a 5b 7b 22 64 72 69 ignments":[{"dri
+0020: 76 65 72 22 3a 22 44 72 69 76 65 72 20 58 22 2c ver":"Driver X",
+0030: 22 63 61 72 22 3a 31 30 31 7d 2c 7b 22 64 72 69 "car":101},{"dri
+0040: 76 65 72 22 3a 22 44 72 69 76 65 72 20 59 22 2c ver":"Driver Y",
+0050: 22 63 61 72 22 3a 31 30 32 7d 5d 7d             "car":102}]}
+== Info: upload completely sent off: 92 bytes
+<= Recv header, 24 bytes (0x18)
+0000: 48 54 54 50 2f 31 2e 31 20 34 30 34 20 4e 6f 74 HTTP/1.1 404 Not
+0010: 20 46 6f 75 6e 64 0d 0a                          Found..
+<= Recv header, 23 bytes (0x17)
+0000: 58 2d 50 6f 77 65 72 65 64 2d 42 79 3a 20 45 78 X-Powered-By: Ex
+0010: 70 72 65 73 73 0d 0a                            press..
+<= Recv header, 32 bytes (0x20)
+0000: 41 63 63 65 73 73 2d 43 6f 6e 74 72 6f 6c 2d 41 Access-Control-A
+0010: 6c 6c 6f 77 2d 4f 72 69 67 69 6e 3a 20 2a 0d 0a llow-Origin: *..
+<= Recv header, 40 bytes (0x28)
+0000: 41 63 63 65 73 73 2d 43 6f 6e 74 72 6f 6c 2d 41 Access-Control-A
+0010: 6c 6c 6f 77 2d 43 72 65 64 65 6e 74 69 61 6c 73 llow-Credentials
+0020: 3a 20 74 72 75 65 0d 0a                         : true..
+<= Recv header, 47 bytes (0x2f)
+0000: 43 6f 6e 74 65 6e 74 2d 54 79 70 65 3a 20 61 70 Content-Type: ap
+0010: 70 6c 69 63 61 74 69 6f 6e 2f 6a 73 6f 6e 3b 20 plication/json; 
+0020: 63 68 61 72 73 65 74 3d 75 74 66 2d 38 0d 0a    charset=utf-8..
+<= Recv header, 20 bytes (0x14)
+0000: 43 6f 6e 74 65 6e 74 2d 4c 65 6e 67 74 68 3a 20 Content-Length: 
+0010: 33 34 0d 0a                                     34..
+<= Recv header, 42 bytes (0x2a)
+0000: 45 54 61 67 3a 20 57 2f 22 32 32 2d 7a 6f 66 35 ETag: W/"22-zof5
+0010: 64 69 61 77 31 45 64 4f 37 37 63 33 47 44 43 68 diaw1EdO77c3GDCh
+0020: 44 75 7a 2f 33 72 45 22 0d 0a                   Duz/3rE"..
+<= Recv header, 37 bytes (0x25)
+0000: 44 61 74 65 3a 20 53 61 74 2c 20 32 35 20 4a 61 Date: Sat, 25 Ja
+0010: 6e 20 32 30 32 35 20 31 39 3a 35 33 3a 31 35 20 n 2025 19:53:15 
+0020: 47 4d 54 0d 0a                                  GMT..
+<= Recv header, 24 bytes (0x18)
+0000: 43 6f 6e 6e 65 63 74 69 6f 6e 3a 20 6b 65 65 70 Connection: keep
+0010: 2d 61 6c 69 76 65 0d 0a                         -alive..
+<= Recv header, 23 bytes (0x17)
+0000: 4b 65 65 70 2d 41 6c 69 76 65 3a 20 74 69 6d 65 Keep-Alive: time
+0010: 6f 75 74 3d 35 0d 0a                            out=5..
+<= Recv header, 2 bytes (0x2)
+0000: 0d 0a                                           ..
+<= Recv data, 34 bytes (0x22)
+0000: 7b 22 65 72 72 6f 72 22 3a 22 52 61 63 65 20 73 {"error":"Race s
+0010: 65 73 73 69 6f 6e 20 6e 6f 74 20 66 6f 75 6e 64 ession not found
+0020: 22 7d                                           "}
+== Info: Connection #0 to host localhost left intact

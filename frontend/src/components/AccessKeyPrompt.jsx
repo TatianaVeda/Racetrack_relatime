@@ -4,24 +4,46 @@ import axios from 'axios';
 const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
   const [accessKey, setAccessKey] = useState('');
   const [message, setMessage] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const apiUrl = 'http://localhost:5000';
+  console.log('Loaded API URL:', process.env.REACT_APP_API_URL); 
+  console.log('Submitted Key:', accessKey);
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setLoading(true);  
+    console.log('Submitted Key:', accessKey);
+    console.log('API URL:', `${apiUrl}${endpoint}`);
 
-    // Send the key to the backend for validation
     axios
-      .get(`${process.env.REACT_APP_API_URL}${endpoint}`, {
+      .get(`${apiUrl}${endpoint}`, {
         headers: { 'x-access-key': accessKey },
       })
-      .then(() => {
-        onAccessGranted(); // Call parent function to grant access
+      .then((response) => {
+        console.log('Backend Response:', response.data);
+        if (response.status === 200 && response.data.message) {          
+          setMessage(response.data.message);
+          onAccessGranted();
+        } else {
+          setMessage('Access denied. Unexpected response.');
+        }
       })
       .catch((error) => {
-        setMessage('Access denied. Invalid key.');
-        console.error(error);
+        console.error('Axios Error:', error);  
+        if (error.response) {
+          setMessage(`Access denied. ${error.response.data?.error || 'Unknown error.'}`);
+        } else if (error.request) {
+          setMessage('Access denied. No response from the server.');
+        } else {
+          setMessage('Access denied. Request error.');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
-
+  
   return (
     <div>
       <h1>Enter Access Key for {endpoint.replace('/', '')}</h1>
@@ -32,7 +54,9 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
           value={accessKey}
           onChange={(e) => setAccessKey(e.target.value)}
         />
-        <button type="submit">Submit</button>
+        <button type="submit" disabled={loading}>
+          {loading ? 'Submitting...' : 'Submit'}
+        </button>
       </form>
       {message && <p>{message}</p>}
     </div>

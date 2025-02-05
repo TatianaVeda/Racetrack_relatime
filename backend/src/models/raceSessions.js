@@ -5,11 +5,19 @@ adding, editing, deleting, retrieving sessions */
 
 const fs = require('fs'); 
 const path = require('path');
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/main
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
 
 const raceSessions = []; // Array to store race sessions
 let currentRace = null;
+<<<<<<< HEAD
 let ioInstance = null; 
+=======
+let ioInstance = null;
+>>>>>>> origin/main
 
 function attachSocketIO(io) {
   ioInstance = io;
@@ -40,25 +48,33 @@ function addRaceSession(sessionName, drivers) {
 
   const newSession = { // create a new session object
     id: raceSessions.length + 1, // generate a unique ID
-    sessionName, 
+    sessionName,
     drivers, // array of drivers names
     status: 'pending',
   };
 
+<<<<<<< HEAD
   raceSessions.push(newSession); // add the new session to the array
   emitEvent('raceAdded', newSession);
   saveRaceSessions();
   return newSession;
 }  
+=======
+  raceSessions.push(newSession);
+  emitEvent('raceAdded', newSession);
+  saveRaceSessions();
+  return newSession;
+}
+>>>>>>> origin/main
 
-function getAllRaceSessions() { 
+function getAllRaceSessions() {
   return raceSessions;
 }
 
 function deleteRaceSession(id) {
   const index = raceSessions.findIndex((session) => session.id === id); // find the index of the session
-  if (index !== -1) return null; // if the session is not found
-  
+  if (index === -1) return null; // if the session is not found
+
   const [deletedSession] = raceSessions.splice(index, 1);
   emitEvent('raceDeleted', { id: deletedSession.id });
   saveRaceSessions();
@@ -69,7 +85,11 @@ function editRaceSession(id, updates) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reload race sessions from file
 
   const session = raceSessions.find((session) => session.id === id); // find the session by ID
+<<<<<<< HEAD
   if (!session) return  { error: `Race session ${id} not found` };
+=======
+  if (!session) return { error: `Race session ${id} not found` };
+>>>>>>> origin/main
 
   if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
     return { error: `Race session ${id} cannot be edited as it is ${session.status}.` };
@@ -85,6 +105,7 @@ function editRaceSession(id, updates) {
   return session;
 }
 
+<<<<<<< HEAD
 function setCurrentRace(raceId, mode = 'Safe') {
   const race = raceSessions.find((session) => session.id === raceId);
   if (!race) return null;
@@ -104,6 +125,17 @@ function setCurrentRace(raceId, mode = 'Safe') {
   saveRaceSessions(); 
   emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
+=======
+function updateRaceMode(mode) {
+  if (!currentRace) return { error: 'No active race to update.' }; 
+
+  const validModes = ['Safe', 'Hazard', 'Danger', 'Finish']; // valid race modes
+  if (!validModes.includes(mode)) return { error: 'Invalid race mode.' }; // if the mode is not valid
+
+  currentRace.mode = mode; 
+  emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
+  return currentRace; 
+>>>>>>> origin/main
 }
 
 function getCurrentRace() {
@@ -125,6 +157,7 @@ function markRaceAsCompleted() {
   currentRace = null; // reset the current race
   return completedRace; 
 }
+<<<<<<< HEAD
 function updateRaceMode(mode) {
   if (!currentRace) return { error: 'No active race to update.' }; 
 
@@ -141,6 +174,14 @@ function getNextRace() {
   if (!nextRace) return null;
 
   const driverNames = nextRace.drivers.map((d) => d.name);
+=======
+
+function getNextRace() { 
+  const nextRace = raceSessions.find((session) => session.status === 'pending');
+  if (!nextRace) return null;
+
+  const driverNames = nextRace.drivers; // unique drivers names
+>>>>>>> origin/main
   const uniqueNames = new Set(driverNames);
   if (driverNames.length !== uniqueNames.size) {
     console.error('Duplicate driver names detected in next race.');
@@ -150,6 +191,30 @@ function getNextRace() {
   return nextRace;
 }
 
+<<<<<<< HEAD
+=======
+function setCurrentRace(raceId, mode = 'Safe') {
+  const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
+  if (!race) return null;
+
+  console.log('Setting current race:', raceId, 'Initial Status:', race.status);
+  race.status = 'active';
+
+  currentRace = { 
+    ...race,
+    mode,
+    timer: 600,
+    startTime: new Date().toISOString(),
+    endTime: null,
+    isRunning: true,
+  };
+
+  saveRaceSessions(); 
+  emitEvent('currentRaceUpdated', currentRace);
+  return currentRace;
+}
+
+>>>>>>> origin/main
 function transitionToNextRace() {
   const nextRace = getNextRace();
   if (!nextRace) return null;
@@ -198,7 +263,11 @@ function loadRaceSessions() {
 function saveRaceSessions() {
   try {
     fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
+<<<<<<< HEAD
     console.log('DraceSessions saved successfully.');
+=======
+    console.log('RaceSessions saved successfully.');
+>>>>>>> origin/main
   } catch (err) {
     console.error('Error saving raceSessions.json:', err.message);
   }
@@ -217,7 +286,11 @@ function assignCarsToDrivers(raceId, assignments) {
   raceSessions.push(...loadRaceSessions());
   console.log('Reloaded raceSessions:', JSON.stringify(raceSessions, null, 2));
 
+<<<<<<< HEAD
   const race = raceSessions.find((session) => session.id === numericRaceId);
+=======
+  const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
+>>>>>>> origin/main
   if (!race) {
     console.error('Race session not found. Available IDs:', raceSessions.map((s) => s.id));
     return { error: `Race session with ID ${numericRaceId} not found.` };
@@ -238,12 +311,21 @@ function assignCarsToDrivers(raceId, assignments) {
   return race;
 }
 
+<<<<<<< HEAD
 module.exports = { // export the functions for use in other modules
   raceSessions,
   loadRaceSessions,
   saveRaceSessions,
   addRaceSession, 
   getAllRaceSessions, 
+=======
+module.exports = {
+  raceSessions,
+  loadRaceSessions,
+  saveRaceSessions,
+  addRaceSession,
+  getAllRaceSessions,
+>>>>>>> origin/main
   deleteRaceSession,
   editRaceSession,
   setCurrentRace,
@@ -254,4 +336,8 @@ module.exports = { // export the functions for use in other modules
   getNextRace,
   transitionToNextRace,
   assignCarsToDrivers,
+<<<<<<< HEAD
   };
+=======
+};
+>>>>>>> origin/main

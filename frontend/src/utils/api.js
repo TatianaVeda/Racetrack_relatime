@@ -20,4 +20,8 @@ api.interceptors.response.use( // intercepting the response to handle errors
   }
 );
 
+<<<<<<< HEAD
 export default api;
+=======
+export default api;
+>>>>>>> origin/main

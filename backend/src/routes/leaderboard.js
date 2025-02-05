@@ -2,6 +2,7 @@
 
 const express = require('express');
 const { resetLeaderboard, addLap, getLeaderboard } = require('../models/leaderboard');
+<<<<<<< HEAD
 /* 
 unction getLeaderboard() {
   return leaderboard.map((item) => ({
@@ -11,6 +12,9 @@ unction getLeaderboard() {
   }));
 }*/
  
+=======
+
+>>>>>>> origin/main
 const router = express.Router();
 
 router.post('/reset', (req, res) => {
@@ -34,4 +38,8 @@ router.get('/', (req, res) => {
   res.json({ message: 'Leaderboard fetched successfully.', leaderboard });
 });
 
+<<<<<<< HEAD
 module.exports = router;
+=======
+module.exports = router;
+>>>>>>> origin/main
