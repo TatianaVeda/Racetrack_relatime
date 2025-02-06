@@ -21,6 +21,7 @@ function accessControl(expectedKey) {
     next(); //valid key
   };
 };
+
 module.exports = { accessControl };
 
 // a utility to apply middleware to specific routes

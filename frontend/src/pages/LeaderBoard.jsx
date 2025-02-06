@@ -9,10 +9,7 @@ import '../index.css';
 const socket = io(process.env.REACT_APP_API_URL);//connect to server
 const Leaderboard = () => {
   const [drivers, setDrivers] = useState([]);
-<<<<<<< HEAD
-  const [flagMode, setFlagMode] = useState('Safe');
-=======
->>>>>>> origin/main
+  const [flagMode, setFlagMode] = useState([]);
   const [remainingTime, setRemainingTime] = useState(0);
 
   useEffect(() => {
@@ -38,27 +35,20 @@ const Leaderboard = () => {
       setRemainingTime(time);
     });
 
-<<<<<<< HEAD
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode);
     });
-
 
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
       socket.off('leaderboardUpdate');
       socket.off('timerUpdate');
       socket.off('raceModeUpdate');
-=======
-    // cleanup on unmount (removes the listener when the component unmounts)
-    return () => {
-      socket.off('leaderboardUpdate');
-      socket.off('timerUpdate');
->>>>>>> origin/main
     };
   }, []);
 
-  //define flag color depending on mode
+
+    //define flag color depending on mode
   const getFlagStyle = (mode) => {
     switch (mode) {
      case 'Safe':
@@ -80,28 +70,18 @@ const Leaderboard = () => {
     <div>
       <h1>Leaderboard</h1>
 
-<<<<<<< HEAD
        <div style={{ 
           width: '50px', 
           height: '30px', 
           ...getFlagStyle(flagMode) 
         }}></div>{/* Display the Flag */ }
       <p>Current Flag Mode: {flagMode}</p>  
-      
-       {/* Display the Race Timer */ }
-       <div className="timer">
-        <strong>Race Timer: </strong>
-        {remainingTime > 0 ? `${remainingTime}s` : 'Race Finished'}
-      </div>     
-      
-=======
+
       {/* Display the Race Timer */ }
       <div className="timer">
         <strong>Race Timer: </strong>
         {remainingTime > 0 ? `${remainingTime}s` : 'Race Finished'}
       </div>
-
->>>>>>> origin/main
       <table className="table">
         <thead>
           <tr>
@@ -109,11 +89,7 @@ const Leaderboard = () => {
             <th>Driver</th>
             <th>Car</th>
             <th>Current lap</th>
-<<<<<<< HEAD
-            <th>Fastest lap time</th>
-=======
             <th>Fastest lap time (s)</th>
->>>>>>> origin/main
           </tr>
         </thead>        
         <tbody>
