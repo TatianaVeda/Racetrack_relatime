@@ -34,7 +34,6 @@ function saveLeaderboard() {
       console.error("Error saving leaderboard.json:", err.message);
   }
 }
-<<<<<<< HEAD
 
 loadLeaderboard();
 
@@ -53,13 +52,6 @@ function updateLeaderboard(driver, car, lapTime) {
       }
       
       entry.lastLapTimestamp = now; // update existing entry
-=======
-  
-function addLap(driver, car, lapTime) {
-  const entry = leaderboard.laps.find((lap) => lap.driver === driver && lap.car === car);
-    
-    if (entry) {
->>>>>>> main
       entry.lapTimes.push(lapTime);
       entry.fastestLap = Math.min(entry.fastestLap, lapTime); // update fastest lap
       entry.currentLap += 1;
@@ -75,28 +67,16 @@ function addLap(driver, car, lapTime) {
       leaderboard.laps.push(entry);
   }
 
-<<<<<<< HEAD
   saveLeaderboard();
   emitEvent("leaderboardUpdated", getLeaderboard());
 }
 
 function getLeaderboard() {
   return leaderboard.laps.map((entry) => ({ // return a copy of leaderboard
-=======
-    leaderboard.laps.sort((a, b) => a.fastestLap - b.fastestLap); // sort by fastest lap
-    emitEvent('leaderboardUpdated', leaderboard);
-
-  return entry;
-  }
-  
-  function getLeaderboard() {
-    return leaderboard.laps.map((entry) => ({ // map the leaderboard entries
->>>>>>> main
       driver: entry.driver,
       car: entry.car,
       fastestLap: entry.fastestLap,
       currentLap: entry.currentLap,
-<<<<<<< HEAD
   }));
 }
 
@@ -108,13 +88,3 @@ module.exports = {
   emitEvent,
   attachSocketIO,  
 };
-=======
-    }));
-  } 
-module.exports = {
-    resetLeaderboard,
-    addLap,
-    getLeaderboard,
-    attachSocketIO,
-};  
->>>>>>> main

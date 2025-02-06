@@ -1,19 +1,4 @@
 [
-    {
-      "id": 7,
-      "sessionName": "Race 1",
-      "drivers": [
-        {
-          "name": "Driver A",
-          "car": null
-        },
-        {
-          "name": "Driver B",
-          "car": null
-        }
-      ],
-      "status": "pending"
-    },
   {
     "id": 1,
     "sessionName": "Valid Race",
@@ -197,4 +182,3 @@
     "status": "completed"
   }
 ]
-
