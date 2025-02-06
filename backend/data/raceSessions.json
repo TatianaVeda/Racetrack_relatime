@@ -16,7 +16,7 @@
     },
   {
     "id": 1,
-    "sessionName": "Valid Session",
+    "sessionName": "Valid Race",
     "drivers": [
       {
         "name": "Driver A",
@@ -24,10 +24,12 @@
       },
       {
         "name": "Driver B",
-        "car": "Car 3"
+        "car": "Car 2"
       }
     ],
-    "status": "active"
+    "status": "completed",
+    "endTime": "2025-02-03T17:31:13.934Z",
+    "isRunning": false
   },
   {
     "id": 2,
@@ -35,14 +37,164 @@
     "drivers": [
       {
         "name": "Driver X",
-        "car": "Car 8"
+        "car": "Car 3"
       },
       {
+        "name": "Driver Y",
+        "car": "Car 4"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "id": 3,
+    "sessionName": "Test Race",
+    "drivers": [
+      {
+        "name": "Driver X",
+        "car": "Car 3"
+      },
+      {
+        "name": "Driver Y",
+        "car": "Car 4"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "id": 4,
+    "sessionName": "Test Race 2",
+    "drivers": [
+      {
+        "name": "Driver A",
+        "car": "Car 5"
+      },
+      {
+        "name": "Driver B",
+        "car": "Car 6"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "id": 5,
+    "sessionName": "Final Race",
+    "drivers": [
+      {
         "name": "Driver Z",
+        "car": "Car 7"
+      },
+      {
+        "name": "Driver W",
+        "car": "Car 8"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "id": 6,
+    "sessionName": "Final Race",
+    "drivers": [
+      {
+        "name": "Driver Z",
+        "car": "Car 7"
+      },
+      {
+        "name": "Driver W",
+        "car": "Car 8"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "id": 7,
+    "sessionName": "Final Race",
+    "drivers": [
+      {
+        "name": "Driver Z",
+        "car": "Car 7"
+      },
+      {
+        "name": "Driver W",
+        "car": "Car 8"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "id": 8,
+    "sessionName": "Final Race",
+    "drivers": [
+      {
+        "name": "Driver Z",
+        "car": "Car 7"
+      },
+      {
+        "name": "Driver W",
+        "car": "Car 8"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "id": 9,
+    "sessionName": "Final Race",
+    "drivers": [
+      {
+        "name": "Driver Z",
+        "car": "Car 7"
+      },
+      {
+        "name": "Driver W",
+        "car": "Car 8"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "id": 10,
+    "sessionName": "Test Race 3",
+    "drivers": [
+      {
+        "name": "Driver E",
         "car": "Car 9"
+      },
+      {
+        "name": "Driver F",
+        "car": "Car 10"
       }
     ],
     "status": "pending"
+  },
+  {
+    "id": 11,
+    "sessionName": "Test Race 3",
+    "drivers": [
+      {
+        "name": "Driver E",
+        "car": "Car 9"
+      },
+      {
+        "name": "Driver F",
+        "car": "Car 10"
+      }
+    ],
+    "status": "completed"
+  },
+  {
+    "id": 12,
+    "sessionName": "Duplicate Race",
+    "drivers": [
+      {
+        "name": "Driver P",
+        "car": "Car 11"
+      },
+      {
+        "name": "Driver Q",
+        "car": "Car 12"
+      }
+    ],
+    "status": "completed"
   }
 ]
 

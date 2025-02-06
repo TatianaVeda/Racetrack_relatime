@@ -1,3 +1,5 @@
+//frontend/src/App.jsx
+
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import FrontDesk from './pages/FrontDesk';
@@ -7,10 +9,18 @@ import LeaderBoard from './pages/LeaderBoard';
 import NextRace from './pages/NextRace';
 import RaceCountdown from './pages/RaceCountdown';
 import RaceFlag from './pages/RaceFlag';
+import useRaceUpdates from "./hooks/useRaceUpdates";
 
 function App() {
+  const races = useRaceUpdates(); 
   return (
     <Router>
+      <div>
+        <div>
+          {races.map((race) => (
+            <div key={race.id}>{race.name}</div>
+          ))}
+        </div>
       <Routes>
       <Route path="/" element={<HomePage />} />
         <Route path="/front-desk" element={<FrontDesk />} />
@@ -21,7 +31,8 @@ function App() {
         <Route path="/race-countdown" element={<RaceCountdown />} />
         <Route path="/race-flag" element={<RaceFlag />} />
       </Routes>
-    </Router>
+      </div>
+    </Router>    
   );
 }
 
