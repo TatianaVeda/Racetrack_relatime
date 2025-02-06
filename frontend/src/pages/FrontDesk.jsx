@@ -72,7 +72,7 @@ const FrontDesk = () => {
   return (
     <div>
       <h1>Front Desk - Race Management</h1>
-      <p>Current Flag Mode: {flagMode}</p>
+      {/* <p>Current Flag Mode: {flagMode}</p> */}
 
       <h2>Upcoming Races</h2>
       <ul>

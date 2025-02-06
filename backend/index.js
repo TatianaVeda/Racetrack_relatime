@@ -97,6 +97,9 @@ io.on('connection', (socket) => { // test real-time communication
   console.log('Client connected:', socket.id);
   //attachSocketIO(io,socket);
   attachSocketIORaceControl(io, socket);
+  /*  attachSocketIORaceSessions(io, socket);
+  attachSocketIOLeaderboard(io, socket);
+  attachSocketIOLapLineTracker(io, socket); */
   //socket.emit('connectionTest', { message: 'Connection successful!' });
  
  socket.on("startRace", () => {

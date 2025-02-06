@@ -26,6 +26,8 @@ const RaceControl = () => {
     const [nextRace, setNextRace] = useState(null);
 
     useEffect(() => {
+      const API_URL = process.env.REACT_APP_API_URL;
+      const ACCESS_KEY = process.env.REACT_APP_RACE_CONTROL_KEY;
       axios.get(`${process.env.REACT_APP_API_URL}/get-access-key`)
         .then((res) => {
           return axios.get(`${process.env.REACT_APP_API_URL}/race-control`, { 
@@ -88,7 +90,7 @@ const RaceControl = () => {
     
   const startRace = () => {
       socket.emit('timerUpdate');
-      socket.emit('raceModeUpdate');
+      socket.emit('raceUpdated');
       console.log("Race started!");
     };
 
@@ -124,7 +126,7 @@ const RaceControl = () => {
               }}>Start Race</button>      
                        
             
-            {currentMode !== 'Finish' && currentMode !== 'Start' && (
+            {currentMode !== 'Finish'  && (
             <>  
             <p>Manage the race modes in real-time:</p>
           

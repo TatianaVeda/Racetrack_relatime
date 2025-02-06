@@ -75,12 +75,12 @@ const Leaderboard = () => {
           height: '30px', 
           ...getFlagStyle(flagMode) 
         }}></div>{/* Display the Flag */ }
-      <p>Current Flag Mode: {flagMode}</p>  
+      <p>Current Race Mode: {flagMode}</p>  
 
       {/* Display the Race Timer */ }
       <div className="timer">
         <strong>Race Timer: </strong>
-        {remainingTime > 0 ? `${remainingTime}s` : 'Race Finished'}
+        {remainingTime > 0 ? `${remainingTime}s` : 'No Active Races'}
       </div>
       <table className="table">
         <thead>
