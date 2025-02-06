@@ -9,6 +9,10 @@ function useRaceUpdates() {
   const [races, setRaces] = useState([]); 
 
   useEffect(() => { // subscribe to socket events
+    if (!socket.connected) {
+      socket.connect();
+    }
+    
     socket.on('raceAdded', race => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
     });
@@ -27,7 +31,9 @@ function useRaceUpdates() {
       socket.off('raceAdded');
       socket.off('nextRaceUpdate');
       socket.off('raceDeleted');
+      socket.disconnect();
     };
+    
   }, []);
 
   return races; 

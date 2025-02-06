@@ -72,9 +72,9 @@ io.on("connection", (socket) => {
     console.log("lapCompleted event received!", data);
     lapCompleted(io, data.raceId, data.driver, data.car, data.lapTime);
 }
-
-socket.off("lapCompleted", handleLapCompleted);
-socket.on("lapCompleted", handleLapCompleted); 
+  socket.emit("lapCompletedAck", { status: "received" });
+  socket.off("lapCompleted", handleLapCompleted);
+  socket.on("lapCompleted", handleLapCompleted); 
 
   socket.on("requestLeaderboard", () => {
       console.log("Leaderboard requested...");
