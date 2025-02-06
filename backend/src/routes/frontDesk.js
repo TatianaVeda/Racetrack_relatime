@@ -34,6 +34,8 @@ router.post('/add', (req, res) => { // add new race session
     }
 
     const newSession = addRaceSession(sessionName, drivers); // add new session
+
+    //io.emit('raceAdded', newSession); // notifying the client
     res.json({ message: `Race session ${newSession.id} added successfully`, newSession }); // response
 });
 

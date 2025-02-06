@@ -5,13 +5,12 @@ adding, editing, deleting, retrieving sessions */
 
 const fs = require('fs'); 
 const path = require('path');
-
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
 const { getSocketInstance, initSocket } = require('../sockets/socketServer');
 
 let raceSessions = [];
 let currentRace = null;
-let ioInstance = null;
+let ioInstance = null; 
 
 function attachSocketIO(io) {
   if (!ioInstance) {
@@ -65,11 +64,11 @@ function addRaceSession(sessionName, drivers) {
     status: 'pending',
   };
 
-  raceSessions.push(newSession);
+  raceSessions.push(newSession); // add the new session to the array
   emitEvent('raceAdded', newSession);
   saveRaceSessions();
   return newSession;
-}
+}  
 
 function getAllRaceSessions() {
   return raceSessions;
@@ -89,7 +88,8 @@ function editRaceSession(id, updates) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reload race sessions from file
 
   const session = raceSessions.find((session) => session.id === id); // find the session by ID
-  if (!session) return { error: `Race session ${id} not found` };
+
+  if (!session) return  { error: `Race session ${id} not found` };
 
   if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
     return { error: `Race session ${id} cannot be edited as it is ${session.status}.` };
@@ -145,14 +145,14 @@ function markRaceAsCompleted() {
 function getNextRace() { 
   const nextRace = raceSessions.find((session) => session.status === 'pending');
   if (!nextRace) return null;
-
-  const driverNames = nextRace.drivers; // unique drivers names
+  
+  //point to drivers.map just in case //const driverNames = nextRace.drivers.map((d) => d.name);
+    const driverNames = nextRace.drivers; // unique drivers names
   const uniqueNames = new Set(driverNames);
   if (driverNames.length !== uniqueNames.size) {
     console.error('Duplicate driver names detected in next race.');
     return { error: 'Duplicate driver names are not allowed.' };
   }
-
   return nextRace;
 }
 
@@ -258,6 +258,7 @@ function assignCarsToDrivers(raceId, assignments) {
   raceSessions.push(...loadRaceSessions());
   console.log('Reloaded raceSessions:', JSON.stringify(raceSessions, null, 2));
 
+  //const race = raceSessions.find((session) => session.id === numericRaceId);
   const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
   if (!race) {
     console.error('Race session not found. Available IDs:', raceSessions.map((s) => s.id));
@@ -279,6 +280,7 @@ function assignCarsToDrivers(raceId, assignments) {
   return race;
 }
 
+<<<<<<< HEAD
 function completeRace(raceId) {
   console.log(`Emitting raceCompleted for Race ID: ${raceId}`);
   const io = getSocketInstance(); // get the Socket.IO instance
@@ -300,11 +302,14 @@ function setNextRace(raceId) {
 }
 
 module.exports = {
+=======
+module.exports = { // export the functions for use in other modules
+>>>>>>> main
   raceSessions,
   loadRaceSessions,
   saveRaceSessions,
-  addRaceSession,
-  getAllRaceSessions,
+  addRaceSession, 
+  getAllRaceSessions, 
   deleteRaceSession,
   editRaceSession,
   setCurrentRace,

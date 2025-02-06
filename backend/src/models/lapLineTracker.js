@@ -1,4 +1,12 @@
+<<<<<<< HEAD
 // backend/src/models/lapLineTracker.js
+=======
+// src/models/lapLineTracker.js
+
+const fs = require('fs');
+const path = require('path');
+const { loadRaceSessions, raceSessions } = require('./raceSessions');
+>>>>>>> main
 
 const fs = require("fs");
 const path = require("path");
@@ -110,5 +118,9 @@ module.exports = {
     getLapsForRace,
     resetLapsForRace,
     attachSocketIO,
+<<<<<<< HEAD
     updateLeaderboard, 
+=======
+
+>>>>>>> main
 };

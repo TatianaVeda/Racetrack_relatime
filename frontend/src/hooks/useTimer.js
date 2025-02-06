@@ -3,7 +3,12 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
+<<<<<<< HEAD
 const socket = io('http://localhost:5000');
+=======
+//const socket = io('http://localhost:3000');
+const socket = io(process.env.REACT_APP_API_URL);
+>>>>>>> main
 
 function useTimer() { // custom hook to manage the timer state
   const [timer, setTimer] = useState(0); 
@@ -33,3 +38,4 @@ function useTimer() { // custom hook to manage the timer state
 }
 
 export default useTimer;
+
