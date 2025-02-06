@@ -21,3 +21,4 @@ api.interceptors.response.use( // intercepting the response to handle errors
 );
 
 export default api;
+
