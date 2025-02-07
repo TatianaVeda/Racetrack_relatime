@@ -1,0 +1,9 @@
+@media (max-width: 768px) {
+    button {
+        width: 80px;
+        height: 80px;
+        font-size: 18px;
+    }
+}
+/* 
+Для планшетов и мобильных устройств: Используйте CSS Media Queries или библиотеку, например, TailwindCSS. */
