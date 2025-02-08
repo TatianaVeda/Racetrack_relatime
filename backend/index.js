@@ -1,4 +1,3 @@
-
 //racetrack/backend/index.js
 
 const express = require('express');
@@ -59,30 +58,8 @@ const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
 const lapLineTrackerKey = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
 const raceControlRoutes = createRaceControlRouter(devMode);
 
-/* app.use(express.json()); //always before route handlers
-accessControl(app, {
-  '/front-desk': { key: process.env.FRONT_DESK_KEY, routes: frontDeskRoutes },
-  '/race-control': { key: process.env.RACE_CONTROL_KEY, routes: raceControlRoutes },
-}); 
-// Apply access control
-app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
-*/
-/* const routeConfigs = {
-  '/front-desk': {
-    key: frontDeskKey,
-    routes: frontDeskRoutes,
-  },
-  '/race-control': {
-    key: raceControlKey,
-    routes: raceControlRoutes,
-  },
-  '/lap-line-tracker': {
-    key: lapLineTrackerKey, 
-    routes: lapLineTrackerRoutes, 
-  },
-};
 
-accessControl(app, routeConfigs); */
+//accessControl(app, routeConfigs); */
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/leaderboard', leaderboardRoutes);
@@ -96,10 +73,6 @@ app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve st
 io.on('connection', (socket) => { // test real-time communication
   console.log('Client connected:', socket.id);
   //attachSocketIO(io,socket);
-  attachSocketIORaceControl(io, socket);
-  /*  attachSocketIORaceSessions(io, socket);
-  attachSocketIOLeaderboard(io, socket);
-  attachSocketIOLapLineTracker(io, socket); */
   //socket.emit('connectionTest', { message: 'Connection successful!' });
  
  socket.on("startRace", () => {
@@ -120,6 +93,22 @@ io.on('connection', (socket) => { // test real-time communication
       socket.emit('error', { message: result.error }); //return error to client
     } */    
    });
+
+  socket.on('startTimer', (duration) => {
+    console.log(`Starting timer for ${duration} seconds`);
+    io.emit('timerUpdate', { remainingTime: duration });
+  }); 
+
+  socket.on('transitionToNextRace', () => {
+    console.log("Transitioning to next race...");
+    const nextRace = getNextRace();
+    io.emit("nextRaceActivated", nextRace);
+  });
+
+  socket.on('finishRace', () => {
+    console.log("Race finished!");
+    io.emit("raceCompleted", { message: "Race is finished!" });
+  });
 
    socket.on('lapCompleted', (data) => {
     const { raceId, driver, car, lapTime } = data;

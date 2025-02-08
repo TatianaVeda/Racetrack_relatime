@@ -8,7 +8,9 @@ const socket = io(process.env.REACT_APP_API_URL);
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]);
-  const [flagMode, setFlagMode] = useState([]); // 'Safe'
+  const [flagMode, setFlagMode] = useState(null); // 'Safe'
+  const [currentRace, setCurrentRace] = useState(null);
+  const [nextRace, setNextRace] = useState(null);
 
   useEffect(() => { // subscribe to socket events
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
@@ -28,16 +30,26 @@ function useRaceUpdates() {
     socket.on('raceModeUpdate', (data) => {
         setFlagMode(data.mode); // update flag mode
       });
+     
+    socket.on('currentRaceUpdated', (race) => {
+      setCurrentRace(race);
+    });
+
+    socket.on('nextRaceActivated', (race) => {
+      setNextRace(race);
+    });    
     
     return () => { // cleanup on unmount
       socket.off('raceAdded');
       socket.off('raceUpdated');
       socket.off('raceDeleted');
       socket.off('raceModeUpdate');
+      socket.off('currentRaceUpdated');
+      socket.off('nextRaceActivated');
     };
   }, []);
 
-  return { races, flagMode }; 
+  return { races, flagMode, currentRace, nextRace }; 
 }
 
 export default useRaceUpdates;
