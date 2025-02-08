@@ -5,24 +5,21 @@ import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import '../index.css';
 
-//const socket = io('http://localhost:3000'); // Replace with your backend URL
 const socket = io(process.env.REACT_APP_API_URL);//connect to server
 const Leaderboard = () => {
   const [drivers, setDrivers] = useState([]);
   const [flagMode, setFlagMode] = useState([]);
   const [remainingTime, setRemainingTime] = useState(0);
 
-  useEffect(() => {
-    // listening for leaderboard updates
-    socket.on('leaderboardUpdate', (data) => {
+  useEffect(() => {    
+    socket.on('leaderboardUpdate', (data) => { // listening for leaderboard updates
 
       const transformedDrivers = data.laps.map((lap) => ({
         name: lap.driver,
         car: lap.car,
         currentLap: lap.currentLap,
         fastestLapTime: lap.fastestLap,
-        //remainingTime: calculateRemainingTime(lap),  // using helper function 
-      }));
+        }));
 
       const sortedDrivers = transformedDrivers.sort(
         (a,b) => a.fastestLapTime - b.fastestLapTime
@@ -38,18 +35,16 @@ const Leaderboard = () => {
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode);
     });
-
-    // Cleanup on unmount removes the listener when the component unmounts)
-    return () => {
+    
+    return () => { // Cleanup on unmount removes the listener when the component unmounts)
       socket.off('leaderboardUpdate');
       socket.off('timerUpdate');
       socket.off('raceModeUpdate');
     };
   }, []);
 
-
-    //define flag color depending on mode
-  const getFlagStyle = (mode) => {
+    
+  const getFlagStyle = (mode) => {//define flag color depending on mode
     switch (mode) {
      case 'Safe':
        return { backgroundColor: 'green' };

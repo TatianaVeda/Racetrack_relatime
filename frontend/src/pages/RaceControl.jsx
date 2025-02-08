@@ -1,41 +1,25 @@
-//RaceControl.jsx
+//frontend/src/pages/RaceControl.jsx
 
 import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 import axios from 'axios';
-//import { createRaceControlRouter, startTimer } from '../backend/src/routes/raceControl';
 import useTimer from '../hooks/useTimer';
-import useRaceUpdates from '../hooks/useRaceUpdates';
-//import '../index.css';
 
-//const socket = io(process.env.REACT_APP_RACE_CONTROL_KEY); //server connect
-//const socket = io("http://localhost:5000");
 const socket = io(process.env.REACT_APP_API_URL);
-/* const socket = io("http://localhost:5000", {
-  transports: ["websocket", "polling"],
-  withCredentials: true, // если сервер требует CORS
-}); */
- 
 
 const RaceControl = () => {
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
-    //const { race, mode } = updateRaceMode();
-    const [races, setRaces] = useState([]); // storing race data
     const timer = useTimer();
     const [currentRace, setCurrentRace] = useState(null);
     const [nextRace, setNextRace] = useState(null);
 
     useEffect(() => {
-      const API_URL = process.env.REACT_APP_API_URL;
-      const ACCESS_KEY = process.env.REACT_APP_RACE_CONTROL_KEY;
-      axios.get(`${process.env.REACT_APP_API_URL}/get-access-key`)
-        .then((res) => {
-          return axios.get(`${process.env.REACT_APP_API_URL}/race-control`, { 
-            headers: { 'x-access-key': process.env.REACT_APP_RACE_CONTROL_KEY }
-          });
+      axios
+        .get(`${process.env.REACT_APP_API_URL}/race-control`, {
+          headers: { 'x-access-key': process.env.REACT_APP_RACE_CONTROL_KEY },
         })
         .then((response) => {
-          setRaces(response.data.races);
+          console.log('Races fetched:', response.data.races);
         })
         .catch((error) => {
           console.error('Error fetching race data:', error);
@@ -43,19 +27,17 @@ const RaceControl = () => {
     }, []);
 
   useEffect(() => {
-    const socket = io(process.env.REACT_APP_API_URL);
-    
-    // Listen for race mode updates from the server
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
-      setCurrentMode(data.mode);      
+      setCurrentMode(data.mode);
+      console.log('Race mode event received with data:', data);
     });
     socket.on('currentRaceUpdated', (race) => {
       setCurrentRace(race);
-  });
+    });
     socket.on('nextRaceActivated', (race) => {
       setNextRace(race);
-  }); 
+    }); 
   
   return () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
@@ -63,25 +45,29 @@ const RaceControl = () => {
       socket.off('nextRaceActivated');
     };
    }, []); 
+    
+   useEffect(() => {
+    console.log('currentMode updated:', currentMode);
+  }, [currentMode]);
 
-    //define flag color depending on mode
-    const getFlagStyle = (mode) => {
-        switch (mode) {
-         case 'Safe':
-           return { backgroundColor: 'green' };
-         case 'Hazard':
-           return { backgroundColor: 'yellow' };
-         case 'Danger':
-           return { backgroundColor: 'red' };
-         case 'Finish':
-           return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
-           backgroundSize: 'cover',
-           };
-         default:
-           return {};
-         }
-       };
+  const getFlagStyle = (mode) => { //define flag color depending on mode
+    console.log('getFlagStyle called with mode:', mode);
 
+    switch (mode) {
+       case 'Safe':
+         return { backgroundColor: 'green' };
+       case 'Hazard':
+         return { backgroundColor: 'yellow' };
+       case 'Danger':
+         return { backgroundColor: 'red' };
+       case 'Finish':
+         return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
+         backgroundSize: 'cover',
+         };
+       default:
+         return {};
+       }
+    };
 
   const updateRaceMode = (mode) => {
         socket.emit('changeRaceMode', mode); //'raceModeUpdate'send new mode to the server
@@ -108,8 +94,7 @@ const RaceControl = () => {
                      ...getFlagStyle(currentMode) 
                 }}></div>
             <p>Current Race Mode: {currentMode}</p>
-            <p>Race Timer: {timer} seconds</p>
-            {/* current race info */}
+            <p>Race Timer: {timer} seconds</p>          
             {currentRace && (
                 <div>
                     <h3>Current Race Participants:</h3>

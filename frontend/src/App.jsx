@@ -12,7 +12,7 @@ import RaceFlag from './pages/RaceFlag';
 import useRaceUpdates from "./hooks/useRaceUpdates";
 
 function App() {
-  const races = useRaceUpdates(); 
+  const { races } = useRaceUpdates(); 
   return (
     <Router>
       <div>
