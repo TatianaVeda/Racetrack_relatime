@@ -1,48 +1,18 @@
 [
-    {
-      "id": 7,
-      "sessionName": "Race 1",
-      "drivers": [
-        {
-          "name": "Driver A",
-          "car": null
-        },
-        {
-          "name": "Driver B",
-          "car": null
-        }
-      ],
-      "status": "pending"
-    },
   {
     "id": 1,
-    "sessionName": "Valid Session",
+    "sessionName": "dfghjkl",
     "drivers": [
-      {
-        "name": "Driver A",
-        "car": "Car 1"
-      },
-      {
-        "name": "Driver B",
-        "car": "Car 3"
-      }
+      "dfghjk+c90"
     ],
-    "status": "active"
+    "status": "pending"
   },
   {
     "id": 2,
-    "sessionName": "Test Race",
+    "sessionName": "смить",
     "drivers": [
-      {
-        "name": "Driver X",
-        "car": "Car 8"
-      },
-      {
-        "name": "Driver Z",
-        "car": "Car 9"
-      }
+      "567890"
     ],
     "status": "pending"
   }
 ]
-

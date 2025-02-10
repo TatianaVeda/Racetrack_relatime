@@ -121,7 +121,7 @@ const RaceControl = () => {
       console.log("Next race is ready to go");
       setRaceInProgress(true);
       setRaceEnded(false);
-      updateRaceMode('Safe');
+      updateRaceMode('Danger');
       socket.emit('startTimer', 600);
   }; 
   
