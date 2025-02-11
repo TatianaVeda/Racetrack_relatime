@@ -1,17 +1,10 @@
 [
   {
-    "id": 1,
-    "sessionName": "dfghjkl",
-    "drivers": [
-      "dfghjk+c90"
-    ],
-    "status": "active"
-  },
-  {
     "id": 2,
     "sessionName": "смить",
     "drivers": [
-      "567890"
+      "567890",
+      "123456"
     ],
     "status": "active"
   }

@@ -7,7 +7,15 @@ const fs = require('fs');
 const path = require('path');
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
 const { getSocketInstance, initSocket } = require('../sockets/socketServer');
-let raceSessions = [];
+const raceSessions = [
+  {
+      "id": 2,
+      "sessionName": "Race Name",
+      "drivers": ["567890", "123456"],  // 🏎 Added driver here
+      "status": "active"
+  }
+];
+
 let currentRace = null;
 let ioInstance = null; 
 
@@ -225,7 +233,7 @@ function loadRaceSessions() {
     }
   } else {
     console.warn('raceSessions.json not found. Returning empty array.');
-    return [];
+    return raceSessions;
   }
 }
 

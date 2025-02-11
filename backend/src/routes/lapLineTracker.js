@@ -41,8 +41,8 @@ router.get('/race/:raceId', (req, res) => { // get  laps for a specific race
     res.status(200).json(lapsForRace);
 });
 
-router.post('/reset/:raceId', (req, res) => { // reset laps for a specific race
-    const { raceId } = req.params;
+router.post('/reset', (req, res) => { // reset laps for a specific race
+    const { raceId } = req.body;
 
     if (!raceId) {
         return res.status(400).json({ error: 'raceId is required.' });

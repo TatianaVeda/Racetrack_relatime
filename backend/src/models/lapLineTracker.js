@@ -6,6 +6,7 @@ const { loadRaceSessions, raceSessions } = require('./raceSessions');
 const { emitEvent, getLeaderboard, updateLeaderboard } = require("./leaderboard"); 
 const lapsFilePath = path.resolve(__dirname, '../../data/laps.json');
 const laps = []; // store lap times
+const { resetLeaderboard } = require("./leaderboard");  
 
 function attachSocketIO(io) {
     ioInstance = io;
@@ -59,7 +60,7 @@ function addLap(raceId, driver, car, lapTime) {
 
     if (!race.drivers.includes(driver)) {
         return { error: `Driver ${driver} is not part of race ${raceId}.` };
-    }                
+    }
 
     const now = Date.now();
     const DUPLICATE_LAP_INTERVAL = 5000;
@@ -82,6 +83,12 @@ function addLap(raceId, driver, car, lapTime) {
     const cutoffTime = Date.now() - ONE_HOUR;
     laps.splice(0, laps.length, ...laps.filter(lap => lap.timestamp > cutoffTime));
     saveLaps();
+
+    updateLeaderboard(driver, car, lapTime); 
+
+    emitEvent("leaderboardUpdated", getLeaderboard());
+    console.log("Leaderboard after update:", getLeaderboard());
+
     return lapEntry;
 }
 
@@ -96,9 +103,8 @@ function resetLapsForRace(raceId) {
 
     const filteredLaps = laps.filter((lap) => lap.raceId !== raceId);
     laps.splice(0, laps.length, ...filteredLaps);
-
     saveLaps();
-    laps.splice(0, laps.length, ...laps.filter((lap) => lap.raceId !== raceId));
+    resetLeaderboard(); 
     return { message: `Removed ${initialLength - laps.length} laps for race ID ${raceId}.` };
 }
 
