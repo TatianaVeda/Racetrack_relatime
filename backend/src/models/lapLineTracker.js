@@ -39,8 +39,6 @@ function saveLaps() {
 function addLap(raceId, driver, car, lapTime) {
     loadRaceSessions();
     loadLaps();
-    console.log('Validating driver and car:', { driver, car });
-    console.log('Race drivers:', race.drivers);
     
     if (!raceId || !driver || !car || lapTime == null) {
         return { error: 'All fields (raceId, driver, car, lapTime) are required.' };
@@ -59,10 +57,9 @@ function addLap(raceId, driver, car, lapTime) {
     console.log('Validating driver and car:', { driver, car });
     console.log('Race drivers:', race.drivers);
 
-    const driverInRace = race.drivers.find((d) => d.name === driver && d.car === car);
-    if (!driverInRace) {
-        return { error: `Driver ${driver} with car ${car} is not part of race ${raceId}.` };
-    }
+    if (!race.drivers.includes(driver)) {
+        return { error: `Driver ${driver} is not part of race ${raceId}.` };
+    }                
 
     const now = Date.now();
     const DUPLICATE_LAP_INTERVAL = 5000;

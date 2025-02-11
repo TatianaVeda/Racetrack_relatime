@@ -1,0 +1,12 @@
+[
+  {
+    "driver": "567890",
+    "car": "Car #1",
+    "lapTimes": [
+      60.5
+    ],
+    "fastestLap": 60.5,
+    "currentLap": 1,
+    "lastLapTimestamp": 1739304293090
+  }
+]

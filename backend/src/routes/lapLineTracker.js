@@ -29,7 +29,7 @@ router.post('/add', (req, res) => { // add a lap for a driver
     res.status(201).json(lapEntry);
 });
 
-router.get('/:raceId', (req, res) => { // get  laps for a specific race
+router.get('/race/:raceId', (req, res) => { // get  laps for a specific race
     console.log('Lap Tracker Route Reached');
     const { raceId } = req.params;
 
