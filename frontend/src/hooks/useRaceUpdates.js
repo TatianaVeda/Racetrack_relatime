@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
-
-//const socket = io('http://localhost:3000');
-const socket = io(process.env.REACT_APP_API_URL);
+import axios from 'axios';
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+const socket = io(API_URL);
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]);
@@ -13,6 +13,23 @@ function useRaceUpdates() {
   const [nextRace, setNextRace] = useState(null);
 
   useEffect(() => { // subscribe to socket events
+    console.log("Initial races value:", races);
+
+    axios.get(`${process.env.REACT_APP_API_URL}/race-control`, {
+      headers: { "x-access-key": process.env.REACT_APP_RACE_CONTROL_KEY }
+    })
+    .then(response => {
+      console.log("Fetched race data:", response.data);
+      const fetchedRaces = response.data.races;
+      setRaces(Array.isArray(fetchedRaces) ? fetchedRaces : []);
+    })
+    .catch(error => console.error("Error fetching race data:", error));
+    setRaces([]);
+    
+    if (!socket.connected) {
+      socket.connect();
+    }
+
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
     });
@@ -46,9 +63,12 @@ function useRaceUpdates() {
       socket.off('raceModeUpdate');
       socket.off('currentRaceUpdated');
       socket.off('nextRaceActivated');
+      socket.disconnect();
     };
   }, []);
 
+  console.log("Current races value:", races);
+  
   return { races, flagMode, currentRace, nextRace }; 
 }
 

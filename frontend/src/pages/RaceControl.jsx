@@ -19,7 +19,8 @@ const socket = io(process.env.REACT_APP_API_URL);
 
 const RaceControl = () => {
     //const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
-    const { races, flagMode, currentRace, nextRace } = useRaceUpdates(); //updateRaceMode();
+    const { races = [], flagMode, currentRace, nextRace } = useRaceUpdates(); //updateRaceMode();
+    console.log("Races data:", races);
     //const [races, setRaces] = useState([]); // storing race data
     const timer = useState(600); //useTimer();
     //const [currentRace, setCurrentRace] = useState(null);
@@ -127,7 +128,18 @@ const RaceControl = () => {
   
   return (
         <div>
-            <h1>Race Control</h1>
+          <h1>Race Control</h1>
+          <div style={{ display: 'none' }}>{JSON.stringify(races, null, 2)}</div>
+            {Array.isArray(races) && races.length > 0 ? (
+              <div>
+                <h3>Available Races:</h3>
+                  {races.map((race) => (
+                  <p key={race.id}>{race.sessionName}</p>
+                  ))}
+                </div>
+              ) : (
+            <p>No races available</p>
+          )}
                 <div style={{ 
                     width: '50px', 
                     height: '30px', 

@@ -7,6 +7,7 @@ const express = require('express');
 const { accessControl } = require('../middleware/accessControl');
 //const { updateRaceMode, getCurrentRace, transitionToNextRace } = require('../models/raceSessions');
 const { startTimer, stopTimer, getTimer } = require('../utils/timer');
+const { lapCompleted } = require('../models/lapLineTracker');
 
 const {
   setCurrentRace,
@@ -57,7 +58,7 @@ function createRaceControlRouter(devMode) {
     const currentRace = getCurrentRace();
     if (!currentRace) return res.status(404).json({ error: 'No active race.' });
   
-    res.json({ message: 'Current race mode fetched successfully.', mode: currentRace.mode });
+    return res.json({ message: 'Current race mode fetched successfully.', mode: currentRace.mode });
   }); 
 
   router.post('/current', (req, res) => {
@@ -84,21 +85,30 @@ function createRaceControlRouter(devMode) {
 
   if (ioInstance) ioInstance.emit('raceModeUpdate', { mode }); // Notify clients
   res.json({ message: `Race mode updated to ${mode}.`, currentRace: result });
-});
+  });
 
-router.get('/mode', (req, res) => { // fetch the current race mode
+  router.get('/mode', (req, res) => { // fetch the current race mode
   const currentRace = getCurrentRace();
   if (!currentRace) return res.status(404).json({ error: 'No active race.' });
 
   res.json({ message: 'Current race mode fetched successfully.', mode: currentRace.mode });
-});
+  });
 
-router.post('/start', (req, res) => { 
+  router.post('/start', (req, res) => { 
   const { duration } = req.body || {}; // get the duration from the request body
   const raceDuration = devMode ? 60 : duration || 600 || getTimer; // use the duration or the current timer
-   //VALID_MODES = 'Safe'; //races.mode
-   currentRace.mode = 'Safe'; 
-  
+  currentRace.mode = 'Safe'; 
+
+  router.post('/transition-to-next', (req, res) => {
+  console.log("Received request to transition to next race...");
+  const nextRace = transitionToNextRace();
+  if (!nextRace) {
+    return res.status(404).json({ error: "No next race found" });
+  }
+  if (ioInstance) ioInstance.emit('nextRaceActivated', nextRace);
+  res.json({ message: "Race transitioned successfully", nextRace });
+  });
+
   startTimer( 
     raceDuration, 
     (remainingTime) => { // update the ui with the remaining time
@@ -114,9 +124,9 @@ router.post('/start', (req, res) => {
   );
 
   res.json({ message: 'Timer started', timer: raceDuration }); 
-});
+  });
 
-router.post('/changeMode', (req, res) => {
+  router.post('/change-Mode', (req, res) => {
   const { mode } = req.body;
   if (!mode) return res.status(400).json({ error: 'Race mode is required.' });
   const currentRace = updateRaceMode(mode); // update race mode
@@ -124,19 +134,28 @@ router.post('/changeMode', (req, res) => {
 
   if (ioInstance) ioInstance.emit('raceModeUpdate', { mode }); // send update to frontend
   res.json({ message: `Race mode updated to ${mode}. `, currentRace});
-});
+  });
 
-router.post('/stop', (req, res) => { 
+  router.post('/lap-completed', (req, res) => {
+  const { raceId, driver, lapTime } = req.body;
+  if (!raceId || !driver || !lapTime) {
+      return res.status(400).json({ error: 'Missing required fields.' });
+  }
+  lapCompleted(ioInstance, raceId, driver, lapTime);
+  res.json({ message: 'Lap recorded successfully.' });
+  });
+
+  router.post('/stop', (req, res) => { 
   stopTimer(); 
   res.json({ message: 'Timer stopped' });
-});
+  });
 
-router.get('/timer', (req, res) => {
+  router.get('/timer', (req, res) => {
   const timerValue = getTimer(); // get the current timer value
   res.json({ message: 'Current timer value', timer: timerValue });
-});
+  });
 
-router.post('/restart', (req, res) => { // restart the race timer
+  router.post('/restart', (req, res) => { // restart the race timer
   const currentRace = getCurrentRace();
   if (!currentRace) return res.status(404).json({ error: 'No active race to restart.' });
 
@@ -155,21 +174,21 @@ router.post('/restart', (req, res) => { // restart the race timer
 
   currentRace.timer = raceDuration;
   res.json({ message: 'Timer restarted', timer: raceDuration });
-});
+  });
 
-router.post('/finish', (req, res) => { 
+  router.post('/finish', (req, res) => { 
   stopTimer(); 
   res.json({ message: 'Race finished' });
-});
-router.post('/complete', (req, res) => { // mark the race as completed
+  });
+  router.post('/complete', (req, res) => { // mark the race as completed
   const completedRace = markRaceAsCompleted();
   if (!completedRace) return res.status(404).json({ error: 'No active race' });
 
   if (ioInstance) ioInstance.emit('raceCompleted', completedRace);
   res.json({ message: 'Race completed successfully', completedRace });
-});
+  });
 
- router.get('/next', (req, res) => {
+  router.get('/next', (req, res) => {
   let nextRace = getNextRace() || transitionToNextRace();
   if (!nextRace) return res.status(404).json({ error: 'No upcoming races.' });
 
@@ -177,9 +196,9 @@ router.post('/complete', (req, res) => { // mark the race as completed
 
   if (ioInstance) ioInstance.emit('nextRaceActivated', nextRace);
   res.json({ message: 'Next race processed.', nextRace });
- });
+  });
 
-return router;
+  return router;
 }
 
 module.exports = { createRaceControlRouter, attachSocketIO };
