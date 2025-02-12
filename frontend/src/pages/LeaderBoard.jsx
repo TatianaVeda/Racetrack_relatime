@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import '../index.css';
 
-const socket = io('http://localhost:3000'); // Replace with your backend URL
+const socket = io(process.env.REACT_APP_API_URL); 
 
 const Leaderboard = () => {
   const [drivers, setDrivers] = useState([]);
@@ -58,7 +58,7 @@ const Leaderboard = () => {
             <th>Driver</th>
             <th>Car</th>
             <th>Current lap</th>
-            <th>Fastest lap time (s)</th>
+            <th>Fastest lap time (s)</th> 
           </tr>
         </thead>
         <tbody>
