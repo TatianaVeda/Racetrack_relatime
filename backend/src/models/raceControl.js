@@ -18,5 +18,5 @@ function emitEvent(eventName, data) {
 
 module.exports = {
     attachSocketIO,
-    ,
+    emitEvent
   };
