@@ -18,7 +18,7 @@ const socket = io(process.env.REACT_APP_API_URL);
  
 
 const RaceControl = () => {
-    const [setCurrentMode] = useState('Safe'); // Default race mode
+    const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     const { races = [], flagMode, currentRace, nextRace } = useRaceUpdates(); //updateRaceMode();
     console.log("Races data:", races);
     //const [races, setRaces] = useState([]); // storing race data
