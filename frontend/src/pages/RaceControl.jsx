@@ -18,13 +18,13 @@ const socket = io(process.env.REACT_APP_API_URL);
  
 
 const RaceControl = () => {
-    //const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
+    const [setCurrentMode] = useState('Safe'); // Default race mode
     const { races = [], flagMode, currentRace, nextRace } = useRaceUpdates(); //updateRaceMode();
     console.log("Races data:", races);
     //const [races, setRaces] = useState([]); // storing race data
     const timer = useState(600); //useTimer();
     //const [currentRace, setCurrentRace] = useState(null);
-    //const [nextRace, setNextRace] = useState(null);
+    const setNextRace = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
 
@@ -62,30 +62,28 @@ const RaceControl = () => {
     }
   }, [timer, raceInProgress]); */
   
-/* 
+
   useEffect(() => {
     const socket = io(process.env.REACT_APP_API_URL);
-    
-    // Listen for race mode updates from the server
+      
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
       setCurrentMode(data.mode);      
     });
-    socket.on('currentRaceUpdated', (race) => {
-      setCurrentRace(race);
-  });
+  
     socket.on('nextRaceActivated', (race) => {
       setNextRace(race);
-  }); 
+    });
   
-  return () => {
-      socket.off('raceModeUpdate'); // Cleanup on unmount
-      socket.off('currentRaceUpdated');
+    socket.on("leaderboardUpdated", (data) => console.log("Leaderboard:", data));
+    socket.on("raceCompleted", (data) => console.log("Race Over:", data));
+  
+    return () => {
+      socket.off('raceModeUpdate');
       socket.off('nextRaceActivated');
     };
-   }, []);  */
+  }, [setCurrentMode, setNextRace]);   
 
-    //define flag color depending on mode
     const getFlagStyle = (mode) => {
         switch (mode) {
          case 'Safe':

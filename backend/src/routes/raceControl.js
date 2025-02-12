@@ -11,6 +11,9 @@ const {
   markRaceAsCompleted,
   getNextRace,
   transitionToNextRace,
+  loadRaceSessions,
+  saveRaceSessions,
+  raceSessions
 } = require('../models/raceSessions');
 
 let ioInstance = null;
@@ -157,6 +160,29 @@ function createRaceControlRouter(devMode) {
     if (ioInstance) ioInstance.emit('nextRaceActivated', nextRace);
     res.json({ message: 'Next race processed.', nextRace });
   });
+
+  router.post("/add-driver", (req, res) => {
+    const { raceId, driver } = req.body;
+
+    if (!raceId || !driver) {
+        return res.status(400).json({ error: "Race ID and driver are required." });
+    }
+
+    loadRaceSessions();  
+    const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
+    if (!race) {
+        return res.status(404).json({ error: `Race session with ID ${raceId} not found.` });
+    }
+
+    if (race.drivers.includes(driver)) {
+        return res.status(400).json({ error: `Driver ${driver} is already in race ${raceId}.` });
+    }
+
+    race.drivers.push(driver);
+    saveRaceSessions();
+
+    return res.status(200).json({ message: `Driver ${driver} added to race ${raceId}.` });
+});
 
   return router;
 }
