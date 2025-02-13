@@ -1,0 +1,25 @@
+[
+  {
+    "driver": "567890",
+    "car": "Car #1",
+    "lapTimes": [
+      60.5
+    ],
+    "fastestLap": 60.5,
+    "currentLap": 1,
+    "lastLapTimestamp": 1739309773692
+  },
+  {
+    "driver": "123456",
+    "car": "Car #2",
+    "lapTimes": [
+      59.8,
+      58.2,
+      59,
+      57.5
+    ],
+    "fastestLap": 57.5,
+    "currentLap": 4,
+    "lastLapTimestamp": 1739309913745
+  }
+]

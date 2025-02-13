@@ -1,0 +1,37 @@
+[
+  {
+    "raceId": 2,
+    "driver": "567890",
+    "car": "Car #1",
+    "lapTime": 60.5,
+    "timestamp": 1739309773691
+  },
+  {
+    "raceId": 2,
+    "driver": "123456",
+    "car": "Car #2",
+    "lapTime": 59.8,
+    "timestamp": 1739309801852
+  },
+  {
+    "raceId": 2,
+    "driver": "123456",
+    "car": "Car #2",
+    "lapTime": 58.2,
+    "timestamp": 1739309855638
+  },
+  {
+    "raceId": 2,
+    "driver": "123456",
+    "car": "Car #2",
+    "lapTime": 59,
+    "timestamp": 1739309866796
+  },
+  {
+    "raceId": 2,
+    "driver": "123456",
+    "car": "Car #2",
+    "lapTime": 57.5,
+    "timestamp": 1739309913744
+  }
+]

@@ -1,18 +1,15 @@
+// src/models/lapLineTracker.js
+
 const fs = require('fs');
 const path = require('path');
 const { loadRaceSessions, raceSessions } = require('./raceSessions');
-
+const { emitEvent, getLeaderboard, updateLeaderboard } = require("./leaderboard"); 
 const lapsFilePath = path.resolve(__dirname, '../../data/laps.json');
 const laps = []; // store lap times
-
-let ioInstance = null;
+const { resetLeaderboard } = require("./leaderboard");  
 
 function attachSocketIO(io) {
     ioInstance = io;
-}
-
-function emitEvent(eventName, data) {
-    if (ioInstance) ioInstance.emit(eventName, data);
 }
 
 function loadLaps() {
@@ -28,6 +25,12 @@ function loadLaps() {
 
 function saveLaps() {
     try {
+        const existingData = fs.existsSync(lapsFilePath) ? JSON.parse(fs.readFileSync(lapsFilePath, "utf-8")) : [];
+        const mergedLaps = [...existingData, ...laps].filter((lap, index, self) =>
+            index === self.findIndex((t) => (
+                t.raceId === lap.raceId && t.driver === lap.driver && t.car === lap.car && t.timestamp === lap.timestamp
+            ))
+        );
         fs.writeFileSync(lapsFilePath, JSON.stringify(laps, null, 2));
     } catch (err) {
         console.error('Error saving laps.json:', err.message);
@@ -37,8 +40,6 @@ function saveLaps() {
 function addLap(raceId, driver, car, lapTime) {
     loadRaceSessions();
     loadLaps();
-    console.log('Validating driver and car:', { driver, car });
-    console.log('Race drivers:', race.drivers);
     
     if (!raceId || !driver || !car || lapTime == null) {
         return { error: 'All fields (raceId, driver, car, lapTime) are required.' };
@@ -53,19 +54,41 @@ function addLap(raceId, driver, car, lapTime) {
         console.error(`No race found with ID: ${raceId}`);
         return { error: `Invalid race ID: ${raceId}` };
     }
+    console.log("Found race:", race);
+    console.log('Validating driver and car:', { driver, car });
+    console.log('Race drivers:', race.drivers);
 
-    const driverInRace = race.drivers.find((d) => d.name === driver && d.car === car);
-    if (!driverInRace) {
-        return { error: `Driver ${driver} with car ${car} is not part of race ${raceId}.` };
+    if (!race.drivers.includes(driver)) {
+        return { error: `Driver ${driver} is not part of race ${raceId}.` };
     }
 
-    if (laps.some((lap) => lap.raceId === raceId && lap.driver === driver && lap.car === car && lap.lapTime === lapTime)) {
+    const now = Date.now();
+    const DUPLICATE_LAP_INTERVAL = 5000;
+    const lastLap = laps  // find last recorded lap for this driver and car
+        .filter(lap => lap.raceId === raceId && lap.driver === driver && lap.car === car)
+        .sort((a, b) => b.timestamp - a.timestamp)[0];   
+    if (lastLap && (now - lastLap.timestamp) < DUPLICATE_LAP_INTERVAL) { // check if the last lap was too recent
+        console.warn(`Duplicate lap detected. Ignoring lap for ${driver} in ${car}.`);
         return { error: `Duplicate lap detected for race ${raceId}, driver ${driver}, car ${car}.` };
     }
-
-    const lapEntry = { raceId, driver, car, lapTime };
+    const lapEntry = { raceId, driver, car, lapTime, timestamp: now };
     laps.push(lapEntry);
     saveLaps();
+    console.log("Saved lap data:", laps);
+
+    updateLeaderboard(driver, car, lapTime); 
+    emitEvent("leaderboardUpdated", getLeaderboard());
+    console.log("Leaderboard after update:", getLeaderboard());
+    const ONE_HOUR = 60 * 60 * 1000; //clean up old laps older than 1 hour
+    const cutoffTime = Date.now() - ONE_HOUR;
+    laps.splice(0, laps.length, ...laps.filter(lap => lap.timestamp > cutoffTime));
+    saveLaps();
+
+    updateLeaderboard(driver, car, lapTime); 
+
+    emitEvent("leaderboardUpdated", getLeaderboard());
+    console.log("Leaderboard after update:", getLeaderboard());
+
     return lapEntry;
 }
 
@@ -80,8 +103,8 @@ function resetLapsForRace(raceId) {
 
     const filteredLaps = laps.filter((lap) => lap.raceId !== raceId);
     laps.splice(0, laps.length, ...filteredLaps);
-
     saveLaps();
+    resetLeaderboard(); 
     return { message: `Removed ${initialLength - laps.length} laps for race ID ${raceId}.` };
 }
 
@@ -90,4 +113,5 @@ module.exports = {
     getLapsForRace,
     resetLapsForRace,
     attachSocketIO,
+    updateLeaderboard,
 };

@@ -2,27 +2,89 @@
 
 import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
+//import axios from 'axios';
+//import { createRaceControlRouter, startTimer } from '../backend/src/routes/raceControl';
+//import useTimer from '../hooks/useTimer';
+import useRaceUpdates from '../hooks/useRaceUpdates';
+//import '../index.css';
 
-const socket = io(process.env.REACT_APP_API_URL); //server connect
+//const socket = io(process.env.REACT_APP_RACE_CONTROL_KEY); //server connect
+//const socket = io("http://localhost:5000");
+const socket = io(process.env.REACT_APP_API_URL);
+/* const socket = io("http://localhost:5000", {
+  transports: ["websocket", "polling"],
+  withCredentials: true, // если сервер требует CORS
+}); */
+ 
 
 const RaceControl = () => {
-
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
+    const { races = [], flagMode, currentRace, nextRace } = useRaceUpdates(); //updateRaceMode();
+    console.log("Races data:", races);
+    //const [races, setRaces] = useState([]); // storing race data
+    const timer = useState(600); //useTimer();
+    //const [currentRace, setCurrentRace] = useState(null);
+    const setNextRace = useState(null);
+    const [raceInProgress, setRaceInProgress] = useState(false);
+    const [raceEnded, setRaceEnded] = useState(false);
+
+
+  /*   useEffect(() => {
+      const API_URL = process.env.REACT_APP_API_URL;
+      const ACCESS_KEY = process.env.REACT_APP_RACE_CONTROL_KEY;
+      axios.get(`${process.env.REACT_APP_API_URL}/get-access-key`)
+        .then((res) => {
+          return axios.get(`${process.env.REACT_APP_API_URL}/race-control`, { 
+            headers: { 'x-access-key': process.env.REACT_APP_RACE_CONTROL_KEY }
+          });
+        })
+        .then((response) => {
+          setRaces(response.data.races);
+        })
+        .catch((error) => {
+          console.error('Error fetching race data:', error);
+        });
+    }, []);
+ */
+    useEffect(() => {
+      if (flagMode === 'Finish') {
+        setRaceEnded(true);
+      } else {
+        // if raceMode changed  
+        setRaceEnded(false);
+      }
+    }, [flagMode]); 
+
+
+ /*  useEffect(() => {
+    if (timer === 0 && raceInProgress) {
+      setRaceEnded(true);
+    }
+  }, [timer, raceInProgress]); */
+  
 
   useEffect(() => {
-    // Listen for race mode updates from the server
+    const socket = io(process.env.REACT_APP_API_URL);
+      
     socket.on('raceModeUpdate', (data) => {
-      setCurrentMode(data.mode);
       console.log('Race mode updated:', data.mode);
+      setCurrentMode(data.mode);      
     });
-
+  
+    socket.on('nextRaceActivated', (race) => {
+      setNextRace(race);
+    });
+  
+    socket.on("leaderboardUpdated", (data) => console.log("Leaderboard:", data));
+    socket.on("raceCompleted", (data) => console.log("Race Over:", data));
+  
     return () => {
-      socket.off('raceModeUpdate'); // Cleanup on unmount
+      socket.off('raceModeUpdate');
+      socket.off('nextRaceActivated');
     };
-   }, []);
+  }, [setCurrentMode, setNextRace]);   
 
-       //define flag color depending on mode
-       const getFlagStyle = (mode) => {
+    const getFlagStyle = (mode) => {
         switch (mode) {
          case 'Safe':
            return { backgroundColor: 'green' };
@@ -39,34 +101,107 @@ const RaceControl = () => {
          }
        };
 
-    const changeRaceMode = (mode) => {
-        socket.emit('changeRaceMode', mode); //send new mode to the server
+
+  const updateRaceMode = (mode) => {
+        socket.emit('changeRaceMode', mode); //'raceModeUpdate'send new mode to the server
         console.log(`Race mode changed to: ${mode}`); 
-    };     
-    return (
+    }; 
+    
+  const startRace = () => {
+      socket.emit('timerUpdate');
+      socket.emit('raceUpdated');
+      setRaceInProgress(true);
+      console.log("Race started!");
+      socket.emit('startTimer', 600);
+    };
+
+  const startNextRace = () => {
+      socket.emit('transitionToNextRace');
+      console.log("Next race is ready to go");
+      setRaceInProgress(true);
+      setRaceEnded(false);
+      updateRaceMode('Danger');
+      socket.emit('startTimer', 600);
+  }; 
+  
+  return (
         <div>
-            <h1>Race Control</h1>
+          <h1>Race Control</h1>
+          <div style={{ display: 'none' }}>{JSON.stringify(races, null, 2)}</div>
+            {Array.isArray(races) && races.length > 0 ? (
+              <div>
+                <h3>Available Races:</h3>
+                  {races.map((race) => (
+                  <p key={race.id}>{race.sessionName}</p>
+                  ))}
+                </div>
+              ) : (
+            <p>No races available</p>
+          )}
                 <div style={{ 
                     width: '50px', 
                     height: '30px', 
-                     ...getFlagStyle(currentMode) 
+                     ...getFlagStyle(flagMode) 
                 }}></div>
-            <p>Current Race Mode: {currentMode}</p>
+            <p>Current Race Mode: {flagMode}</p> {/* currentMode */}
+            <p>Race Timer: {timer} seconds</p>
+           
+            {/* current race info */}
+            {currentRace && (
+                <div>
+                    <h3>Current Race Participants:</h3>
+                    <ul>
+                        {currentRace.drivers.map((driver, index) => (
+                            <li key={index}>{driver.name} - {driver.car}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+
+
+            {(!raceInProgress && !raceEnded) && (
+                <button onClick={() => {
+                startRace(); 
+                //socket.emit('startTimer', 600); 
+              }}>Start Race</button>      
+             /*  <button onClick={startRace}>Start Race</button> */
+            )}         
+            
+           {/*  {currentMode !== 'Finish'  && ( */}
+           {(raceInProgress && !raceEnded) && ( 
+            <div>  
             <p>Manage the race modes in real-time:</p>
-            {currentMode !== 'Finish' && (
-          <>
-            <button onClick={() => changeRaceMode('Safe')}>Safe</button>
-            <button onClick={() => changeRaceMode('Hazard')}>Hazard</button>
-            <button onClick={() => changeRaceMode('Danger')}>Danger</button>
-            <button onClick={() => changeRaceMode('Finish')}>Finish</button>
-            </>
+          
+            <button onClick={() => updateRaceMode('Safe')}>Safe</button>
+            <button onClick={() => updateRaceMode('Hazard')}>Hazard</button>
+            <button onClick={() => updateRaceMode('Danger')}>Danger</button>
+            <button onClick={() => updateRaceMode('Finish')}>Finish</button>
+            </div>
         )}
-        {currentMode === 'Finish' && (
-            <p>The race is finished. Waiting for the next session...</p>
-        )}
-        </div>
+
+       {/*  { currentMode === 'Finish' && nextRace && ( */}
+       {raceEnded && (  
+          <div>
+            <p>The race is finished.</p>
+            {nextRace && (
+            <div>
+                <h3>Next Race Participants:</h3>
+                 <ul>
+                    {nextRace.drivers.map((driver, index) => (
+                      <li key={index}>{driver.name} - {driver.car}</li>
+                    ))}
+                  </ul>
+                </div>
+               )}
+            {/*   <button onClick={() => {
+                startNextRace(); 
+                 socket.emit('startTimer', 600); 
+              }}>Start Next Race</button>  */}   
+            <button onClick={startNextRace}>Start Next Race</button>
+          </div>            
+        )} 
+      </div>
       );
-    };
-  
+    };  
+    
 export default RaceControl;
-  

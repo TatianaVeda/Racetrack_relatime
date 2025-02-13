@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
-function useTimer({ socketURL = 'http://localhost:3000', apiURL = 'http://localhost:3000/race-countdown' } = {}) {
-  const [timer, setTimer] = useState(null);
+const socket = io('http://localhost:3000');
+
+function useTimer() { // custom hook to manage the timer state
+  const [timer, setTimer] = useState(0); 
   const [ socket, setSocket ] = useState(null);
 
   // formatting time to mm:ss
@@ -41,3 +43,4 @@ function useTimer({ socketURL = 'http://localhost:3000', apiURL = 'http://localh
 }
 
 export default useTimer;
+

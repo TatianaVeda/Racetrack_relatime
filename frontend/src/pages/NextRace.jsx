@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
-const socket = io('http://localhost:3000'); // Replace with your backend URL
-
+const socket = io('http://localhost:5000'); 
 const NextRace = () => {
-  const [race, setRace] = useState(null);
+  const [race, setRace] = useState({
+    sessionName: '',
+    drivers: [],
+  });
 
   useEffect(() => {
     // Listen for next race updates
     socket.on('nextRaceUpdate', (data) => {
-      setRace(data);
+      setRace(data.nextRace || null);
     });
 
     // Cleanup on unmount
@@ -23,8 +25,7 @@ const NextRace = () => {
       <h1>Next Race</h1>
       {race ? (
         <div>
-          <p><strong>Date:</strong> {new Date(race.date).toLocaleString()}</p>
-          
+          <p><strong>Date:</strong> {race.startTime ? new Date(race.startTime).toLocaleString() : 'TBD'}</p>          
           <table>
             <thead>
               <tr>
