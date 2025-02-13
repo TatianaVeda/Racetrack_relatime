@@ -22,8 +22,8 @@ const { loadRaceSessions, raceSessions } = require('./src/models/raceSessions');
 const { getLeaderboard } = require("./src/models/leaderboard");
 
 const corsOptions = {
-  origin: ["http://localhost:3000", "*"], // allow all
-  methods: ['GET,HEAD,PUT,PATCH,POST,DELETE'], // allowed HTTP methods
+  origin: "http://localhost:3000", 
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE'], // allowed HTTP methods
   allowedHeaders: ['Content-Type', 'x-access-key', 'Authorization'], // allowed HTTP headers
   credentials: true,
 };

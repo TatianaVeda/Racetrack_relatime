@@ -1,13 +1,10 @@
 // frontend/src/hooks/useTimer.js
 
 import { useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
-
-const socket = io('http://localhost:3000');
+import socket from '../config/socket';
 
 function useTimer() { // custom hook to manage the timer state
   const [timer, setTimer] = useState(0); 
-  const [ socket, setSocket ] = useState(null);
 
   // formatting time to mm:ss
   const formatTime = (seconds) => {
@@ -18,26 +15,26 @@ function useTimer() { // custom hook to manage the timer state
   };
 
   useEffect(() => {
-    const newSocket = io(socketURL, { transports: ['websocket'] });
-    setSocket(newSocket);
-
-    newSocket.on('timerUpdate', (remainingTime) => { 
+    // listens to timer updates
+    socket.on('timerUpdate', (remainingTime) => { 
       setTimer(remainingTime);
     });
 
-    newSocket.on('timerStopped', () => {
+    socket.on('timerStopped', () => {
       setTimer(0); // reset timer when stopped
     });
 
-    newSocket.on('raceFinished', () => {
+    socket.on('raceFinished', () => {
       setTimer(0); // reset timer when race is finished
       alert('Race completed!');
     });
 
     return () => {
-      newSocket.disconnect();
+      socket.off('timerUpdate');
+      socket.off('timerStopped');
+      socket.off('raceFinished');
     };
-  }, [socketURL]);
+  }, []);
 
   return { timer: formatTime(timer) };
 }
