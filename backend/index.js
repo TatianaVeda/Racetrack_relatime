@@ -53,7 +53,7 @@ attachSocketIOLapLineTracker(io);
 
 console.log('Loading race sessions on startup...');
 loadRaceSessions();
-attachSocketIOTimer(io);
+//attachSocketIOTimer(io);
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';// access control middleware
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
