@@ -1,14 +1,16 @@
 //racetrack/backend/index.js
 
-const express = require('express');
-const http = require('http');
-const { initSocket } = require('./src/sockets/socketServer');
+import express from 'express'; 
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { createServer } from 'http';
+import { initSocket } from './src/sockets/socketServer.js';
 const app = express(); 
-const server = http.createServer(app);
+const server = createServer(app);
 const io = initSocket(server);
 require('dotenv').config();
-const path = require('path');
-const cors = require('cors');
+import { join } from 'path';
+import cors from 'cors';
 
 const devMode = process.env.DEV_MODE === 'true';
 console.log('Backend DEV_MODE:', devMode);
@@ -16,10 +18,10 @@ console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
 console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
 console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
 
-const { accessControl } = require('./src/middleware/accessControl');
-const { lapCompleted } = require('./src/sockets/raceControl');
-const { loadRaceSessions, raceSessions } = require('./src/models/raceSessions');
-const { getLeaderboard } = require("./src/models/leaderboard");
+import { accessControl } from './src/middleware/accessControl.js';
+import { lapCompleted } from './src/sockets/raceControl.js';
+import { loadRaceSessions, raceSessions } from './src/models/raceSessions.js';
+import { getLeaderboard } from "./src/models/leaderboard.js";
 
 const corsOptions = {
   origin: "http://localhost:3000", 
@@ -29,21 +31,21 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions)); // apply CORS middleware
-app.use(express.json()); //always before route handlers
-app.use(express.urlencoded({ extended: true }));
+app.use(json()); //always before route handlers
+app.use(urlencoded({ extended: true }));
 
-const { attachSocketIO: attachSocketIORaceSessions } = require("./src/models/raceSessions");
-const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
-const { createRaceControlRouter, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
+import { attachSocketIO as attachSocketIORaceSessions } from "./src/models/raceSessions.js";
+import frontDeskRoutes from './src/routes/frontDesk.js'; // import route modules
+import { createRaceControlRouter, attachSocketIO as attachSocketIORaceControl } from './src/routes/raceControl.js';
 //const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
-const { updateRaceMode } = require('./src/models/raceSessions');
+import { updateRaceMode } from './src/models/raceSessions.js';
 
-const leaderboardRoutes = require('./src/routes/leaderboard');
-const { attachSocketIO: attachSocketIOLeaderboard } = require('./src/models/leaderboard');
-const lapLineTrackerRoutes = require('./src/routes/lapLineTracker');
-const { attachSocketIO: attachSocketIOLapLineTracker } = require('./src/models/lapLineTracker');
-const { getNextRace } = require('./src/models/raceSessions'); 
-const { attachSocketIO: attachSocketIOTimer, startTimer, stopTimer, getTimer } = require('./src/utils/timer');
+import leaderboardRoutes from './src/routes/leaderboard.js';
+import { attachSocketIO as attachSocketIOLeaderboard } from './src/models/leaderboard.js';
+import lapLineTrackerRoutes from './src/routes/lapLineTracker.js';
+import { attachSocketIO as attachSocketIOLapLineTracker } from './src/models/lapLineTracker.js';
+import { getNextRace } from './src/models/raceSessions.js'; 
+import { startRaceTimer, startLapTimer, stopLapTimer } from './src/utils/timers.js';
 
 // Attach Socket.IO
 attachSocketIORaceSessions(io);
@@ -70,7 +72,12 @@ app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/race-flag', updateRaceMode);
 
-app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
+// converting ES module path handling
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// using express.static() instead of destructuring `static`
+app.use(express.static(path.join(__dirname, '../frontend/public')));
 
 io.on('connection', (socket) => { // test real-time communication
   console.log('Client connected:', socket.id);
@@ -114,10 +121,24 @@ io.on('connection', (socket) => { // test real-time communication
     } */    
    });
 
-  socket.on('startTimer', (duration) => {
-    console.log(`Starting timer for ${duration} seconds`);
-    io.emit('timerUpdate', { remainingTime: duration });
-  }); 
+  // socket.on('startTimer', (duration) => {
+  //   console.log(`Starting timer for ${duration} seconds`);
+  //   io.emit('timerUpdate', { remainingTime: duration });
+  // }); 
+
+  socket.on('start-timer', (raceDuration) => {
+    startRaceTimer(io, raceDuration)
+  });
+
+  socket.on('start-lap-timer', () => {
+    console.log('Lap timer started');
+    startLapTimer(io);
+  });
+
+  socket.on('lap-completed', () => {
+    stopLapTimer(io);
+    startLapTimer(io);
+  });
 
   socket.on('transitionToNextRace', () => {
     console.log("Transitioning to next race...");
