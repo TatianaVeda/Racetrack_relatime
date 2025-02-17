@@ -1,43 +1,68 @@
 // frontend/src/hooks/useTimer.js
 
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import socket from '../config/socket';
 
-function useTimer() { // custom hook to manage the timer state
-  const [timer, setTimer] = useState(0); 
-
-  // formatting time to mm:ss
-  const formatTime = (seconds) => {
-    if (seconds === null) return "Loading...";
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
+const useTimer = () => {
+  const [raceTime, setRaceTime] = useState(0);
+  const [isRaceRunning, setIsRaceRunning] = useState(false);
+  const [lapTime, setLapTime] = useState(0);
+  const [isLapRunning, setIsLapRunning] = useState(false);
+  const [lapTimes, setLapTimes] = useState([]);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    // listens to timer updates
-    socket.on('timerUpdate', (remainingTime) => { 
-      setTimer(remainingTime);
-    });
+    const handleTimerUpdate = ({ type, time, isRunning }) => {
+      try {
+        if (type === 'race') {
+          setRaceTime(time);
+          setIsRaceRunning(isRunning);
+        } else if (type === 'lap') {
+          setLapTime(time);
+          setIsLapRunning(isRunning);
+        }
+      } catch (err) {
+        setError('Error updating timer');
+      }
+    };
 
-    socket.on('timerStopped', () => {
-      setTimer(0); // reset timer when stopped
-    });
+    // Handle lap completion and store lap times
+    const handleLapFinished = (lapDuration) => {
+      setLapTimes((prevLapTimes) => [...prevLapTimes, lapDuration]); // Save finished lap time
+      setLapTime(0); // Reset lap timer for next lap
+    };
 
-    socket.on('raceFinished', () => {
-      setTimer(0); // reset timer when race is finished
-      alert('Race completed!');
-    });
+    const handleTimerFinished = () => {
+      alert('Race Finished!');
+      setIsRaceRunning(false);
+      setRaceTime(0);
+    };
+
+    socket.on('timer-update', handleTimerUpdate);
+    socket.on('lap-finished', handleLapFinished);
+    socket.on('timer-finished', handleTimerFinished);
 
     return () => {
-      socket.off('timerUpdate');
-      socket.off('timerStopped');
-      socket.off('raceFinished');
+      socket.off('timer-update');
+      socket.off('lap-finished');
+      socket.off('timer-finished');
     };
   }, []);
 
-  return { timer: formatTime(timer) };
-}
+  const formatTime = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
+
+  return {
+    raceTime: formatTime(raceTime),
+    isRaceRunning,
+    lapTime: formatTime(lapTime),
+    isLapRunning,
+    lapTimes: lapTimes.map(formatTime),
+    error,
+  };
+};
 
 export default useTimer;
-

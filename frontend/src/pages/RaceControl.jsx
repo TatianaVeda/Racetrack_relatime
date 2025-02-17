@@ -85,21 +85,21 @@ const RaceControl = () => {
   }, [setCurrentMode, setNextRace]);   
 
     const getFlagStyle = (mode) => {
-        switch (mode) {
-         case 'Safe':
-           return { backgroundColor: 'green' };
-         case 'Hazard':
-           return { backgroundColor: 'yellow' };
-         case 'Danger':
-           return { backgroundColor: 'red' };
-         case 'Finish':
-           return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
-           backgroundSize: 'cover',
-           };
-         default:
-           return {};
-         }
-       };
+      switch (mode) {
+        case 'Safe':
+          return { backgroundColor: 'green' };
+        case 'Hazard':
+          return { backgroundColor: 'yellow' };
+        case 'Danger':
+          return { backgroundColor: 'red' };
+        case 'Finish':
+          return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
+          backgroundSize: 'cover',
+          };
+        default:
+          return {};
+      }
+    };
 
 
   const updateRaceMode = (mode) => {
@@ -108,11 +108,13 @@ const RaceControl = () => {
     }; 
     
   const startRace = () => {
-      socket.emit('timerUpdate');
+      //socket.emit('timerUpdate');
       socket.emit('raceUpdated');
       setRaceInProgress(true);
       console.log("Race started!");
-      socket.emit('startTimer', 600);
+      const raceDuration = 600; // 10 minutes (600 seconds)
+      socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
+      socket.emit('start-lap-timer'); // Start the lap timer
     };
 
   const startNextRace = () => {
