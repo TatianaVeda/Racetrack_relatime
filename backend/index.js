@@ -8,8 +8,10 @@ import { initSocket } from './src/sockets/socketServer.js';
 const app = express(); 
 const server = createServer(app);
 const io = initSocket(server);
-require('dotenv').config();
-import { join } from 'path';
+import dotenv from 'dotenv';
+dotenv.config();
+
+//import { join } from 'path';
 import cors from 'cors';
 
 const devMode = process.env.DEV_MODE === 'true';
@@ -31,8 +33,8 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions)); // apply CORS middleware
-app.use(json()); //always before route handlers
-app.use(urlencoded({ extended: true }));
+app.use(express.json()); //always before route handlers
+app.use(express.urlencoded({ extended: true }));
 
 import { attachSocketIO as attachSocketIORaceSessions } from "./src/models/raceSessions.js";
 import frontDeskRoutes from './src/routes/frontDesk.js'; // import route modules
@@ -88,7 +90,7 @@ io.on('connection', (socket) => { // test real-time communication
     console.log("lapCompleted event received!", data);
     lapCompleted(io, data.raceId, data.driver, data.car, data.lapTime);
 }
-  socket.emit("lapCompletedAck", { status: "received" });
+  socket.emit("lapCompleted", { status: "received" });
   socket.off("lapCompleted", handleLapCompleted);
   socket.on("lapCompleted", handleLapCompleted); 
 
