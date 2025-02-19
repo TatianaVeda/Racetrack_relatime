@@ -28,6 +28,15 @@ export const startRaceTimer = (io, raceDuration) => {
   }
 };
 
+export const stopRaceTimer = (io) => {
+    if (isRaceRunning) {
+        clearInterval(raceTimerInterval);
+        isRaceRunning = false;
+        io.emit('race-stopped');
+        console.log("Race timer stopped at backend");
+    }
+};
+
 export const startLapTimer = (io) => {
   if (!isLapRunning && isRaceRunning) {
     lapTimer = 0;

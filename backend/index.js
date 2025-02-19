@@ -47,7 +47,8 @@ import { attachSocketIO as attachSocketIOLeaderboard } from './src/models/leader
 import lapLineTrackerRoutes from './src/routes/lapLineTracker.js';
 import { attachSocketIO as attachSocketIOLapLineTracker } from './src/models/lapLineTracker.js';
 import { getNextRace } from './src/models/raceSessions.js'; 
-import { startRaceTimer, startLapTimer, stopLapTimer } from './src/utils/timers.js';
+import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './src/utils/timers.js';
+import { connect } from 'http2';
 
 // Attach Socket.IO
 attachSocketIORaceSessions(io);
@@ -127,6 +128,10 @@ io.on('connection', (socket) => { // test real-time communication
   //   console.log(`Starting timer for ${duration} seconds`);
   //   io.emit('timerUpdate', { remainingTime: duration });
   // }); 
+  socket.on('stop-timer', (socket) => {
+    console.log("Received stop-timer event");
+    stopRaceTimer(io);
+  });
 
   socket.on('start-timer', (raceDuration) => {
     startRaceTimer(io, raceDuration)

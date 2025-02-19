@@ -38,14 +38,21 @@ const useTimer = () => {
       setRaceTime(0);
     };
 
+    const handleStopTimer = () => {
+      setIsRaceRunning(false);
+      setRaceTime(0);
+    };
+
     socket.on('timer-update', handleTimerUpdate);
     socket.on('lap-finished', handleLapFinished);
     socket.on('timer-finished', handleTimerFinished);
+    socket.on('stop-timer', handleStopTimer);
 
     return () => {
       socket.off('timer-update');
       socket.off('lap-finished');
       socket.off('timer-finished');
+      socket.off('stop-timer');
     };
   }, []);
 

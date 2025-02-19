@@ -47,8 +47,11 @@ const RaceControl = () => {
     }, []);
  */
     useEffect(() => {
+      console.log("flagMode changed:", flagMode);
       if (flagMode === 'Finish') {
         setRaceEnded(true);
+        socket.emit('stop-timer');
+        console.log("emitting Stop Timer")
       } else {
         // if raceMode changed  
         setRaceEnded(false);
@@ -64,8 +67,6 @@ const RaceControl = () => {
   
 
   useEffect(() => {
-    const socket = io(process.env.REACT_APP_API_URL);
-      
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
       setCurrentMode(data.mode);      
