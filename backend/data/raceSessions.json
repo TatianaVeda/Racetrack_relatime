@@ -1,18 +1,39 @@
 [
   {
-    "id": 1,
-    "sessionName": "dfghjkl",
-    "drivers": [
-      "dfghjk+c90"
+    "id": 4,
+    "sessionName": "",
+    "cars": [
+      {
+        "number": 1,
+        "driver": "1"
+      },
+      {
+        "number": 12345,
+        "driver": "wedfghj"
+      },
+      {
+        "number": 98765,
+        "driver": "asxdcvbnm,.dfvbnm,.sdfgbnm,.dfgbnm,dfgnmfghnm"
+      }
     ],
     "status": "pending"
   },
   {
-    "id": 2,
-    "sessionName": "смить",
-    "drivers": [
-      "567890"
-    ],
+    "id": 5,
+    "sessionName": "",
+    "cars": [],
+    "status": "pending"
+  },
+  {
+    "id": 6,
+    "sessionName": "",
+    "assigments": [],
+    "status": "pending"
+  },
+  {
+    "id": 7,
+    "sessionName": "",
+    "assigments": [],
     "status": "pending"
   }
 ]

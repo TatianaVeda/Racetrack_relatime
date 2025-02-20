@@ -13,8 +13,8 @@ function useRaceUpdates() {
   const [nextRace, setNextRace] = useState(null);
 
   useEffect(() => { // subscribe to socket events
-    socket.on('raceAdded', (race) => {  // listen for raceAdded events
-      setRaces(prev => [...prev, race]); // add the new
+    socket.on('raceAdded', (newRace) => {  // listen for raceAdded events
+      setRaces(prev => [...prev, newRace]); // add the new
     });
 
     socket.on('raceUpdated', (updatedRace) => { 
@@ -49,7 +49,34 @@ function useRaceUpdates() {
     };
   }, []);
 
-  return { races, flagMode, currentRace, nextRace }; 
+
+  // Экшены, чтобы вызывать из компонентов
+  const createRace = () => {
+    socket.emit("createRace");
+  };
+
+  const addCarToRace = (id) => {
+    socket.emit("addCarToRace", { id });
+  };
+
+  const editCar = (id, carIndex, newNumber, newDriver) => {
+    socket.emit("editCar", { id, carIndex, newNumber, newDriver });
+  };
+
+  const deleteRace = (id) => {
+    socket.emit("deleteRace", { id });
+  };
+
+  return { 
+    races,
+    flagMode,
+    currentRace,
+    nextRace,
+    createRace,
+    addCarToRace,
+    editCar,
+    deleteRace,
+   }; 
 }
 
 export default useRaceUpdates;

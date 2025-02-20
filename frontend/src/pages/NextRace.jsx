@@ -18,6 +18,29 @@ const NextRace = () => {
     };
   }, []);
 
+{/* Display next race 
+{nextRace && (
+  <section style={{ border: '2px solid green', padding: '15px' }}>
+    <h2>Next Race</h2>
+    <p>Drivers and their assigned cars:</p>
+    <ul>
+      {nextRace.drivers.map((driver, index) => (
+        <li key={index}>
+          {driver}{' '}
+          {nextRace.cars && nextRace.cars[driver]
+            ? `- ${nextRace.cars[driver]}`
+            : ''}
+        </li>
+      ))}
+    </ul>
+    
+    {flagMode === 'Finish' && (
+      <p style={{ color: 'blue' }}>
+        Race session finished. Please proceed to the paddock.
+      </p>
+    )}
+  </section> */}
+// If race finished, displays message about proceed to the paddock 
   return (
     <div>
       <h1>Next Race</h1>

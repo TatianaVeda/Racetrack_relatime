@@ -22,6 +22,10 @@ const corsOptions = {
 // Create WebSocket-server
 const io = new Server(server, corsOptions);
 
+// races model:
+let races = []; // [{ id: 1, cars: [{number:1, driver:'John'}], status:'pending' }, ...]
+
+
 console.log('Backend DEV_MODE:', devMode);
 console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
 console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
@@ -40,6 +44,7 @@ const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modul
 const { createRaceControlRouter, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 //const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 const { updateRaceMode } = require('./src/models/raceSessions');
+const { assignCarsToDrivers } = require('./src/models/raceSessions');
 
 const leaderboardRoutes = require('./src/routes/leaderboard');
 const { attachSocketIO: attachSocketIOLeaderboard } = require('./src/models/leaderboard');
@@ -75,7 +80,48 @@ io.on('connection', (socket) => { // test real-time communication
   //attachSocketIO(io,socket);
   //socket.emit('connectionTest', { message: 'Connection successful!' });
  
- socket.on("startRace", () => {
+  socket.on("createRace", () => {
+    const newRace = {
+      id: races.length + 1,
+      cars: [],
+      status: "pending",
+    };
+    races.push(newRace);
+    // send updated list of races
+    io.emit("raceAdded", newRace);
+  });
+  socket.on("addCarToRace", ({ raceId }) => {
+    const race = races.find((r) => r.id === raceId);
+    if (!race) return;
+
+    if (race.cars.length >= 8) {
+      socket.emit("errorMsg", "Cannot add more than 8 cars.");
+      return;
+    }
+    const newCarNumber = race.cars.length + 1;
+    race.cars.push({ number: newCarNumber, driver: "" });
+
+    io.emit("raceUpdated", race);
+  });
+
+  socket.on("editCar", ({ raceId, carIndex, newNumber, newDriver }) => {
+    const race = races.find((r) => r.id === raceId);
+    if (!race) return;
+
+    if (carIndex < 0 || carIndex >= race.cars.length) return;
+
+    race.cars[carIndex].number = newNumber;
+    race.cars[carIndex].driver = newDriver;
+    io.emit("raceUpdated", race);
+  });
+
+  socket.on("deleteRace", ({ raceId }) => {
+    races = races.filter((r) => r.id !== raceId);
+    io.emit("raceDeleted", { raceId });
+  });
+ 
+ 
+  socket.on("startRace", () => {
       console.log("Received startRace event");
       io.emit("raceStarted", { message: "Race has started!" });
   });
