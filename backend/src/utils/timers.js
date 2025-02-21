@@ -65,6 +65,6 @@ export const stopLapTimer = (io) => {
 };
 
 const broadcastTimerUpdate = (io, type, time, isRunning) => {
-    console.log(`Emitting timer update: ${time} (Running: ${isRunning})`);
+    console.log(`Emitting ${type} timer update: ${time} (Running: ${isRunning})`);
     io.emit('timer-update', { type, time, isRunning });
 };
