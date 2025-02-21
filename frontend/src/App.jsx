@@ -7,6 +7,7 @@ import LeaderBoard from './pages/LeaderBoard';
 import NextRace from './pages/NextRace';
 import RaceCountdown from './pages/RaceCountdown';
 import RaceFlag from './pages/RaceFlag';
+import ProtectedRoute from "./components/ProtectedRoute";
 import useRaceUpdates from "./hooks/useRaceUpdates";
 
 function App() {
@@ -20,15 +21,15 @@ function App() {
           ))}
         </div>
       <Routes>
-      <Route path="/" element={<HomePage />} />
-        <Route path="/front-desk" element={<FrontDesk />} />
-        <Route path="/race-control" element={<RaceControl />} />
-        <Route path="/lap-line-tracker" element={<LapLineTracker />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/leader-board" element={<LeaderBoard />} />
         <Route path="/next-race" element={<NextRace />} />
         <Route path="/race-countdown" element={<RaceCountdown />} />
         <Route path="/race-flag" element={<RaceFlag />} />
-      </Routes>
+        <Route path="/front-desk" element={<ProtectedRoute element={FrontDesk} endpoint="/front-desk" />} />
+        <Route path="/race-control" element={<ProtectedRoute element={RaceControl} endpoint="/race-control" />} />
+        <Route path="/lap-line-tracker" element={<ProtectedRoute element={LapLineTracker} endpoint="/lap-line-tracker" />} />
+        </Routes>
       </div>
     </Router>
   );
