@@ -3,10 +3,12 @@
 
 import React, { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
+import useTimer from '../hooks/useTimer';
 import '../index.css';
 
 //const socket = io('http://localhost:3000'); // Replace with your backend URL
 const socket = io(process.env.REACT_APP_API_URL);//connect to server
+
 const Leaderboard = () => {
   const [drivers, setDrivers] = useState([]);
   const [flagMode, setFlagMode] = useState([]);
@@ -31,7 +33,7 @@ const Leaderboard = () => {
       setDrivers(sortedDrivers);
     });
 
-    socket.on('timerUpdate', (time) => {
+    socket.on('timer-update', (time) => {
       setRemainingTime(time);
     });
 
@@ -66,6 +68,10 @@ const Leaderboard = () => {
      }
    };
 
+  const { raceTime } = useTimer();
+  console.log("Race Timer:", raceTime);
+
+
   return (
     <div>
       <h1>Leaderboard</h1>
@@ -80,7 +86,7 @@ const Leaderboard = () => {
       {/* Display the Race Timer */ }
       <div className="timer">
         <strong>Race Timer: </strong>
-        {remainingTime > 0 ? `${remainingTime}s` : 'No Active Races'}
+        {raceTime > 0 ? `${raceTime}` : 'No Active Races'}
       </div>
       <table className="table">
         <thead>

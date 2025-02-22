@@ -4,12 +4,12 @@ import styles from "../styles/raceCountdown.module.css";
 import useTimer from '../hooks/useTimer';
 
 const RaceCountdown = ({ raceId }) => {
-    const { timer } = useTimer();
+    //const { timer } = useTimer();
 
     return (
         <div className={styles.container}>
             <h1 className={styles.heading}>Countdown of race time</h1>
-            <TimerDisplay timer={timer} />
+            <TimerDisplay/>
         </div>
     );
 };
