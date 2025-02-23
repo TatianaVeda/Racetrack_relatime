@@ -62,8 +62,10 @@ const useTimer = () => {
     return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
+  console.log("Formatted time")
   return {
-    raceTime: formatTime(raceTime),
+    raceTime,
+    formattedRaceTime: formatTime(raceTime),
     isRaceRunning,
     lapTime: formatTime(lapTime),
     isLapRunning,

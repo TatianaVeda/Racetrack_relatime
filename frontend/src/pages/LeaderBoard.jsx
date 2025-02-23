@@ -10,11 +10,13 @@ import '../index.css';
 const socket = io(process.env.REACT_APP_API_URL);//connect to server
 
 const Leaderboard = () => {
+  const { raceTime, formattedRaceTime, isRaceRunning } = useTimer();
+
   const [drivers, setDrivers] = useState([]);
   const [flagMode, setFlagMode] = useState([]);
-  const [remainingTime, setRemainingTime] = useState(0);
 
   useEffect(() => {
+    
     // listening for leaderboard updates
     socket.on('leaderboardUpdate', (data) => {
 
@@ -33,9 +35,10 @@ const Leaderboard = () => {
       setDrivers(sortedDrivers);
     });
 
-    socket.on('timer-update', (time) => {
-      setRemainingTime(time);
-    });
+    // commenting out because usetimer() is enough
+    // socket.on('timer-update', (formattedRaceTime) => {
+    //   setRemainingTime(formattedRaceTime);
+    // });
 
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode);
@@ -44,7 +47,7 @@ const Leaderboard = () => {
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
       socket.off('leaderboardUpdate');
-      socket.off('timerUpdate');
+      //socket.off('timer-update');
       socket.off('raceModeUpdate');
     };
   }, []);
@@ -68,8 +71,7 @@ const Leaderboard = () => {
      }
    };
 
-  const { raceTime } = useTimer();
-  console.log("Race Timer:", raceTime);
+  console.log("Race Timer:", raceTime, formattedRaceTime);
 
 
   return (
@@ -85,8 +87,8 @@ const Leaderboard = () => {
 
       {/* Display the Race Timer */ }
       <div className="timer">
-        <strong>Race Timer: </strong>
-        {raceTime > 0 ? `${raceTime}` : 'No Active Races'}
+        <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
+        <strong>Race Timer: {formattedRaceTime}</strong>
       </div>
       <table className="table">
         <thead>

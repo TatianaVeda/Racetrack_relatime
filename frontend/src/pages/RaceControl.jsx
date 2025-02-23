@@ -102,7 +102,6 @@ const RaceControl = () => {
       }
     };
 
-
   const updateRaceMode = (mode) => {
         socket.emit('changeRaceMode', mode); //'raceModeUpdate'send new mode to the server
         console.log(`Race mode changed to: ${mode}`); 
