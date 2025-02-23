@@ -37,6 +37,11 @@ export const stopRaceTimer = (io) => {
     }
 };
 
+export function getTimer() {
+  return timer; // return the current timer value
+}
+
+
 export const startLapTimer = (io) => {
   if (!isLapRunning && isRaceRunning) {
     lapTimer = 0;
@@ -64,7 +69,7 @@ export const stopLapTimer = (io) => {
   }
 };
 
-const broadcastTimerUpdate = (io, type, time, isRunning) => {
+export const broadcastTimerUpdate = (io, type, time, isRunning) => {
     console.log(`Emitting ${type} timer update: ${time} (Running: ${isRunning})`);
     io.emit('timer-update', { type, time, isRunning });
 };

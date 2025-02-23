@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 //import axios from 'axios';
 //import { createRaceControlRouter, startTimer } from '../backend/src/routes/raceControl';
-//import useTimer from '../hooks/useTimer';
+import useTimer from '../hooks/useTimer.js';
 import useRaceUpdates from '../hooks/useRaceUpdates';
 //import '../index.css';
 
@@ -27,7 +27,7 @@ const RaceControl = () => {
     const setNextRace = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
-
+    const { raceTime, formattedRaceTime } = useTimer();
 
   /*   useEffect(() => {
       const API_URL = process.env.REACT_APP_API_URL;
@@ -57,14 +57,6 @@ const RaceControl = () => {
         setRaceEnded(false);
       }
     }, [flagMode]); 
-
-
- /*  useEffect(() => {
-    if (timer === 0 && raceInProgress) {
-      setRaceEnded(true);
-    }
-  }, [timer, raceInProgress]); */
-  
 
   useEffect(() => {
     socket.on('raceModeUpdate', (data) => {
@@ -108,7 +100,6 @@ const RaceControl = () => {
     }; 
     
   const startRace = () => {
-      //socket.emit('timerUpdate');
       socket.emit('raceUpdated');
       setRaceInProgress(true);
       console.log("Race started!");
@@ -146,7 +137,8 @@ const RaceControl = () => {
                      ...getFlagStyle(flagMode) 
                 }}></div>
             <p>Current Race Mode: {flagMode}</p> {/* currentMode */}
-            <p>Race Timer: {timer} seconds</p>
+            <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
+            <strong>Race Timer: {formattedRaceTime}</strong>
            
             {/* current race info */}
             {currentRace && (

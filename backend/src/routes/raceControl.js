@@ -1,7 +1,7 @@
 // backend/src/routes/raceControl.js
 const express = require('express');
 const { accessControl } = require('../middleware/accessControl');
-const { startTimer, stopTimer, getTimer } = require('../utils/timer');
+import { startRaceTimer, stopRaceTimer, getTimer} from '../utils/timers.js';
 const { lapCompleted } = require('../models/lapLineTracker');
 const {
   setCurrentRace,
@@ -89,7 +89,7 @@ function createRaceControlRouter(devMode) {
     const { duration } = req.body || {};
     const raceDuration = devMode ? 60 : duration || 600 || getTimer;
     
-    startTimer(
+    startRaceTimer(
       raceDuration,
       (remainingTime) => {
         if (ioInstance) {
@@ -114,7 +114,7 @@ function createRaceControlRouter(devMode) {
   });
 
   router.post('/stop', (req, res) => {
-    stopTimer();
+    stopRaceTimer();
     res.json({ message: 'Timer stopped' });
   });
 
