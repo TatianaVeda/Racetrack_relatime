@@ -4,7 +4,8 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer } from 'http';
-import { initSocket } from './src/sockets/socketServer.js';
+const { initSocket } = require('./src/sockets/socketServer');
+
 const app = express(); 
 const server = createServer(app);
 const io = initSocket(server);
@@ -20,10 +21,11 @@ console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
 console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
 console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
 
-import { accessControl } from './src/middleware/accessControl.js';
-import { lapCompleted } from './src/sockets/raceControl.js';
-import { loadRaceSessions, raceSessions } from './src/models/raceSessions.js';
-import { getLeaderboard } from "./src/models/leaderboard.js";
+const { accessControl } = require('./src/middleware/accessControl');
+const { lapCompleted } = require('./src/sockets/raceControl');
+const { loadRaceSessions, raceSessions } = require('./src/models/raceSessions');
+const { getLeaderboard } = require("./src/models/leaderboard");
+
 
 const corsOptions = {
   origin: "http://localhost:3000", 
@@ -36,17 +38,17 @@ app.use(cors(corsOptions)); // apply CORS middleware
 app.use(express.json()); //always before route handlers
 app.use(express.urlencoded({ extended: true }));
 
-import { attachSocketIO as attachSocketIORaceSessions } from "./src/models/raceSessions.js";
-import frontDeskRoutes from './src/routes/frontDesk.js'; // import route modules
-import { createRaceControlRouter, attachSocketIO as attachSocketIORaceControl } from './src/routes/raceControl.js';
+const { attachSocketIO: attachSocketIORaceSessions } = require("./src/models/raceSessions");
+const frontDeskRoutes = require('./src/routes/frontDesk'); // import route modules
+const { createRaceControlRouter, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
 //const { router: raceControlRoutes, attachSocketIO: attachSocketIORaceControl } = require('./src/routes/raceControl');
-import { updateRaceMode } from './src/models/raceSessions.js';
+const { updateRaceMode } = require('./src/models/raceSessions');
 
-import leaderboardRoutes from './src/routes/leaderboard.js';
-import { attachSocketIO as attachSocketIOLeaderboard } from './src/models/leaderboard.js';
-import lapLineTrackerRoutes from './src/routes/lapLineTracker.js';
-import { attachSocketIO as attachSocketIOLapLineTracker } from './src/models/lapLineTracker.js';
-import { getNextRace } from './src/models/raceSessions.js'; 
+const leaderboardRoutes = require('./src/routes/leaderboard');
+const { attachSocketIO: attachSocketIOLeaderboard } = require('./src/models/leaderboard');
+const lapLineTrackerRoutes = require('./src/routes/lapLineTracker');
+const { attachSocketIO: attachSocketIOLapLineTracker } = require('./src/models/lapLineTracker');
+const { getNextRace } = require('./src/models/raceSessions'); 
 import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './src/utils/timers.js';
 import { connect } from 'http2';
 

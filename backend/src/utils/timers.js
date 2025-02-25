@@ -38,7 +38,7 @@ export const stopRaceTimer = (io) => {
 };
 
 export function getTimer() {
-  return timer; // return the current timer value
+  return raceTimer; // return the current timer value
 }
 
 
