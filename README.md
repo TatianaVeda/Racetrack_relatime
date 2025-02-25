@@ -171,7 +171,7 @@ module.exports = {};
 ````
 Verify the import path in backend/src/routes/lapLineTracker.js:
 ```
-const lapLineTracker = require('../../models/lapLineTracker');
+import lapLineTracker from '../../models/lapLineTracker.js';
 ```
 
 🎯 System Behavior Rules

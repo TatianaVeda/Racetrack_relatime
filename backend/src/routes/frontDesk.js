@@ -4,14 +4,14 @@
 handle viewing upcoming race sessions,
 adding, removing or editing races and drivers */
 
-const express = require('express');
-const { accessControl } = require('../middleware/accessControl');
-const {
+import express from 'express';
+import { accessControl } from '../middleware/accessControl.js';
+import {
     addRaceSession,
     getAllRaceSessions, 
     deleteRaceSession,
     editRaceSession,
-  } = require('../models/raceSessions');
+  } from '../models/raceSessions.js';
 
 const router = express.Router();
 
@@ -58,7 +58,7 @@ router.put('/:id', (req, res) => { // edit race session
     res.json({ message: `Race session ${id} updated successfully`, updatedSession });
   });
 
-  const { assignCarsToDrivers } = require('../models/raceSessions'); // import assign cars
+  import { assignCarsToDrivers } from '../models/raceSessions.js'; // import assign cars
 
   router.put('/assign-cars', (req, res) => {
     const { raceId, assignments } = req.body;
@@ -95,5 +95,5 @@ router.put('/:id', (req, res) => { // edit race session
     console.log('Updated race session:', JSON.stringify(race, null, 2));
     res.json({ message: 'Car assignments updated successfully.', race });
   });
-  
-module.exports = router; // export the router for use in the main app
+export default router;
+export { router as frontDeskRoutes };

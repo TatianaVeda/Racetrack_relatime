@@ -1,18 +1,25 @@
 // src/models/lapLineTracker.js
 
-const fs = require('fs');
-const path = require('path');
-const { loadRaceSessions, raceSessions } = require('./raceSessions');
-const { emitEvent, getLeaderboard, updateLeaderboard } = require("./leaderboard"); 
-const lapsFilePath = path.resolve(__dirname, '../../data/laps.json');
-const laps = []; // store lap times
-const { resetLeaderboard } = require("./leaderboard");  
+import fs from 'fs';
+import { loadRaceSessions, raceSessions }  from './raceSessions.js';
+import { emitEvent, getLeaderboard, updateLeaderboard, resetLeaderboard } from './leaderboard.js'; 
+import { fileURLToPath } from 'url';
+import path from 'path';
 
-function attachSocketIO(io) {
+const __filename = fileURLToPath(import.meta.url); //Converts the import.meta.url to a file path.
+const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
+
+const lapsFilePath = path.resolve(__dirname, '../../data/raceSessions.json'); //Resolves the correct path to raceSessions.json.
+
+const laps = []; // store lap times
+
+let ioInstance = null; 
+
+export function attachSocketIO(io) {
     ioInstance = io;
 }
 
-function loadLaps() {
+export function loadLaps() {
     if (fs.existsSync(lapsFilePath)) {
         try {
             const data = fs.readFileSync(lapsFilePath, 'utf-8');
@@ -23,7 +30,7 @@ function loadLaps() {
     }
 }
 
-function saveLaps() {
+export function saveLaps() {
     try {
         const existingData = fs.existsSync(lapsFilePath) ? JSON.parse(fs.readFileSync(lapsFilePath, "utf-8")) : [];
         const mergedLaps = [...existingData, ...laps].filter((lap, index, self) =>
@@ -37,7 +44,7 @@ function saveLaps() {
     }
 }
 
-function addLap(raceId, driver, car, lapTime) {
+export function addLap(raceId, driver, car, lapTime) {
     loadRaceSessions();
     loadLaps();
     
@@ -92,12 +99,12 @@ function addLap(raceId, driver, car, lapTime) {
     return lapEntry;
 }
 
-function getLapsForRace(raceId) {
+export function getLapsForRace(raceId) {
     loadLaps();
     return laps.filter((lap) => lap.raceId === raceId);
 }
 
-function resetLapsForRace(raceId) {
+export function resetLapsForRace(raceId) {
     loadLaps();
     const initialLength = laps.length;
 
@@ -107,11 +114,3 @@ function resetLapsForRace(raceId) {
     resetLeaderboard(); 
     return { message: `Removed ${initialLength - laps.length} laps for race ID ${raceId}.` };
 }
-
-module.exports = {
-    addLap,
-    getLapsForRace,
-    resetLapsForRace,
-    attachSocketIO,
-    updateLeaderboard,
-};

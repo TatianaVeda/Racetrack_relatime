@@ -6,11 +6,11 @@ let timer = 0;
 let interval = null;
 let ioInstance = null; 
 
-function attachSocketIO(io) {
+export function attachSocketIO(io) {
     ioInstance = io;
   }
 
-function startTimer(duration, onUpdate, onFinish) {
+export function startTimer(duration, onUpdate, onFinish) {
     clearInterval(interval); // clear any existing timer
     timer = duration; // set the timer to the duration
 
@@ -27,19 +27,12 @@ function startTimer(duration, onUpdate, onFinish) {
     }, 1000); // update the UI every second
 }
 
-function stopTimer() {
+export function stopTimer() {
     clearInterval(interval); // stop the timer
     timer = 0; // reset the timer
     if (ioInstance) ioInstance.emit('timerStopped'); // emit timer stopped event
 }
 
-function getTimer() {
+export function getTimer() {
     return timer; // return the current timer value
 }
-
-module.exports = { 
-    attachSocketIO,
-    startTimer,
-    stopTimer,
-    getTimer,
-};

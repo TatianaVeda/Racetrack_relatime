@@ -3,23 +3,22 @@
 /*manage race session data,
 adding, editing, deleting, retrieving sessions */
 
-const fs = require('fs'); 
-const path = require('path');
-const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
-const { getSocketInstance, initSocket } = require('../sockets/socketServer');
-const raceSessions = [
-  {
-      "id": 2,
-      "sessionName": "Race Name",
-      "drivers": ["567890", "123456"],  // 🏎 Added driver here
-      "status": "active"
-  }
-];
+import fs from 'fs'; 
+import { fileURLToPath } from 'url';
+import path from 'path';
+
+const __filename = fileURLToPath(import.meta.url); //Converts the import.meta.url to a file path.
+const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
+
+const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); //Resolves the correct path to raceSessions.json.
+
+import { getSocketInstance, initSocket } from '../sockets/socketServer.js';
+export let raceSessions = [];
 
 let currentRace = null;
 let ioInstance = null; 
 
-function attachSocketIO(io) {
+export function attachSocketIO(io) {
   if (!ioInstance) {
     ioInstance = io;
     console.log("WebSocket attached to Race Sessions");
@@ -28,7 +27,7 @@ function attachSocketIO(io) {
   }
 }
 
-function emitEvent(eventName, data) {
+export function emitEvent(eventName, data) {
   if (!ioInstance) {
     console.error(`WebSocket instance is not available. Failed to emit event: ${eventName}`);
     return;
@@ -41,7 +40,7 @@ setTimeout(() => {
   emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
 }, 5000);
 
-function validateUniqueDriverNames(drivers) { // validate unique driver names
+export function validateUniqueDriverNames(drivers) { // validate unique driver names
   const driverNames = drivers.map(driver => driver.name);
   const uniqueNames = new Set(driverNames);
   if (driverNames.length !== uniqueNames.size) {
@@ -49,7 +48,7 @@ function validateUniqueDriverNames(drivers) { // validate unique driver names
   }
 }
 
-function addRaceSession(sessionName, drivers) {
+export function addRaceSession(sessionName, drivers) {
   validateUniqueDriverNames(drivers);
 
   const assignedCars = drivers
@@ -77,11 +76,11 @@ function addRaceSession(sessionName, drivers) {
   return newSession;
 }  
 
-function getAllRaceSessions() {
+export function getAllRaceSessions() {
   return raceSessions;
 }
 
-function deleteRaceSession(id) {
+export function deleteRaceSession(id) {
   const index = raceSessions.findIndex((session) => session.id === id); // find the index of the session
   if (index === -1) return null; // if the session is not found
 
@@ -91,7 +90,7 @@ function deleteRaceSession(id) {
   return deletedSession;
 }
 
-function editRaceSession(id, updates) {
+export function editRaceSession(id, updates) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reload race sessions from file
 
   const session = raceSessions.find((session) => session.id === id); // find the session by ID
@@ -112,7 +111,7 @@ function editRaceSession(id, updates) {
   return session;
 }
 
-function updateRaceMode(mode) {
+export function updateRaceMode(mode) {
   if (!currentRace) return { error: 'No active race to update.' }; 
 
   const validModes = ['Safe', 'Hazard', 'Danger', 'Finish']; // valid race modes
@@ -123,11 +122,11 @@ function updateRaceMode(mode) {
   return currentRace; 
 }
 
-function getCurrentRace() {
+export function getCurrentRace() {
   return currentRace || null;
 }
 
-function markRaceAsCompleted() {
+export function markRaceAsCompleted() {
   if (!currentRace) return { error: 'No active race to complete.' };
 
   console.log('Marking race as completed:', currentRace.id);
@@ -146,7 +145,7 @@ function markRaceAsCompleted() {
   return { message: "Race successfully completed" }; 
 }
 
-function getNextRace() { 
+export function getNextRace() { 
   const nextRace = raceSessions.find((session) => session.status === 'pending');
   if (!nextRace) return null;
   
@@ -160,7 +159,7 @@ function getNextRace() {
   return nextRace;
 }
 
-function setCurrentRace(raceId, mode = 'Safe') {
+export function setCurrentRace(raceId, mode = 'Safe') {
   raceSessions.forEach((session) => { // mark all other sessions as completed
     if (session.status === 'active') {
       session.status = 'completed';
@@ -190,7 +189,7 @@ function setCurrentRace(raceId, mode = 'Safe') {
   return currentRace;
 }
 
-function transitionToNextRace() {
+export function transitionToNextRace() {
   const nextRace = getNextRace();
   if (!nextRace) return null;
 
@@ -218,7 +217,7 @@ function transitionToNextRace() {
   return currentRace;
 }
 
-function loadRaceSessions() {
+export function loadRaceSessions() {
   if (fs.existsSync(raceSessionsFile)) {
     const data = fs.readFileSync(raceSessionsFile, 'utf-8');
     try {
@@ -239,7 +238,7 @@ function loadRaceSessions() {
 
 raceSessions.push(...loadRaceSessions());
 
-function saveRaceSessions() {
+export function saveRaceSessions() {
   try {
     fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
     console.log('RaceSessions saved successfully.');
@@ -248,7 +247,7 @@ function saveRaceSessions() {
   }
 }
 
-function assignCarsToDrivers(raceId, assignments) {
+export function assignCarsToDrivers(raceId, assignments) {
   console.log('Received raceId:', raceId, 'Type:', typeof raceId);
 
   const numericRaceId = Number(raceId);
@@ -283,7 +282,7 @@ function assignCarsToDrivers(raceId, assignments) {
   return race;
 }
 
-function completeRace(raceId) {
+export function completeRace(raceId) {
   console.log(`Emitting raceCompleted for Race ID: ${raceId}`);
   const io = getSocketInstance(); // get the Socket.IO instance
   if (io) {
@@ -293,7 +292,7 @@ function completeRace(raceId) {
   }
 }
 
-function setNextRace(raceId) {
+export function setNextRace(raceId) {
   console.log(`Emitting nextRaceUpdate for Race ID: ${raceId}`);
   const io = getSocketInstance(); 
   if (io) {
@@ -302,24 +301,3 @@ function setNextRace(raceId) {
       console.error('WebSocket instance is not available. Failed to emit nextRaceUpdate.');
   }
 }
-
-module.exports = { // export the functions for use in other modules
-  raceSessions,
-  loadRaceSessions,
-  saveRaceSessions,
-  addRaceSession, 
-  getAllRaceSessions, 
-  deleteRaceSession,
-  editRaceSession,
-  setCurrentRace,
-  updateRaceMode,
-  getCurrentRace,
-  markRaceAsCompleted,
-  attachSocketIO,
-  getNextRace,
-  transitionToNextRace,
-  assignCarsToDrivers,
-  completeRace,
-  setNextRace,
-  initSocket,
-};

@@ -1,8 +1,7 @@
 // backend/src/middleware/accessControl.js
 
-function accessControl(expectedKey) {
-
-  return (req, res, next) => {
+export function accessControl(expectedKey) {
+  return(req, res, next) =>{
     const receivedKey = req.headers['x-access-key']; // get the access key from the request headers
     const clientIP = req.ip || req.connection.remoteAddress;
     
@@ -19,17 +18,5 @@ function accessControl(expectedKey) {
     console.log(`Access granted for client: ${clientIP}`);
     next(); //valid key
   };
-};
-
-module.exports = { accessControl };
-
-// a utility to apply middleware to specific routes
-/* const accessControl = (app, routeConfigs) => {
-  for (const [route, { key, routes }] of Object.entries(routeConfigs)) {
-    console.log(`Setting up access control for route: ${route}, key: ${key}, routes: ${routes}`);
-    if (!key || !routes) {
-      throw new Error(`Missing key or routes for route: ${route}`);
-    }
-    app.use(route, accessControlMiddleware(key), routes); */
-
+}
   

@@ -3,15 +3,20 @@
 let leaderboard = [];
   
 let ioInstance = null;
-const fs = require("fs");
-const path = require("path");
-const leaderboardFile = path.resolve(__dirname, "../../data/leaderboard.json");
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import path from 'path';
 
-function attachSocketIO(io) {
+const __filename = fileURLToPath(import.meta.url); //Converts the import.meta.url to a file path.
+const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
+
+const leaderboardFile = path.resolve(__dirname, '../../data/raceSessions.json'); //Resolves the correct path to raceSessions.json.
+
+export function attachSocketIO(io) {
     ioInstance = io;
 }
   
-function emitEvent(eventName, data) {
+export function emitEvent(eventName, data) {
     if (ioInstance) {
       ioInstance.emit(eventName, data);
   } else {
@@ -19,7 +24,7 @@ function emitEvent(eventName, data) {
   }
 }
 
-function loadLeaderboard() {
+export function loadLeaderboard() {
   if (fs.existsSync(leaderboardFile)) { // check if file exists
       try {
           const data = fs.readFileSync(leaderboardFile, "utf-8"); // read file contents as string
@@ -30,7 +35,7 @@ function loadLeaderboard() {
   }
 }
 
-function saveLeaderboard() {
+export function saveLeaderboard() {
   console.log(`💾 Saving Leaderboard:`, JSON.stringify(leaderboard, null, 2));
   try {
       fs.writeFileSync(leaderboardFile, JSON.stringify(leaderboard, null, 2));
@@ -42,7 +47,7 @@ function saveLeaderboard() {
 
 loadLeaderboard();
 
-function resetLeaderboard() {
+export function resetLeaderboard() {
   leaderboard = [];
   try {
     fs.writeFileSync(leaderboardFile, JSON.stringify([], null, 2)); // 🔥 Clear leaderboard.json
@@ -54,7 +59,7 @@ function resetLeaderboard() {
   console.log("Leaderboard Reset:", leaderboard);
 }
 
-function updateLeaderboard(driver, car, lapTime) {
+export function updateLeaderboard(driver, car, lapTime) {
   console.log(`Updating Leaderboard:`, { driver, car, lapTime });
   
   if (!Array.isArray(leaderboard)) {
@@ -98,7 +103,7 @@ function updateLeaderboard(driver, car, lapTime) {
   emitEvent('leaderboardUpdated', getLeaderboard());
 }
   
-function getLeaderboard() {
+export function getLeaderboard() {
   console.log(`📢 Fetching Leaderboard...`);
   console.log(`📌 Raw Leaderboard:`, JSON.stringify(leaderboard, null, 2));
   if (!Array.isArray(leaderboard)) {
@@ -113,14 +118,3 @@ function getLeaderboard() {
     console.log(`🎯 Filtered Leaderboard:`, JSON.stringify(filtered, null, 2));
     return filtered;
 }
-  
-module.exports = {
-    saveLeaderboard,
-    loadLeaderboard,
-    leaderboard,
-    updateLeaderboard,  
-    resetLeaderboard,
-    getLeaderboard,
-    emitEvent,
-    attachSocketIO,
-};  

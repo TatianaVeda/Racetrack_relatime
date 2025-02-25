@@ -1,8 +1,8 @@
-const { Server } = require("socket.io");
+import { Server } from 'socket.io';
 
 let ioInstance = null; // store the io instance globally
 
-function initSocket(server) { // initialize the WebSocket server
+export function initSocket(server) { // initialize the WebSocket server
   if (!ioInstance) { // check if the instance is already initialized
     ioInstance = new Server(server, { // create a new instance
       cors: {
@@ -31,11 +31,9 @@ function initSocket(server) { // initialize the WebSocket server
   return ioInstance;
 }
 
-function getSocketInstance() {
+export function getSocketInstance() {
   if (!ioInstance) {
     console.error("WebSocket instance is not initialized.");
   }
   return ioInstance;
 }
-
-module.exports = { initSocket, getSocketInstance };

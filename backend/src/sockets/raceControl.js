@@ -1,9 +1,9 @@
 //backend/src/sockets/raceControl.js
 
-const { getLapsForRace, addLap } = require("../models/lapLineTracker");
-const { updateLeaderboard, getLeaderboard } = require("../models/leaderboard"); 
+import { getLapsForRace, addLap } from '../models/lapLineTracker.js';
+import { updateLeaderboard, getLeaderboard } from '../models/leaderboard.js'; 
 
-function lapCompleted(io, raceId, driver, car, lapTime) { // handle a completed lap
+export function lapCompleted(io, raceId, driver, car, lapTime) { // handle a completed lap
     console.log("Processing lapCompleted:", { raceId, driver, car, lapTime });
     if (!raceId || !driver || !car || !lapTime) { // check for missing fields
         console.error("Missing required lap details!");
@@ -24,7 +24,3 @@ function lapCompleted(io, raceId, driver, car, lapTime) { // handle a completed 
 
     io.emit("leaderboardUpdated", getLeaderboard());
 }
-
-module.exports = {
-    lapCompleted,
-};
