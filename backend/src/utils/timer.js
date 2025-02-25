@@ -37,7 +37,7 @@ function getTimer() {
     return timer; // return the current timer value
 }
 
-module.exports = { 
+export { 
     attachSocketIO,
     startTimer,
     stopTimer,

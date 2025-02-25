@@ -2,10 +2,13 @@
 
 /*Race Control Interface
 managing race modes, starting or ending a race session */
+//import { addLap, getLapsForRace,  resetLapsForRace,  attachSocketIO as attachSocketIOLapLineTracker } from '../models/lapLineTracker.js'
+//import router from '../routes/lapLineTracker.js';
+
 
 import express from 'express';
-import { accessControl } from '../middleware/accessControl';
-//import { startTimer, stopTimer, getTimer } from '../utils/timer';
+import  accessControl from '../middleware/accessControl.js';
+import { startTimer, stopTimer, getTimer } from '../utils/timer.js';
 
 import {
   setCurrentRace,
@@ -16,16 +19,15 @@ import {
   getNextRace,
   transitionToNextRace,
   raceSessions,
-  ioInstance,
+  attachSocketIO,
   currentRace,
-} from '../models/raceSessions';
+} from '../models/raceSessions.js';
 
-let ioInstance = null; // socket.IO instance
-
+/* et ioInstance = null; // socket.IO instance
 export function attachSocketIO(io) {// attach Socket.IO instance
   ioInstance = io;
 }
-
+ */
 
 function createRaceControlRouter(devMode) {
   const router = express.Router();
@@ -184,4 +186,4 @@ router.post('/complete', (req, res) => { // mark the race as completed
 return router;
 }
 
-export { createRaceControlRouter, ioInstance };
+export { createRaceControlRouter,  attachSocketIO };

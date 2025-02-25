@@ -9,7 +9,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import cors from 'cors';
 import { fileURLToPath } from 'url';
-
+import socket from '../config/socket';
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -17,8 +17,8 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const server = http.createServer(app);
-const devMode = process.env.DEV_MODE === 'true';
 
+const devMode = process.env.DEV_MODE === 'true';
 const corsOptions = {
   cors: {
     origin: devMode ? '*' : 'http://localhost:3000',
@@ -27,9 +27,9 @@ const corsOptions = {
     credentials: true,
   },
 };
-
-// Модель гонок: массив для хранения сессий гонок
-let races = []; // Пример: [{ id: 1, cars: [{ number: 1, driver: 'John' }], status: 'pending' }, ...]
+const io = new Server(server, corsOptions);//Socket.IO
+// races model 
+let races = []; // for example [{ id: 1, cars: [{ number: 1, driver: 'John' }], status: 'pending' }, ...]
 
 console.log('Backend DEV_MODE:', devMode);
 console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
@@ -63,7 +63,7 @@ const raceControlRoutes = createRaceControlRouter(devMode);
 
 // Роуты API
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
-app.use('/front-desk', frontDeskRoutes);
+app.use('/front-desk',  accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/leaderboard', leaderboardRoutes);
 
 // 
@@ -90,18 +90,16 @@ app.post('/race-flag', (req, res) => {
   }
 
   // Если нужно, можно отправить через Socket.IO уведомление:
-  io.emit('raceModeUpdated', { mode });
+  io.emit('raceModeUpdate', { mode });
 
   res.json({ message: `Race flag updated to ${mode}.`, currentRace: result });
 });
 
-app.use('/race-control', raceControlRoutes);
-app.use('/lap-line-tracker', lapLineTrackerRoutes);
+app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
+app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 
 app.use(express.static(path.join(__dirname, '../frontend/public')));
 
-// Инициализируем Socket.IO
-const io = new Server(server, corsOptions);
 
 attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);

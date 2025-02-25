@@ -1,5 +1,5 @@
 //FrontDesk.jsx
-
+import socket from '../config/socket';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 //import { io } from 'socket.io-client';
@@ -7,7 +7,7 @@ import useRaceUpdates from '../hooks/useRaceUpdates';
 
 console.log('API URL:', process.env.REACT_APP_API_URL);
 console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
-import socket from '../config/socket';
+
 //const socket = io(process.env.REACT_APP_API_URL);
 
 const FrontDesk = () => {
@@ -32,7 +32,7 @@ const FrontDesk = () => {
       })
       .then((response) => {
         setRaces(response.data.races); // saving race data to state
-      })
+      }) 
       .catch((error) => console.error('Error fetching races data:', error));
   }, []); 
   
@@ -81,9 +81,9 @@ const FrontDesk = () => {
           headers: { 'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY },
         })
       
-      .then(() => {//response
+      .then((response) => {//
         setSessionName('');
-        //setRaces((prev) => [...prev, response.data.newSession]); // adding new race to the list
+        setRaces((prev) => [...prev, response.data.newSession]); // adding new race to the list
         //setDrivers('');
       })
       .catch((error) => console.error('Error adding race:', error));

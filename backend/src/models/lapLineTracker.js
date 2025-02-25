@@ -1,17 +1,21 @@
 // src/models/lapLineTracker.js
 
-const fs = require('fs');
-const path = require('path');
-const { loadRaceSessions, raceSessions } = require('./raceSessions');
+import fs from 'fs';
+import path from 'path';
+import { loadRaceSessions, raceSessions,  attachSocketIO  } from './raceSessions.js';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const lapsFilePath = path.resolve(__dirname, '../../data/laps.json');
 const laps = []; // store lap times
 
-let ioInstance = null;
-
+//let ioInstance = null;
+/* 
 function attachSocketIO(io) {
-    ioInstance = io;
-}
+    ioInstance  = io;
+} */
 
 function emitEvent(eventName, data) {
     if (ioInstance) ioInstance.emit(eventName, data);
@@ -76,7 +80,7 @@ function getLapsForRace(raceId) {
     return laps.filter((lap) => lap.raceId === raceId);
 }
 
-function resetLapsForRace(raceId) {
+ function resetLapsForRace(raceId) {
     loadLaps();
     const initialLength = laps.length;
 
@@ -87,10 +91,9 @@ function resetLapsForRace(raceId) {
     return { message: `Removed ${initialLength - laps.length} laps for race ID ${raceId}.` };
 }
 
-module.exports = {
+export {
     addLap,
     getLapsForRace,
     resetLapsForRace,
-    attachSocketIO,
-
+    attachSocketIO
 };

@@ -1,7 +1,7 @@
 //backend/src/routes/leaderboard.js
 
-const express = require('express');
-const { resetLeaderboard, addLap, getLeaderboard } = require('../models/leaderboard');
+import express from 'express';
+import  { resetLeaderboard, addLap, getLeaderboard } from '../models/leaderboard.js';
 
 /* 
 function getLeaderboard() {
@@ -34,5 +34,5 @@ router.get('/', (req, res) => {
   res.json({ message: 'Leaderboard fetched successfully.', leaderboard });
 });
 
-module.exports = router;
+export default router;
 

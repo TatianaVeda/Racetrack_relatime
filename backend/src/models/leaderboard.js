@@ -51,7 +51,7 @@ function addLap(driver, car, lapTime) {
       currentLap: entry.currentLap,
     }));
   } 
-module.exports = {
+export {
     resetLeaderboard,
     addLap,
     getLeaderboard,

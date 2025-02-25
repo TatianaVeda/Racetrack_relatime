@@ -16,7 +16,7 @@ function emitEvent(eventName, data) {
 
 //emitEvent('raceUpdated', race);
 
-module.exports = {
+export {
     attachSocketIO,
     ,
   }; */

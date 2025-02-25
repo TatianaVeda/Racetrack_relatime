@@ -2,11 +2,10 @@
 // Cars should be sorted in the current leading order (fastest lap time). 
 
 import React, { useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
+//import { io } from 'socket.io-client';
+import socket from '../config/socket';
 import '../index.css';
-
-//const socket = io('http://localhost:3000'); // Replace with your backend URL
-const socket = io(process.env.REACT_APP_API_URL);//connect to server
+//const socket = io(process.env.REACT_APP_API_URL);//connect to server
 const Leaderboard = () => {
   const [drivers, setDrivers] = useState([]);
   const [flagMode, setFlagMode] = useState([]);

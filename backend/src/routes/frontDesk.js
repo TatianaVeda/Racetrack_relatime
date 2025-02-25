@@ -5,7 +5,7 @@ handle viewing upcoming race sessions,
 adding, removing or editing races and drivers */
 
 import  express  from 'express';
-import { accessControl } from '../middleware/accessControl';
+import accessControl from '../middleware/accessControl.js';
 import {
     addRaceSession,
     getAllRaceSessions, 
@@ -14,10 +14,10 @@ import {
     assignCarsToDrivers,
     loadRaceSessions,
     saveRaceSessions, 
-    ioInstance,
+    attachSocketIO,
     currentRace,
     raceSessions,
-  } from '../models/raceSessions';
+  } from '../models/raceSessions.js';
 
 const router = express.Router();
 const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';

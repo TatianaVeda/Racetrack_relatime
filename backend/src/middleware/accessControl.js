@@ -1,6 +1,6 @@
 // backend/src/middleware/accessControl.js
 
-function accessControl(expectedKey) {
+export function accessControl(expectedKey) {
 
   return (req, res, next) => {
     const receivedKey = req.headers['x-access-key']; // get the access key from the request headers
@@ -25,7 +25,7 @@ function accessControl(expectedKey) {
   };
 };
 
-module.exports = { accessControl };
+export default  accessControl;
 
 // a utility to apply middleware to specific routes
 /* const accessControl = (app, routeConfigs) => {
