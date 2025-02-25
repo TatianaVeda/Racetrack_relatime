@@ -27,7 +27,7 @@ function useRaceUpdates() {
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
     });
     // subscribe on race mode updating
-    socket.on('raceModeUpdate', (data) => {
+    socket.on('raceModeUpdated', (data) => {
         setFlagMode(data.mode); // update flag mode
       });
      

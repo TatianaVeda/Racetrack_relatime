@@ -3,12 +3,11 @@
 /*Race Control Interface
 managing race modes, starting or ending a race session */
 
-const express = require('express');
-const { accessControl } = require('../middleware/accessControl');
-//const { updateRaceMode, getCurrentRace, transitionToNextRace } = require('../models/raceSessions');
-const { startTimer, stopTimer, getTimer } = require('../utils/timer');
+import express from 'express';
+import { accessControl } from '../middleware/accessControl';
+//import { startTimer, stopTimer, getTimer } from '../utils/timer';
 
-const {
+import {
   setCurrentRace,
   updateRaceMode,
   getCurrentRace,
@@ -16,11 +15,14 @@ const {
   markRaceAsCompleted,
   getNextRace,
   transitionToNextRace,
-} = require('../models/raceSessions');
+  raceSessions,
+  ioInstance,
+  currentRace,
+} from '../models/raceSessions';
 
 let ioInstance = null; // socket.IO instance
 
-function attachSocketIO(io) {// attach Socket.IO instance
+export function attachSocketIO(io) {// attach Socket.IO instance
   ioInstance = io;
 }
 
@@ -182,4 +184,4 @@ router.post('/complete', (req, res) => { // mark the race as completed
 return router;
 }
 
-module.exports = { createRaceControlRouter, attachSocketIO };
+export { createRaceControlRouter, ioInstance };

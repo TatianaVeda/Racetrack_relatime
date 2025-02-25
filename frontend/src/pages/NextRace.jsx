@@ -1,29 +1,78 @@
+//NextRace.jsx
 import React, { useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
-
-const socket = io('http://localhost:3000'); // Replace with your backend URL
+//import { io } from 'socket.io-client';
+import useRaceUpdates from '../hooks/useRaceUpdates';
+import socket from '../config/socket';
+//const socket = io(process.env.REACT_APP_API_URL); // Replace with your backend URL
 
 const NextRace = () => {
-  const [race, setRace] = useState(null);
+  //const [races, setRaces] = useState(null);
+  //const [nextRace, setNextRace] = useState(null);
+  //const [flagMode, setFlagMode] = useState(null);
+  const { races, flagMode, nextRace } = useRaceUpdates(); 
+  if (!nextRace) {
+    return <p>No next race yet</p>;
+  }
 
-  useEffect(() => {
+  /* useEffect(() => {
     // Listen for next race updates
-    socket.on('nextRaceUpdate', (data) => {
-      setRace(data);
+    socket.on('nextRaceUpdated', (race) => {
+      setNextRace(race);
     });
-
-    // Cleanup on unmount
+    socket.on('raceModeUpdate', (data) => {
+      setFlagMode(data.mode);
+    }); 
+    
     return () => {
-      socket.off('nextRaceUpdate');
-    };
-  }, []);
+      socket.off('nextRaceUpdated');
+      socket.off('raceModeUpdate');
+      };
+    }, []);  */
+  
+  return  (
+      <div>
+        <h2>Next Race #{nextRace.id}</h2>
+     <section style={{ border: '2px solid green', padding: '15px' }}>
+      <p>Drivers and assigned cars:</p>
+       <table>
+            <thead>
+              <tr>
+                <th>Car</th>
+                <th>Driver</th>
+              </tr>
+            </thead>
+            <tbody>
+            {nextRace.cars?.map((car, index) => (
+                <tr key={index}>
+                  <td> Car #{car.number}</td>
+                  <td> Driver: {car.driver || 'N/A'}</td>
+                </tr>
+              ))}            
+            </tbody>
+          </table> 
+          </section>
+                
+    {flagMode === 'Finish' && (
+      <>
+        <p style={{ color: 'blue' }}>
+        Race session finished. Please proceed to the paddock.
+        </p>
+      </>
+     )}
+     </div> 
+    );
+}
 
-{/* Display next race 
-{nextRace && (
-  <section style={{ border: '2px solid green', padding: '15px' }}>
-    <h2>Next Race</h2>
-    <p>Drivers and their assigned cars:</p>
-    <ul>
+export default NextRace;
+   
+   // If race finished, displays message about proceed to the paddock 
+  
+/*     <div>
+      <h1>Next Race</h1>
+      {race ? (
+        <div>
+          <p><strong>Date:</strong> {new Date(race.date).toLocaleString()}</p>
+          <ul>
       {nextRace.drivers.map((driver, index) => (
         <li key={index}>
           {driver}{' '}
@@ -33,43 +82,8 @@ const NextRace = () => {
         </li>
       ))}
     </ul>
-    
-    {flagMode === 'Finish' && (
-      <p style={{ color: 'blue' }}>
-        Race session finished. Please proceed to the paddock.
-      </p>
-    )}
-  </section> */}
-// If race finished, displays message about proceed to the paddock 
-  return (
-    <div>
-      <h1>Next Race</h1>
-      {race ? (
-        <div>
-          <p><strong>Date:</strong> {new Date(race.date).toLocaleString()}</p>
-          
-          <table>
-            <thead>
-              <tr>
-                <th>Driver</th>
-                <th>Car</th>
-              </tr>
-            </thead>
-            <tbody>
-              {race.drivers.map((driver, index) => (
-                <tr key={index}>
-                  <td>{driver.name}</td>
-                  <td>{driver.car}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       ) : (
         <p>Information about next race is loading...</p>
       )}
-    </div>
-  );
-};
-
-export default NextRace;
+    </div> */

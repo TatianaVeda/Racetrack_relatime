@@ -3,19 +3,24 @@
 /*manage race session data,
 adding, editing, deleting, retrieving sessions */
 
-const fs = require('fs'); 
-const path = require('path');
+import fs from 'fs'; 
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
 
 const raceSessions = []; // Array to store race sessions
 let currentRace = null;
 let ioInstance = null; 
 
-function attachSocketIO(io) {
+export function attachSocketIO(io) {
   ioInstance = io;
 }
 
-function emitEvent(eventName, data) {
+export function emitEvent(eventName, data) {
   if (ioInstance) ioInstance.emit(eventName, data);
 }
 
@@ -269,7 +274,7 @@ function setCurrentRace(raceId, mode = 'Safe') {
   return currentRace;
 }
 
-module.exports = { // export the functions for use in other modules
+export { // export the functions for use in other modules
   raceSessions,
   loadRaceSessions,
   saveRaceSessions,
@@ -281,8 +286,9 @@ module.exports = { // export the functions for use in other modules
   updateRaceMode,
   getCurrentRace,
   markRaceAsCompleted,
-  attachSocketIO,
   getNextRace,
   transitionToNextRace,
   assignCarsToDrivers,
+  ioInstance,
+  currentRace,
 };

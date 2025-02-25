@@ -1,7 +1,7 @@
 [
   {
     "id": 4,
-    "sessionName": "",
+    "sessionName": "35465768sdfgh",
     "cars": [
       {
         "number": 1,
@@ -19,21 +19,23 @@
     "status": "pending"
   },
   {
-    "id": 5,
-    "sessionName": "",
-    "cars": [],
-    "status": "pending"
-  },
-  {
-    "id": 6,
-    "sessionName": "",
-    "assigments": [],
-    "status": "pending"
-  },
-  {
     "id": 7,
     "sessionName": "",
     "assigments": [],
-    "status": "pending"
+    "status": "pending",
+    "cars": [
+      {
+        "number": 123435,
+        "driver": "2435465"
+      },
+      {
+        "number": 3546576,
+        "driver": "dfgbhj"
+      },
+      {
+        "number": 234567,
+        "driver": "dfghj"
+      }
+    ]
   }
 ]

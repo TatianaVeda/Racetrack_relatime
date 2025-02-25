@@ -1,22 +1,24 @@
+//FrontDesk.jsx
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { io } from 'socket.io-client';
+//import { io } from 'socket.io-client';
 import useRaceUpdates from '../hooks/useRaceUpdates';
 
 console.log('API URL:', process.env.REACT_APP_API_URL);
 console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
-
-const socket = io(process.env.REACT_APP_API_URL);
+import socket from '../config/socket';
+//const socket = io(process.env.REACT_APP_API_URL);
 
 const FrontDesk = () => {
   const [races, setRaces] = useState([]); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
   //const [drivers, setDrivers] = useState(''); // storing input for drivers
-  const { races: liveRaces, createRace, addCarToRace, editCar, deleteRace, currentRace, flagMode, nextRace } = useRaceUpdates(); // getting races from hook
-  const [editCarIndex, setEditCarIndex] = useState(null);
-  
-  const [editingSessionId, setEditingSessionId] = useState(null);
-  //const [editingRaceId, setEditingRaceId] = useState(null);
+  const { raceSessions, createRace, addCarToRace, editCar, deleteRace, currentRace, flagMode, nextRace } = useRaceUpdates(); // getting races from hook
+  //const [editCarIndex, setEditCarIndex] = useState(null);
+  //const [nextRace,  setNextRace] = useState(null);
+  //const [editingSessionId, setEditingSessionId] = useState(null);
+  const [editingRaceId, setEditingRaceId] = useState(null);
   const [editSessionName, setEditSessionName] = useState('');
   const [editCarNumber, setEditCarNumber] = useState("");  
   const [editDriver, setEditDriver] = useState(''); // Condition for car assignment: object, where key is entered car, value is driver's name
@@ -80,7 +82,7 @@ const FrontDesk = () => {
         })
       
       .then(() => {//response
-        setSessionName(''); 
+        setSessionName('');
         //setRaces((prev) => [...prev, response.data.newSession]); // adding new race to the list
         //setDrivers('');
       })
@@ -101,9 +103,9 @@ const FrontDesk = () => {
 
    // Editing races (only for unactive sessions)
    const handleEditRace = (race) => {
-    //if (currentRace && race.id === currentRace.id) return; //edit forbidden if race activated
-    setEditingSessionId(race.id);
-    //setEditingRaceId(race.id);
+    if (currentRace && race.id === currentRace.id) return; //edit forbidden if race activated
+    //setEditingSessionId(race.id);
+    setEditingRaceId(race.id);
     setEditSessionName(race.sessionName || '');      
   };
 
@@ -139,7 +141,7 @@ const FrontDesk = () => {
         );        
       }) */
       .catch((error) => console.error('Error updating race:', error));
-      setEditingSessionId(null); //  setEditingRaceId(null);
+      setEditingRaceId(null); // setEditingSessionId(null);  
   };
 
    /* const handleCancelEdit = () => {
@@ -164,7 +166,7 @@ const FrontDesk = () => {
           'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
         },
       })
-      . then((response) => {
+      . then(() => { //response
        /*  setRaces(
           races.map((race) =>
             race.id === raceId ? response.data.race : race
@@ -234,12 +236,12 @@ const FrontDesk = () => {
         {/* List of sessions/races */}  
         <ul style={{ marginTop: "20px" }}>
             {races.map((race) => (
-            <li key={race.id} 
+            <li key={race.id} /* race-${race.id} */
             style={{ border: "1px solid #ccc",
             marginBottom: "10px",
             padding: "10px", }}
             >
-              {editingSessionId === race.id ? (
+              {editingRaceId === race.id ? (
                <div>
                 <input
                   type="text"
@@ -248,7 +250,7 @@ const FrontDesk = () => {
                   onChange={(e) => setEditSessionName(e.target.value)}
                 />
                 <button onClick={() => handleSaveEdit(race.id)}>Save</button>
-                <button onClick={() => setEditingSessionId(null)}>Cancel</button>
+                <button onClick={() => setEditingRaceId(null)}>Cancel</button>
                </div>                
            ) : (            
               <div>
@@ -265,7 +267,7 @@ const FrontDesk = () => {
              {/* Show cars */}
             <ul>
                {race.cars?.map((car, index) => (
-                <li key={index} style={{ marginTop: "5px" }}>
+                <li key={index} style={{ marginTop: "5px" }}> {/* car-${index} */}
                 Car #{car.number} — Driver: {car.driver || 'N/A'}
                 
                </li>
@@ -288,14 +290,14 @@ const FrontDesk = () => {
       value={editCarNumber}
       maxLength={25}
       onChange={(e) => setEditCarNumber(e.target.value)}
-    />
-    <input
-    type="text"
-    placeholder="Driver Name"
-    maxLength={25}
-    value={editDriver}
-    onChange={(e) => setEditDriver(e.target.value)}
-    />
+      />
+      <input
+       type="text"
+       placeholder="Driver Name"
+       maxLength={25}
+       value={editDriver}
+       onChange={(e) => setEditDriver(e.target.value)}
+      />
                      {/*  <input
                         type="text"
                         maxLength={25}
@@ -311,21 +313,20 @@ const FrontDesk = () => {
                 </>
               )}
               <button
-      onClick={() => {
-        if (!editCarNumber || !editDriver) return;
-        setAssignments((prev) => ({
-          ...prev,
-          [editCarNumber]: editDriver,
-        }));
-        setEditCarNumber("");
-        setEditDriver("");
-      }}
-    >
-      Add Car</button>
-
+                onClick={() => {
+                if (!editCarNumber || !editDriver) return;
+                setAssignments((prev) => ({
+                  ...prev,
+                [editCarNumber]: editDriver,
+                 }));
+                 setEditCarNumber("");
+                 setEditDriver("");
+                  }}
+                 >
+         Add Car</button>
       <button onClick={() => handleAssignCars(race.id)}>
-      Assign Cars
-    </button>
+        Assign Cars
+      </button>
                   {/*<button onClick={() => handleAssignCars(race.id)}>Assign Cars</button>
                <button onClick={() => assignCarsToDrivers(race.id)}>Assign Cars</button> */}
             </div>
