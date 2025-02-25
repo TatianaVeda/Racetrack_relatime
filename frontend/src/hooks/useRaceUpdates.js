@@ -1,10 +1,10 @@
 // frontend/src/hooks/useRaceUpdates.js
 
 import { useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
-
+//import { io } from 'socket.io-client';
+import socket from '../config/socket';
 //const socket = io('http://localhost:3000');
-const socket = io(process.env.REACT_APP_API_URL);
+//const socket = io(process.env.REACT_APP_API_URL);
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]);
