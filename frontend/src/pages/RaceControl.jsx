@@ -3,31 +3,26 @@
 import React, { useState, useEffect } from 'react';
 //import { io } from 'socket.io-client';
 import axios from 'axios';
-//import raceControl from '../backend/src/routes/raceControl';
-//import useTimer from '../hooks/useTimer';
+//import raceControl from '../backend/src/routes/raceControl.js';
+import useTimer from '../hooks/useTimer.js';
 import useRaceUpdates from '../hooks/useRaceUpdates';
 //import '../index.css';
 import socket from '../config/socket';
 //const socket = io(process.env.REACT_APP_RACE_CONTROL_KEY); //server connect
-//onst socket = io(process.env.REACT_APP_API_URL);
-/* const socket = io("http://localhost:5000", {
-  transports: ["websocket", "polling"],
-  withCredentials: true, // если сервер требует CORS
-}); */
- 
+
 
 const RaceControl = () => {
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
-    const { raceSessions, flagMode, currentRace, nextRace } = useRaceUpdates(); //updateRaceMode();
+    const { raceSessions, flagMode, currentRace, nextRace,  } = useRaceUpdates(); //updateRaceMode();
     const [races, setRaces] = useState([]); // storing race data
-    //const [timer, useTimer] = useState(600); //();
+    const [timer, useTimer] = useState(600); //();
     const [ setCurrentRace] = useState(null);
     const [ setNextRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
 
 
-    /* useEffect(() => {
+     useEffect(() => {
       //const API_URL = process.env.REACT_APP_API_URL;
      // const ACCESS_KEY = process.env.REACT_APP_RACE_CONTROL_KEY;
       axios
@@ -47,7 +42,7 @@ const RaceControl = () => {
         // if raceMode changed  
         setRaceEnded(false);
       }
-    }, [flagMode]);  */
+    }, [flagMode]);  
 
 
  /*  useEffect(() => {
@@ -60,7 +55,7 @@ const RaceControl = () => {
   useEffect(() => {
        
     // Listen for race mode updates from the server
-    socket.on('raceModeUpdated', (data) => {
+    socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
       setCurrentMode(data.mode);      
     });
@@ -72,7 +67,7 @@ const RaceControl = () => {
   }); 
   
   return () => {
-      socket.off('raceModeUpdated'); // Cleanup on unmount
+      socket.off('raceModeUpdate'); // Cleanup on unmount
       socket.off('currentRaceUpdated');
       socket.off('nextRaceActivated');
     };

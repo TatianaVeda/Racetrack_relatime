@@ -43,7 +43,7 @@ function useRaceUpdates() {
       socket.off('raceAdded');
       socket.off('raceUpdated');
       socket.off('raceDeleted');
-      socket.off('raceModeUpdate');
+      socket.off('raceModeUpdated');
       socket.off('currentRaceUpdated');
       socket.off('nextRaceActivated');
     };

@@ -22,9 +22,10 @@ import {
 const router = express.Router();
 const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';
 
+
 router.use(accessControl(FRONT_DESK_KEY));
 router.get('/', (req, res) => { // main view to all race sessions
-    const sessions = getAllRaceSessions();
+    const races = getAllRaceSessions();
     res.json({ 
         message: 'Front Desk - Upcoming Races', 
         races: raceSessions, 

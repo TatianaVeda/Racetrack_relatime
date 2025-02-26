@@ -4,18 +4,17 @@ import React, { useState, useEffect } from 'react';
 //import { io } from 'socket.io-client';
 //import '../index.css';
 
-//const socket = io('http://localhost:3000');  Replace with your backend URL
 //const socket = io(process.env.REACT_APP_API_URL);//connect to server
 const RaceFlag = () => { 
 const [mode, setMode] = useState('Safe'); // current race mode
    
     useEffect(() => {
       // Listen for server updates
-      socket.on('raceModeUpdated', (data) => { //'RaceControl', 'RaceStatus'
+      socket.on('raceModeUpdate', (data) => { //'RaceControl', 'RaceStatus'
         console.log('Race mode updated:', data.mode);
         setMode(data.mode); //update mode     changeRaceMode 
       });
-      return () => socket.off('raceModeUpdated'); // Component unmounted: unsubscribing from raceModeUpdate
+      return () => socket.off('raceModeUpdate'); // Component unmounted: unsubscribing from raceModeUpdate
     }, []); 
     
     

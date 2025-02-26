@@ -21,6 +21,7 @@ import {
   raceSessions,
   attachSocketIO,
   currentRace,
+  
 } from '../models/raceSessions.js';
 
 /* et ioInstance = null; // socket.IO instance
@@ -86,7 +87,7 @@ function createRaceControlRouter(devMode) {
   const result = updateRaceMode(mode);
   if (result.error) return res.status(400).json({ error: result.error });
 
-  if (ioInstance) ioInstance.emit('raceModeUpdate', { mode }); // Notify clients
+  if (ioInstance) ioInstance.emit('raceModeUpdated', { mode }); // Notify clients
   res.json({ message: `Race mode updated to ${mode}.`, currentRace: result });
 });
 
@@ -109,7 +110,7 @@ router.post('/start', (req, res) => {
       currentRace.timer = remainingTime; 
       if (ioInstance) {
         ioInstance.emit('timerUpdate', remainingTime); // send the update to the client
-        ioInstance.emit('raceModeUpdate', { mode: currentRace.mode });  
+        ioInstance.emit('raceModeUpdated', { mode: currentRace.mode });  
         }
       },
     () => {
@@ -126,7 +127,7 @@ router.post('/changeMode', (req, res) => {
   const currentRace = updateRaceMode(mode); // update race mode
   if (!currentRace) return res.status(404).json({ error: 'Race not found.' });
 
-  if (ioInstance) ioInstance.emit('raceModeUpdate', { mode }); // send update to frontend
+  if (ioInstance) ioInstance.emit('raceModeUpdated', { mode }); // send update to frontend
   res.json({ message: `Race mode updated to ${mode}. `, currentRace});
 });
 

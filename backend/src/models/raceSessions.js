@@ -20,7 +20,7 @@ export function attachSocketIO(io) {
   ioInstance = io;
 }
 
-export function emitEvent(eventName, data) {
+function emitEvent(eventName, data) {
   if (ioInstance) ioInstance.emit(eventName, data);
 }
 
@@ -202,7 +202,7 @@ function updateRaceMode(mode) {
 }
 
 function getCurrentRace() {
-  return currentRace;
+  return currentRace || null;
 }
 
 function markRaceAsCompleted() {
@@ -289,6 +289,8 @@ export { // export the functions for use in other modules
   getNextRace,
   transitionToNextRace,
   assignCarsToDrivers,
+  attachSocketIO,
+  emitEvent,
   ioInstance,
   currentRace,
 };
