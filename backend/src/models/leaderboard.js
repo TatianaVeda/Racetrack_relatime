@@ -3,9 +3,9 @@
 let leaderboard = [];
   
 let ioInstance = null;
-const fs = require("fs");
-const path = require("path");
-const leaderboardFile = path.resolve(__dirname, "../../data/leaderboard.json");
+import { existsSync, readFileSync, writeFileSync } from "fs";
+import { resolve } from "path";
+const leaderboardFile = resolve(__dirname, "../../data/leaderboard.json");
 
 function attachSocketIO(io) {
     ioInstance = io;
@@ -20,9 +20,9 @@ function emitEvent(eventName, data) {
 }
 
 function loadLeaderboard() {
-  if (fs.existsSync(leaderboardFile)) { // check if file exists
+  if (existsSync(leaderboardFile)) { // check if file exists
       try {
-          const data = fs.readFileSync(leaderboardFile, "utf-8"); // read file contents as string
+          const data = readFileSync(leaderboardFile, "utf-8"); // read file contents as string
           leaderboard = JSON.parse(data); // parse JSON string to object
       } catch (err) {
           console.error("Error reading leaderboard.json:", err.message);
@@ -33,7 +33,7 @@ function loadLeaderboard() {
 function saveLeaderboard() {
   console.log(`💾 Saving Leaderboard:`, JSON.stringify(leaderboard, null, 2));
   try {
-      fs.writeFileSync(leaderboardFile, JSON.stringify(leaderboard, null, 2));
+      writeFileSync(leaderboardFile, JSON.stringify(leaderboard, null, 2));
       console.log(`✅ Leaderboard saved successfully!`);
     } catch (err) {
       console.error("Error saving leaderboard.json:", err.message);
@@ -45,7 +45,7 @@ loadLeaderboard();
 function resetLeaderboard() {
   leaderboard = [];
   try {
-    fs.writeFileSync(leaderboardFile, JSON.stringify([], null, 2)); // 🔥 Clear leaderboard.json
+    writeFileSync(leaderboardFile, JSON.stringify([], null, 2)); // 🔥 Clear leaderboard.json
     console.log("✅ Leaderboard reset and saved to file.");
   } catch (err) {
     console.error("❌ Error resetting leaderboard.json:", err.message);
@@ -114,7 +114,7 @@ function getLeaderboard() {
     return filtered;
 }
   
-module.exports = {
+export {
     saveLeaderboard,
     loadLeaderboard,
     leaderboard,

@@ -1,7 +1,7 @@
 //backend/src/sockets/raceControl.js
 
-const { getLapsForRace, addLap } = require("../models/lapLineTracker");
-const { updateLeaderboard, getLeaderboard } = require("../models/leaderboard"); 
+const { getLapsForRace, addLap } = require("../models/lapLineTracker").default;
+const { updateLeaderboard, getLeaderboard } = require("../models/leaderboard").default; 
 
 function lapCompleted(io, raceId, driver, car, lapTime) { // handle a completed lap
     console.log("Processing lapCompleted:", { raceId, driver, car, lapTime });

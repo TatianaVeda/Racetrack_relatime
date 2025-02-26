@@ -1,12 +1,12 @@
 // backend/src/routes/lapLineTracker.js
 
 const express = require('express');
-const { accessControl } = require('../middleware/accessControl');
+const { accessControl } = require('../middleware/accessControl').default;
 const router = express.Router();
 const LAP_LINE_TRACKER_KEY = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
 router.use(accessControl(LAP_LINE_TRACKER_KEY));
 
-const { addLap, getLapsForRace, resetLapsForRace } = require('../models/lapLineTracker');
+const { addLap, getLapsForRace, resetLapsForRace } = require('../models/lapLineTracker').default;
 
 router.get('', (req, res) => {
     console.log('Access Key Validated Successfully');

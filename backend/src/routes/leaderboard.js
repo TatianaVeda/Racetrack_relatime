@@ -1,7 +1,7 @@
 //backend/src/routes/leaderboard.js
 
 const express = require('express');
-const { resetLeaderboard, addLap, getLeaderboard } = require('../models/leaderboard');
+const { resetLeaderboard, addLap, getLeaderboard } = require('../models/leaderboard').default;
 
 /* 
 function getLeaderboard() {

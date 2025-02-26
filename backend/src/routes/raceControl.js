@@ -1,9 +1,9 @@
 // backend/src/routes/raceControl.js
-const express = require('express');
-const { accessControl } = require('../middleware/accessControl');
-import { startRaceTimer, stopRaceTimer, getTimer} from '../utils/timers.js';
-const { lapCompleted } = require('../models/lapLineTracker');
-const {
+import express from 'express';
+import { accessControl } from '../middleware/accessControl.js';
+import { startRaceTimer, stopRaceTimer, getTimer } from '../utils/timers.js';
+import lapCompleted from '../models/lapLineTracker.js';
+import {
   setCurrentRace,
   updateRaceMode,
   getCurrentRace,
@@ -14,7 +14,7 @@ const {
   loadRaceSessions,
   saveRaceSessions,
   raceSessions
-} = require('../models/raceSessions');
+} from '../models/raceSessions.js';
 //const { default: RaceCountdown } = require('../../../frontend/src/pages/RaceCountdown');
 
 let ioInstance = null;
@@ -188,4 +188,4 @@ function createRaceControlRouter(devMode) {
   return router;
 }
 
-module.exports = { createRaceControlRouter, attachSocketIO };
+export { createRaceControlRouter, attachSocketIO };

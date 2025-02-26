@@ -1,4 +1,4 @@
-const { Server } = require("socket.io");
+import { Server } from "socket.io";
 
 let ioInstance = null; // store the io instance globally
 
@@ -38,4 +38,4 @@ function getSocketInstance() {
   return ioInstance;
 }
 
-module.exports = { initSocket, getSocketInstance };
+export { initSocket, getSocketInstance };

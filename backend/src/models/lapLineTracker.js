@@ -1,21 +1,21 @@
 // src/models/lapLineTracker.js
 
-const fs = require('fs');
-const path = require('path');
-const { loadRaceSessions, raceSessions } = require('./raceSessions');
-const { emitEvent, getLeaderboard, updateLeaderboard } = require("./leaderboard"); 
-const lapsFilePath = path.resolve(__dirname, '../../data/laps.json');
+import { existsSync, readFileSync, writeFileSync } from 'fs';
+import { resolve } from 'path';
+import { loadRaceSessions, raceSessions } from './raceSessions.js';
+import { emitEvent, getLeaderboard, updateLeaderboard } from "./leaderboard.js"; 
+const lapsFilePath = resolve(__dirname, '../../data/laps.json');
 const laps = []; // store lap times
-const { resetLeaderboard } = require("./leaderboard");  
+import { resetLeaderboard } from "./leaderboard.js";  
 
 function attachSocketIO(io) {
     ioInstance = io;
 }
 
 function loadLaps() {
-    if (fs.existsSync(lapsFilePath)) {
+    if (existsSync(lapsFilePath)) {
         try {
-            const data = fs.readFileSync(lapsFilePath, 'utf-8');
+            const data = readFileSync(lapsFilePath, 'utf-8');
             laps.splice(0, laps.length, ...JSON.parse(data));
         } catch (err) {
             console.error('Error reading laps.json:', err.message);
@@ -25,13 +25,13 @@ function loadLaps() {
 
 function saveLaps() {
     try {
-        const existingData = fs.existsSync(lapsFilePath) ? JSON.parse(fs.readFileSync(lapsFilePath, "utf-8")) : [];
+        const existingData = existsSync(lapsFilePath) ? JSON.parse(readFileSync(lapsFilePath, "utf-8")) : [];
         const mergedLaps = [...existingData, ...laps].filter((lap, index, self) =>
             index === self.findIndex((t) => (
                 t.raceId === lap.raceId && t.driver === lap.driver && t.car === lap.car && t.timestamp === lap.timestamp
             ))
         );
-        fs.writeFileSync(lapsFilePath, JSON.stringify(laps, null, 2));
+        writeFileSync(lapsFilePath, JSON.stringify(laps, null, 2));
     } catch (err) {
         console.error('Error saving laps.json:', err.message);
     }
@@ -108,7 +108,7 @@ function resetLapsForRace(raceId) {
     return { message: `Removed ${initialLength - laps.length} laps for race ID ${raceId}.` };
 }
 
-module.exports = {
+export {
     addLap,
     getLapsForRace,
     resetLapsForRace,

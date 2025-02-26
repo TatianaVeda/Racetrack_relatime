@@ -3,10 +3,10 @@
 /*manage race session data,
 adding, editing, deleting, retrieving sessions */
 
-const fs = require('fs'); 
-const path = require('path');
-const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
-const { getSocketInstance, initSocket } = require('../sockets/socketServer');
+import { existsSync, readFileSync, writeFileSync } from 'fs'; 
+import { resolve } from 'path';
+const raceSessionsFile = resolve(__dirname, '../../data/raceSessions.json'); 
+import { getSocketInstance, initSocket } from '../sockets/socketServer.js';
 const raceSessions = [
   {
       "id": 2,
@@ -219,8 +219,8 @@ function transitionToNextRace() {
 }
 
 function loadRaceSessions() {
-  if (fs.existsSync(raceSessionsFile)) {
-    const data = fs.readFileSync(raceSessionsFile, 'utf-8');
+  if (existsSync(raceSessionsFile)) {
+    const data = readFileSync(raceSessionsFile, 'utf-8');
     try {
       const sessions = JSON.parse(data);
       raceSessions.splice(0, raceSessions.length, ...sessions);
@@ -241,7 +241,7 @@ raceSessions.push(...loadRaceSessions());
 
 function saveRaceSessions() {
   try {
-    fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
+    writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
     console.log('RaceSessions saved successfully.');
   } catch (err) {
     console.error('Error saving raceSessions.json:', err.message);
@@ -303,7 +303,7 @@ function setNextRace(raceId) {
   }
 }
 
-module.exports = { // export the functions for use in other modules
+export { // export the functions for use in other modules
   raceSessions,
   loadRaceSessions,
   saveRaceSessions,

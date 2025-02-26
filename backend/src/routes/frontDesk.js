@@ -5,13 +5,13 @@ handle viewing upcoming race sessions,
 adding, removing or editing races and drivers */
 
 const express = require('express');
-const { accessControl } = require('../middleware/accessControl');
+const { accessControl } = require('../middleware/accessControl').default;
 const {
     addRaceSession,
     getAllRaceSessions, 
     deleteRaceSession,
     editRaceSession,
-  } = require('../models/raceSessions');
+  } = require('../models/raceSessions').default;
 
 const router = express.Router();
 
@@ -58,7 +58,7 @@ router.put('/:id', (req, res) => { // edit race session
     res.json({ message: `Race session ${id} updated successfully`, updatedSession });
   });
 
-  const { assignCarsToDrivers } = require('../models/raceSessions'); // import assign cars
+  const { assignCarsToDrivers } = require('../models/raceSessions').default; // import assign cars
 
   router.put('/assign-cars', (req, res) => {
     const { raceId, assignments } = req.body;
