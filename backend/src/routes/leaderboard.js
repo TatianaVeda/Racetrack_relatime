@@ -3,16 +3,19 @@
 import express from 'express';
 import  { resetLeaderboard, addLap, getLeaderboard } from '../models/leaderboard.js';
 
-/* 
-function getLeaderboard() {
+/* function getLeaderboard() {
   return leaderboard.map((item) => ({
     driver: item.driver,
     car: item.car,
     bestLap: Math.min(...item.lapTimes),
   }));
-}*/
- 
+ */
 const router = express.Router();
+router.get('/', (req, res) => {
+  const leaderboard = getLeaderboard();
+  res.json({ message: 'Leaderboard fetched successfully.', leaderboard });
+});
+
 router.post('/reset', (req, res) => {
   resetLeaderboard();
   res.json({ message: 'Leaderboard has been reset.' });
@@ -27,11 +30,6 @@ router.post('/add-lap', (req, res) => {
 
   const updatedEntry = addLap(driver, car, lapTime);
   res.json({ message: 'Lap time added successfully.', updatedEntry });
-});
-
-router.get('/', (req, res) => {
-  const leaderboard = getLeaderboard();
-  res.json({ message: 'Leaderboard fetched successfully.', leaderboard });
 });
 
 export default router;

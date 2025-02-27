@@ -10,12 +10,10 @@ let leaderboard = {
     laps: [], // array of lap entries
 };
   
-let ioInstance = null;
-/* 
+/*  let ioInstance = null;
 function attachSocketIO(io) {
     ioInstance = io;
-}
-  
+}   
 function emitEvent(eventName, data) {
     if (ioInstance) ioInstance.emit(eventName, data);
 } */
@@ -42,7 +40,6 @@ function addLap(driver, car, lapTime) {
         currentLap: 1,
       });
     }
-
     leaderboard.laps.sort((a, b) => a.fastestLap - b.fastestLap); // sort by fastest lap
     emitEvent('leaderboardUpdated', leaderboard);
 
@@ -62,5 +59,5 @@ export {
     addLap,
     getLeaderboard,
     attachSocketIO,
-    emitEvent,
-};  
+    emitEvent,   
+    };  

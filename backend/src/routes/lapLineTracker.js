@@ -8,7 +8,7 @@ const router = express.Router();
 const LAP_LINE_TRACKER_KEY = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
 router.use(accessControl(LAP_LINE_TRACKER_KEY));
 
-router.get('', (req, res) => {
+router.get('/', (req, res) => {
     console.log('Access Key Validated Successfully');
     res.status(200).json({ message: 'Access granted to Lap Line Tracker.' });
 });  

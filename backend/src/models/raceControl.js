@@ -1,5 +1,4 @@
 //backend/src/models/raceSessions.js
-
 const raceSessions = []; // Array to store race sessions
 let currentRace = null;
 let ioInstance = null; 
@@ -13,10 +12,6 @@ function emitEvent(eventName, data) {
       ioInstance.emit(eventName, data); 
     }
   }
-
 //emitEvent('raceUpdated', race);
 
-export {
-    attachSocketIO,
-    ,
-  }; 
+export { ioInstance }; 

@@ -1,16 +1,21 @@
+// Leaderboard.jsx 
 // has to have information about cars, drivers, current lap, fastest lap, fastest time. 
 // Cars should be sorted in the current leading order (fastest lap time). 
 
 import React, { useEffect, useState } from 'react';
 //import { io } from 'socket.io-client';
-import socket from '../config/socket';
+import socket from '../config/socket.js';
+import useRaceUpdates from '../hooks/useRaceUpdates.js';
 import '../index.css';
+import RaceFlag from '../pages/RaceFlag';
 //const socket = io(process.env.REACT_APP_API_URL);//connect to server
 const Leaderboard = () => {
+  const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
-  const [flagMode, setFlagMode] = useState([]);
+  //const [flagMode, setFlagMode] = useState([]);
+   const { flagMode, currentRace, nextRace } = useRaceUpdates();
   const [remainingTime, setRemainingTime] = useState(0);
-
+  
   useEffect(() => {
     // listening for leaderboard updates
     socket.on('leaderboardUpdate', (data) => {
@@ -34,9 +39,8 @@ const Leaderboard = () => {
       setRemainingTime(time);
     });
 
-    socket.on('raceModeUpdate', (data) => {
-      setFlagMode(data.mode);
-    });
+    //socket.on('raceModeUpdate', (data) => {
+    //    });
 
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
@@ -46,10 +50,10 @@ const Leaderboard = () => {
     };
   }, []);
 
-
+/* 
     //define flag color depending on mode
-  const getFlagStyle = (mode) => {
-    switch (mode) {
+  const getFlagStyle = () => {
+    switch (flagMode) {
      case 'Safe':
        return { backgroundColor: 'green' };
      case 'Hazard':
@@ -63,16 +67,16 @@ const Leaderboard = () => {
      default:
        return {};
      }
-   };
+   }; */
 
   return (
     <div>
       <h1>Leaderboard</h1>
-
+      
        <div style={{ 
           width: '50px', 
-          height: '30px', 
-          ...getFlagStyle(flagMode) 
+          height: '30px',
+           ...{flagMode}, 
         }}></div>{/* Display the Flag */ }
       <p>Current Race Mode: {flagMode}</p>  
 

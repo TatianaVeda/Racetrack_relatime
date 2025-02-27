@@ -36,15 +36,14 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-import { loadRaceSessions, raceSessions, updateRaceMode, getNextRace, getAllRaceSessions, attachSocketIO as attachSocketIORaceSessions } from './src/models/raceSessions.js';
-//import { getCurrentRace } from './src/models/raceSessions.js';
-import { setCurrentRace } from './src/models/raceSessions.js';
+import { loadRaceSessions, raceSessions, setCurrentRace, getCurrentRace, updateRaceMode, getNextRace, getAllRaceSessions, attachSocketIO as attachSocketIORaceSessions } from './src/models/raceSessions.js';
+
 import { accessControl } from './src/middleware/accessControl.js';
 import { lapCompleted } from './src/sockets/raceControl.js';
 import frontDeskRoutes from './src/routes/frontDesk.js';
 import { createRaceControlRouter, attachSocketIO as attachSocketIORaceControl } from './src/routes/raceControl.js';
 import { attachSocketIO as attachSocketIOLeaderboard } from './src/models/leaderboard.js';
-import { leaderboardRoutes } from './src/routes/leaderboard.js';
+import  leaderboardRoutes from './src/routes/leaderboard.js';
 import lapLineTrackerRoutes from './src/routes/lapLineTracker.js';
 import { attachSocketIO as attachSocketIOLapLineTracker } from './src/models/lapLineTracker.js';
 
@@ -67,9 +66,9 @@ const raceControlRoutes = createRaceControlRouter(devMode);
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
 app.use('/front-desk',  accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/leaderboard', leaderboardRoutes);
-app.use('/next-race', getNextRace);
+//app.use('/next-race', getNextRace);
 
-/* app.get('/next-race', (req, res) => {
+ app.get('/next-race', (req, res) => {
   const nextRace = getNextRace();
   if (!nextRace) {
     return res.status(404).json({ error: 'No upcoming races.' });
@@ -78,19 +77,19 @@ app.use('/next-race', getNextRace);
     return res.status(400).json({ error: nextRace.error });
   }
   res.json({ message: 'Next race processed.', nextRace: nextRace });
-}); */
+}); 
 // handling POST‑request to ../race-flag updating
-/* app.post('/race-flag', (req, res) => {
+app.post('/race-flag', (req, res) => {
   const { mode } = req.body; // 
   if (!mode) return res.status(400).json({ error: 'Race mode is required.' });
 
   const result = updateRaceMode(mode); // 
   if (result.error) return res.status(400).json({ error: result.error });
    res.json({ message: `Race flag updated to ${mode}.`, currentRace: result });
-}); */ 
+}); 
 app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
-app.use('/race-flag', updateRaceMode);
+//app.use('/race-flag', updateRaceMode);//changeRaceModeupdateRaceMode
 
 app.use(express.static(path.join(__dirname, '../frontend/public')));
 
@@ -103,6 +102,7 @@ io.on('connection', (socket) => {
       //id: races.length + 1,
       id: getAllRaceSessions().length + 1,
       cars: [],
+      assigments: [ ],  
       status: "pending",
     };
     races.push(newRace);
@@ -121,12 +121,12 @@ io.on('connection', (socket) => {
     io.emit("raceUpdated", race);
   });
 
-  socket.on("editCar", ({ raceId, carIndex, newNumber, newDriver }) => {
+  socket.on("editCar", ({ raceId, index, newNumber, newDriver }) => {
     const race = races.find((r) => r.id === raceId);
     if (!race) return;
-    if (carIndex < 0 || carIndex >= race.cars.length) return;
-    race.cars[carIndex].number = newNumber;
-    race.cars[carIndex].driver = newDriver;
+    if (index < 0 || index >= race.cars.length) return;
+    race.cars[index].number = newNumber;
+    race.cars[index].driver = newDriver;
     io.emit("raceUpdated", race);
   });
 
@@ -144,18 +144,20 @@ io.on('connection', (socket) => {
     socket.emit('raceUpdated', { races: getAllRaceSessions() });
   });
 
-  socket.on('changeRaceMode', ({ mode }) => {
+  socket.on('changeRaceMode', (mode) => {
     const result = updateRaceMode(mode); 
-    /* if (currentRace) {
-      currentRace.mode = mode; */
+    //if (currentRace) {
+      //currentRace.mode = mode; 
       if (result.error) {
-      socket.emit('error', { message: result.error });
+        socket.emit('error', { message: result.error });
       } else {
-      console.log(`Changing mode to: ${mode}`);
-      io.emit("raceModeUpdate", { mode });           
-    }
-  });
+      console.log(`Changing RaceMode from client, to: ${mode}`);
+      io.emit("raceModeUpdate", { mode });  //raceModeUpdate         
+       }
+    });
+    
 
+     //handleChangeMode
   socket.on('startTimer', (duration) => {
     console.log(`Starting timer for ${duration} seconds`);
     io.emit('timerUpdate', { remainingTime: duration });

@@ -13,30 +13,33 @@ import {
     editRaceSession,
     assignCarsToDrivers,
     loadRaceSessions,
-    saveRaceSessions, 
+    saveRaceSessions,
+    getNextRace, 
     attachSocketIO,
-    currentRace,
+    setCurrentRace,
     raceSessions,
   } from '../models/raceSessions.js';
 
 const router = express.Router();
 const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';
-
-
 router.use(accessControl(FRONT_DESK_KEY));
+
 router.get('/', (req, res) => { // main view to all race sessions
-    const races = getAllRaceSessions();
+    const sessions = getAllRaceSessions();
     res.json({ 
         message: 'Front Desk - Upcoming Races', 
-        races: raceSessions, 
+        races: sessions, 
     });
 });
 
 router.post('/add', (req, res) => { // add new race session
     const { sessionName } = req.body; // get data from request body
-    const newSession = addRaceSession(sessionName || ''); // add new session
-    //io.emit('raceAdded', newSession); // notifying the client
-    res.json({ message: `Race session ${newSession.id} added successfully`, newSession }); // response
+    /* if (!sessionName ) { // check if data is valid
+      return res.status(400).json({ error: 'Invalid session data' }); // response
+  } */
+    const newRace = addRaceSession(sessionName); // add new session
+    io.emit('raceAdded', newRace); // notifying the client
+    res.json({ message: `Race session ${newRace.id} added successfully`, newRace }); // response
 });
 
 router.delete('/:id', (req, res) => { // delete race session

@@ -1,26 +1,14 @@
 // RaceFlag.jsx
-import socket from '../config/socket';
-import React, { useState, useEffect } from 'react';
-//import { io } from 'socket.io-client';
-//import '../index.css';
+import socket from '../config/socket.js';
+import React from 'react';
+import useRaceUpdates from '../hooks/useRaceUpdates.js';
+//import '../index.css'
 
-//const socket = io(process.env.REACT_APP_API_URL);//connect to server
-const RaceFlag = () => { 
-const [mode, setMode] = useState('Safe'); // current race mode
-   
-    useEffect(() => {
-      // Listen for server updates
-      socket.on('raceModeUpdate', (data) => { //'RaceControl', 'RaceStatus'
-        console.log('Race mode updated:', data.mode);
-        setMode(data.mode); //update mode     changeRaceMode 
-      });
-      return () => socket.off('raceModeUpdate'); // Component unmounted: unsubscribing from raceModeUpdate
-    }, []); 
-    
-    
-      //define flag color depending on mode
-    const getFlagStyle = () => {
-     switch (mode) {
+//const [mode, setMode] = useState('Safe'); // current race mode
+//define flag color depending on mode
+    //const getFlagStyle = () => {
+  function getFlagStyle(mode) { 
+      switch (mode) {
       case 'Safe':
         return { backgroundColor: 'green' };
       case 'Hazard':
@@ -34,22 +22,26 @@ const [mode, setMode] = useState('Safe'); // current race mode
       default:
         return {};
       }
-    };
-
+    }
+//const RaceFlag = () => {
+  export default function RaceFlag() {
+   const { flagMode } = useRaceUpdates();
+   const style = getFlagStyle(flagMode); 
+    /* useEffect(() => {
+      // Listen for server updates
+      socket.on('raceModeUpdate', (data) => { //'RaceControl', 'RaceStatus'
+        console.log('Race mode updated:', data.mode);
+        flagMode(data.mode);  //changeRaceMode (mode); //update mode  setMode  setMode  
+      });
+      return () => socket.off('raceModeUpdate'); // Component unmounted: unsubscribing from raceModeUpdate
+    }, []);   */   
+      
   return (
-    <div style={{ ...getFlagStyle(), height: '100vh', width: '100vw' }}>
+    <div style={{ ...style, height: '100vh', width: '100vw' }}>
       {/* Full screen flag*/}
     </div>
   );
 };
-/*     return (
-    <div>
-        <button class="btn-fullscreen" id="btn-fullscreen">Fullscreen</button>
-        <div class="flag-full" id='flag'></div>
-        <script src="full-screen.js"></script>
-        <script src="../controllers/race-control.js"></script>
-    </div>
-  ); };  */ 
 
-export default RaceFlag;
+//export default RaceFlag;
   

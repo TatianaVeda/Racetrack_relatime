@@ -1,5 +1,4 @@
 //backend/src/models/raceSessions.js
-
 /*manage race session data,
 adding, editing, deleting, retrieving sessions */
 
@@ -9,14 +8,13 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
 
 const raceSessions = []; // Array to store race sessions
 let currentRace = null;
 let ioInstance = null; 
 
-export function attachSocketIO(io) {
+function attachSocketIO(io) {
   ioInstance = io;
 }
 
@@ -76,19 +74,19 @@ function addRaceSession(sessionName = '') {
     throw new Error('Duplicate car assignments are not allowed.');
   } */
 
-  const newSession = { // create a new session object
+  const newRace = { // create a new session object
     id: raceSessions.length + 1, // generate a unique ID
     sessionName,
     cars: [],
-    assigments: [ { carNumber, driverName }],  
+    assigments: [ { carNumber, driver }],  
     //drivers,  array of drivers names
     status: 'pending',
   };
 
-  raceSessions.push(newSession); // add the new session to the array
+  raceSessions.push(newRace); // add the new session to the array
   saveRaceSessions();
-  emitEvent('raceAdded', newSession);  
-  return newSession;
+  emitEvent('raceAdded', newRace);  
+  return newRace;
 }  
 
 function getAllRaceSessions() {
@@ -291,6 +289,6 @@ export { // export the functions for use in other modules
   assignCarsToDrivers,
   attachSocketIO,
   emitEvent,
-  ioInstance,
   currentRace,
+  ioInstance,
 };

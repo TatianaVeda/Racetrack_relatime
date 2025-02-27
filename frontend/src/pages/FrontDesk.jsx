@@ -1,9 +1,9 @@
 //FrontDesk.jsx
-import socket from '../config/socket';
+import socket from '../config/socket.js';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 //import { io } from 'socket.io-client';
-import useRaceUpdates from '../hooks/useRaceUpdates';
+import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
 console.log('API URL:', process.env.REACT_APP_API_URL);
 console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
@@ -14,9 +14,10 @@ const FrontDesk = () => {
   const [races, setRaces] = useState([]); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
   //const [drivers, setDrivers] = useState(''); // storing input for drivers
-  const { raceSessions, createRace, addCarToRace, editCar, deleteRace, currentRace, flagMode, nextRace } = useRaceUpdates(); // getting races from hook
+  const { createRace, addCarToRace, editCar, deleteRace, /*flagMode,  currentRace, nextRace */ } = useRaceUpdates(); // getting races from hook
   //const [editCarIndex, setEditCarIndex] = useState(null);
-  //const [nextRace,  setNextRace] = useState(null);
+  const [currentRace, setCurrentRace] = useState(null);
+  const [nextRace,  setNextRace] = useState(null);
   //const [editingSessionId, setEditingSessionId] = useState(null);
   const [editingRaceId, setEditingRaceId] = useState(null);
   const [editSessionName, setEditSessionName] = useState('');
@@ -27,8 +28,10 @@ const FrontDesk = () => {
   // fetching race data when the component loads
    useEffect(() => {
     axios
-      .get(`${process.env.REACT_APP_API_URL}/front-desk`, { //template literals 
-        headers: {'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY  },
+    .get(`${process.env.REACT_APP_API_URL}/front-desk`, { //template literals 
+        headers: {
+           //'Content-Type': 'application/json',
+          'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY  },
       })
       .then((response) => {
         setRaces(response.data.races); // saving race data to state
@@ -36,13 +39,13 @@ const FrontDesk = () => {
       .catch((error) => console.error('Error fetching races data:', error));
   }, []); 
   
-   // Sync liveRaces with local races
-/*    useEffect(() => {
+ /*   // Sync liveRaces with local races
+   useEffect(() => {
     setRaces(liveRaces); // Update local races when liveRaces change
   }, []); 
-    */
+ */
    //sockets subscriptions, real-time races updating 
-   useEffect(() => {
+   useEffect(() => {    
     socket.on('raceAdded', (newRace) => {
     setRaces((prev) => [...prev, newRace]); // update state with new race
     });
@@ -74,18 +77,22 @@ const FrontDesk = () => {
         alert('Driver names must be 25 characters or less.');
         return;
       }
-    }
-    const newRace = { sessionName, drivers: driversArray }; */
+    }*/
+   // const newRace = { sessionName, assignments: assigmentsArray([]) }; 
     axios
       .post(`${process.env.REACT_APP_API_URL}/front-desk/add`, { sessionName }, {
-          headers: { 'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY },
+        headers: {
+          //'Content-Type': 'application/json',
+          'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+         },
         })
       
-      .then((response) => {//
-        setSessionName('');
-        setRaces((prev) => [...prev, response.data.newSession]); // adding new race to the list
-        //setDrivers('');
-      })
+      .then(() => {//response
+        setSessionName();
+        //setRaces((prev) => [...prev, response.data.newRace]); // adding new race to the list
+        //setAssignments([]);
+        //addCarToRace();
+       })
       .catch((error) => console.error('Error adding race:', error));
   };
 
@@ -130,16 +137,16 @@ const FrontDesk = () => {
       .put(`${process.env.REACT_APP_API_URL}/front-desk/${id}`, { sessionName: editSessionName }, {
         headers: {
           'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
-          'Content-Type': 'application/json', 
+          //'Content-Type': 'application/json', 
          },
       })
-      /* .then((response) => {
+      .then((response) => {
         setRaces(
           races.map((race) =>
             race.id === id ? response.data.updatedSession : race
           )
         );        
-      }) */
+      }) 
       .catch((error) => console.error('Error updating race:', error));
       setEditingRaceId(null); // setEditingSessionId(null);  
   };
@@ -162,7 +169,7 @@ const FrontDesk = () => {
     axios
       .post(`${process.env.REACT_APP_API_URL}/front-desk/assign-cars`, payload, {
         headers: {
-          'Content-Type': 'application/json',
+          //'Content-Type': 'application/json',
           'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
         },
       })

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate  } from 'react-router-dom';
 import AccessKeyPrompt from '../components/AccessKeyPrompt';
+import socket from '../config/socket.js';
 
 const HomePage = () => {
   const [selectedPage, setSelectedPage] = useState(null); // Tracks the selected page for access key prompt
