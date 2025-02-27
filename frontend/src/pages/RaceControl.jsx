@@ -1,4 +1,4 @@
-//RaceControl.jsx
+//frontend/src/pages/RaceControl.jsx
 
 import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
@@ -8,9 +8,9 @@ import { io } from 'socket.io-client';
 import useRaceUpdates from '../hooks/useRaceUpdates';
 //import '../index.css';
 
-//const socket = io(process.env.REACT_APP_RACE_CONTROL_KEY); //server connect
+//const socket = io(import.meta.env.VITE_RACE_CONTROL_KEY); //server connect
 //const socket = io("http://localhost:5000");
-const socket = io(process.env.REACT_APP_API_URL);
+const socket = io(import.meta.env.VITE_API_URL || "http://localhost:5000");
 /* const socket = io("http://localhost:5000", {
   transports: ["websocket", "polling"],
   withCredentials: true, // если сервер требует CORS
@@ -30,12 +30,12 @@ const RaceControl = () => {
 
 
   /*   useEffect(() => {
-      const API_URL = process.env.REACT_APP_API_URL;
-      const ACCESS_KEY = process.env.REACT_APP_RACE_CONTROL_KEY;
-      axios.get(`${process.env.REACT_APP_API_URL}/get-access-key`)
+      const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+      const ACCESS_KEY = import.meta.env.VITE_RACE_CONTROL_KEY;
+      axios.get(`${pimport.meta.env.VITE_API_URL}/get-access-key`)
         .then((res) => {
-          return axios.get(`${process.env.REACT_APP_API_URL}/race-control`, { 
-            headers: { 'x-access-key': process.env.REACT_APP_RACE_CONTROL_KEY }
+          return axios.get(`${import.meta.env.VITE_API_URL}/race-control`, { 
+            headers: { 'x-access-key': import.meta.env.VITE_RACE_CONTROL_KEY }
           });
         })
         .then((response) => {
@@ -64,7 +64,7 @@ const RaceControl = () => {
   
 
   useEffect(() => {
-    const socket = io(process.env.REACT_APP_API_URL);
+    const socket = io(import.meta.env.VITE_API_URL || "http://localhost:5000");
       
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);

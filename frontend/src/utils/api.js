@@ -3,7 +3,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5000', // base URL for Axios (or any HTTP client) to send requests to the backend server
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api', // base URL for Axios (or any HTTP client) to send requests to the backend server
 });
 
 api.interceptors.response.use( // intercepting the response to handle errors

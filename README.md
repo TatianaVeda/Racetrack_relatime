@@ -106,7 +106,7 @@ FRONT_DESK_KEY=xyz789
 RACE_CONTROL_KEY=abc123
 LAP_LINE_TRACKER_KEY=aaaaaa
 PORT=5000
-CLIENT_URL=http://localhost:3000
+CLIENT_URL=http://localhost:5000
 ```
 
 4️⃣ Start the Backend Server
@@ -122,7 +122,7 @@ The server will start on http://localhost:5000
 sh
 npm start --prefix frontend
 ```
-The frontend will be available at http://localhost:3000
+The frontend will be available at http://localhost:5000
 
 🔗 API Endpoints
 REST API (Express.js)

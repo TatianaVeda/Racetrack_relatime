@@ -3,8 +3,8 @@ import axios from 'axios';
 import { io } from 'socket.io-client';
 import useRaceUpdates from '../hooks/useRaceUpdates';
 
-console.log('API URL:', process.env.REACT_APP_API_URL);
-console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
+console.log('API URL:', import.meta.env.VITE_API_URL);
+console.log('Front Desk Key:', localStorage.getItem("accessKey"));
 
 const FrontDesk = () => {
   const [races, setRaces] = useState([]); // storing race data
@@ -20,10 +20,10 @@ const FrontDesk = () => {
   // fetching race data when the component loads
   useEffect(() => {
     axios
-      .get(process.env.REACT_APP_API_URL + '/front-desk', { //template literals - `${process.env.REACT_APP_API_URL}/front-desk`
+      .get(import.meta.env.VITE_API_URL + '/api/front-desk', { //template literals - `${import.meta.env.VITE_API_URL}/api/front-desk`
         headers: {
           'Content-Type': 'application/json',
-          'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+          'x-access-key': localStorage.getItem('accessKey'),
         },
       })
       .then((response) => {
@@ -41,7 +41,7 @@ const FrontDesk = () => {
   
 
   useEffect(() => {
-    const socket = io(process.env.REACT_APP_API_URL);
+    const socket = io(import.meta.env.VITE_API_URL);
     socket.on('raceAdded', (newRace) => {
       setRaces((prevRaces) => [...prevRaces, newRace]); // update state with new race
     });
@@ -62,13 +62,16 @@ const FrontDesk = () => {
         return;
       }
     }
-    const newRace = { sessionName, drivers: driversArray };
+    const newRace = { 
+      sessionName, 
+      drivers: driversArray.map(name => ({ name })) //convert str to obj to match what backend expects
+    };    
 
     axios
-      .post(process.env.REACT_APP_API_URL + '/front-desk/add', newRace, {
+      .post(`${import.meta.env.VITE_API_URL}/api/front-desk/add`, newRace, {
           headers: {
             'Content-Type': 'application/json',
-            'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+            'x-access-key': localStorage.getItem("accessKey"),
           },
         }
       )
@@ -85,9 +88,9 @@ const FrontDesk = () => {
   // deleting a race
   const handleDeleteRace = (id) => {
     axios
-      .delete(process.env.REACT_APP_API_URL + `/front-desk/${id}`, {
+      .delete(import.meta.env.VITE_API_URL + `/api/front-desk/${id}`, {
         headers: {
-           'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY 
+           'x-access-key': localStorage.getItem("accessKey") 
           },
       })
       .then(() => {
@@ -124,9 +127,9 @@ const FrontDesk = () => {
       }
     }
     axios
-      .put(process.env.REACT_APP_API_URL + `/front-desk/${id}`, updatedData, {
+      .put(import.meta.env.VITE_API_URL + `/api/front-desk/${id}`, updatedData, {
         headers: {
-          'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+          'x-access-key': localStorage.getItem("accessKey"),
           'Content-Type': 'application/json',
         },
       })
@@ -156,13 +159,16 @@ const FrontDesk = () => {
     const payload = { raceId, assignments: assignmentsArray };
 
     axios
-      .put(process.env.REACT_APP_API_URL + '/front-desk/assign-cars', payload, {
+    .get(`${import.meta.env.VITE_API_URL}/api/front-desk`, {
+      headers: { "x-access-key": localStorage.getItem("accessKey") },
+    })
+    .put(import.meta.env.VITE_API_URL + '/api/front-desk/assign-cars', payload, {
         headers: {
           'Content-Type': 'application/json',
-          'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+          'x-access-key': localStorage.getItem("accessKey"),
         },
       })
-      .then((response) => {
+    .then((response) => {
         setRaces(
           races.map((race) =>
             race.id === raceId ? response.data.race : race
@@ -170,7 +176,7 @@ const FrontDesk = () => {
         );
         setAssignments({});
       })
-      .catch((error) => {
+    .catch((error) => {
         console.error('Error assigning cars:', error);
       });
   };

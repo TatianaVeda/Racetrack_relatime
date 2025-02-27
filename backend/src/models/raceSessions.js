@@ -288,7 +288,7 @@ export function completeRace(raceId) {
   if (io) {
       io.emit('raceCompleted', { message: "Race has been completed", raceId });
   } else {
-      console.error('⚠️ WebSocket instance is not available. Failed to emit raceCompleted.');
+      console.error('WebSocket instance is not available. Failed to emit raceCompleted.');
   }
 }
 

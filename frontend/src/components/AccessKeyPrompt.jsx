@@ -6,24 +6,26 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const apiUrl = 'http://localhost:5000';
-  console.log('Loaded API URL:', process.env.REACT_APP_API_URL); 
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+  console.log('API URL:', import.meta.env.VITE_API_URL);
   console.log('Submitted Key:', accessKey);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setLoading(true);  
     console.log('Submitted Key:', accessKey);
-    console.log('API URL:', `${apiUrl}${endpoint}`);
+    console.log('API URL:', `${API_URL}api/${endpoint}`);
 
     axios
-      .get(`${apiUrl}${endpoint}`, {
-        headers: { 'x-access-key': accessKey },
+      .get(`${API_URL}/api${endpoint}`, {
+        headers: { 'x-access-key': localStorage.getItem("accessKey") },
       })
       .then((response) => {
         console.log('Backend Response:', response.data);
         if (response.status === 200 && response.data.message) {          
           setMessage(response.data.message);
+          localStorage.clear();
+          localStorage.setItem('accessKey', "123");
           onAccessGranted();
         } else {
           setMessage('Access denied. Unexpected response.');

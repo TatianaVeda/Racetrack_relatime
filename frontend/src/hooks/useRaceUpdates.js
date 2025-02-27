@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import axios from 'axios';
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const socket = io(API_URL);
 
 function useRaceUpdates() { 
@@ -15,8 +15,10 @@ function useRaceUpdates() {
   useEffect(() => { // subscribe to socket events
     console.log("Initial races value:", races);
 
-    axios.get(`${process.env.REACT_APP_API_URL}/race-control`, {
-      headers: { "x-access-key": process.env.REACT_APP_RACE_CONTROL_KEY }
+    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+    axios.get(`${API_URL}/api/front-desk`, {
+      headers: { "x-access-key": localStorage.getItem("accessKey") }
     })
     .then(response => {
       console.log("Fetched race data:", response.data);

@@ -20,14 +20,19 @@ const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';
 router.use(accessControl(FRONT_DESK_KEY));
 
 router.get('/', (req, res) => { // main view to all race sessions
-    const sessions = getAllRaceSessions();
-    res.json({ 
-        message: 'Front Desk - Upcoming Races', 
-        races: sessions, 
-    });
+  console.log("Received Key:", req.headers["x-access-key"]);
+  const races = getAllRaceSessions();
+  res.json({
+    message: "Front Desk - Upcoming Races",
+    races, 
+  });
 });
 
 router.post('/add', (req, res) => { // add new race session
+  console.log("Received request to /api/front-desk/add");
+  console.log("Request Body:", req.body);
+  console.log("Request Headers:", req.headers);
+
     const { sessionName, drivers } = req.body; // get data from request body
     if (!sessionName || !Array.isArray(drivers)) { // check if data is valid
         return res.status(400).json({ error: 'Invalid session data' }); // response

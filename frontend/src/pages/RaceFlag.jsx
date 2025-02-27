@@ -4,8 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 //import '../index.css';
 
-//const socket = io('http://localhost:3000');  Replace with your backend URL
-const socket = io(process.env.REACT_APP_API_URL);//connect to server
+const socket = io(import.meta.env.VITE_API_URL || "http://localhost:5000");//connect to server
 const RaceFlag = () => { 
   const [mode, setMode] = useState('Safe'); // current race mode
    
