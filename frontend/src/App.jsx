@@ -1,12 +1,12 @@
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import HomePage from './pages/HomePage';
-import FrontDesk from './pages/FrontDesk';
-import RaceControl from './pages/RaceControl';
-import LapLineTracker from './pages/LapLineTracker';
-import LeaderBoard from './pages/LeaderBoard';
-import NextRace from './pages/NextRace';
-import RaceCountdown from './pages/RaceCountdown';
-import RaceFlag from './pages/RaceFlag';
+import HomePage from './pages/HomePage.jsx';
+import FrontDesk from './pages/FrontDesk.jsx';
+import RaceControl from './pages/RaceControl.jsx';
+import LapLineTracker from './pages/LapLineTracker.jsx';
+import LeaderBoard from './pages/LeaderBoard.jsx';
+import NextRace from './pages/NextRace.jsx';
+import RaceCountdown from './pages/RaceCountdown.jsx';
+import RaceFlag from './pages/RaceFlag.jsx';
 
 function App() {
   return (

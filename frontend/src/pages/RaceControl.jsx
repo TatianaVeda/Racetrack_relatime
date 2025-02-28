@@ -3,34 +3,35 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import useTimer from '../hooks/useTimer.js';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
+import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 //import '../index.css';
 import socket from '../config/socket.js';
 import RaceFlag from '../pages/RaceFlag';
 //const socket = io(process.env.REACT_APP_RACE_CONTROL_KEY); //server connect
 
 const RaceControl = () => {
-    //const [flagMode, setFlagMode] = useState('Safe');
+    const [flagMode, setFlagMode] = useState('Safe');
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
-    const { races = [], flagMode, currentRace, nextRace } = useRaceUpdates(); //updateRaceMode();
+    //const { currentRace, nextRace } = useRaceUpdates(); 
     const [timer, useTimer] = useState(600); //();
     const [ setCurrentRace] = useState(null);
     const [ setNextRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
 
-/* 
+ 
      useEffect(() => {
-      //const API_URL = process.env.REACT_APP_API_URL;
+     // const API_URL = process.env.REACT_APP_API_URL;
      // const ACCESS_KEY = process.env.REACT_APP_RACE_CONTROL_KEY;
       axios
         .get(`${process.env.REACT_APP_API_URL}/race-control`, {
             headers: { 'x-access-key': process.env.REACT_APP_RACE_CONTROL_KEY },
            })
-        .then((response) => {//
+        /* .then(() => {//response
           setRaces(response.data.races);
-        }) 
+        })  */
         .catch((error) => console.error('Error fetching race data:', error));
-    }, []); */
+    }, []);  
   
     useEffect(() => {
       if (flagMode === 'Finish') {
@@ -49,13 +50,13 @@ const RaceControl = () => {
   
   useEffect(() => {       
     // Listen for race mode updates from the server
-    /* socket.on('raceModeUpdate', (data) => {
-           //flagMode(data.mode);
-           setCurrentRace(data.mode); 
-      }); */
+     socket.on('raceModeUpdate', (data) => {
+           flagMode(data.mode);
+           //setCurrentRace(data.mode); 
+      }); 
        
     socket.on('currentRaceUpdated', (race) => {
-      setCurrentRace(race);
+      //setCurrentRace(race);
   });
     socket.on('nextRaceActivated', (race) => {
       setNextRace(race);
@@ -70,7 +71,7 @@ const RaceControl = () => {
     };
    }, [/* setCurrentMode, setNextRace */]); 
    
-   /* //define flag color depending on mode
+    //define flag color depending on mode
    const getFlagStyle = () => {
     switch (flagMode) {
      case 'Safe':
@@ -86,10 +87,10 @@ const RaceControl = () => {
      default:
        return {};
      }
-   }; */
+   }; 
     
   const handleChangeMode = (mode) => {
-        socket.emit('changeRaceMode', mode); //'raceModeUpdate'send new mode to the server
+        socket.emit('raceModeUpdate', mode); //'changeRaceMode'send new mode to the server
         console.log(`Race mode changed to: ${mode}`); 
     }; 
     
@@ -124,11 +125,11 @@ const RaceControl = () => {
               ) : (
             <p>No races available</p>
           )} */}
-                <RaceFlag style={{ 
+                <div style={{ 
                     width: '10px', 
                     height: '5px', 
-                     ...flagMode, 
-                }}/>
+                     ...getFlagStyle (flagMode), 
+                }}></div>
             <p>Current Race Mode:{ flagMode}</p> {/* currentMode */}
             {/* <p>Race Timer: {timer} seconds</p> */}
            

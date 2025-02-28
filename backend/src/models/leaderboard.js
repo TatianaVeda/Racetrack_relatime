@@ -1,10 +1,7 @@
 // backend/src/models/leaderboard.js
 import {
-  attachSocketIO,
-  currentRace,
-  raceSessions,
-  emitEvent,
-} from '../models/raceSessions.js';
+  attachSocketIO
+ } from '../models/raceSessions.js';
 
 let leaderboard = {
     laps: [], // array of lap entries
@@ -59,5 +56,5 @@ export {
     addLap,
     getLeaderboard,
     attachSocketIO,
-    emitEvent,   
+    
     };  

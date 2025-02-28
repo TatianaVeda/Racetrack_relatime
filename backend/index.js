@@ -1,15 +1,33 @@
 //racetrack/backend/index.js  
 
 // ESM modules
+/* import dotenv from 'dotenv';
+dotenv.config(); */
+import 'dotenv/config';
 import express from 'express';
 import http from 'http';
 import { Server } from 'socket.io';
-import dotenv from 'dotenv';
+
 import path from 'path';
 import cors from 'cors';
 import { fileURLToPath } from 'url';
 
-dotenv.config();
+import {
+  attachSocketIO as attachSocketIORaceSessions,
+  getAllRaceSessions,
+  addRaceSession,
+  addCarToRace,
+  assignCarsToDrivers,
+  deleteRaceSession,
+  editRaceSession,
+  loadRaceSessions,
+  setCurrentRace,
+  getCurrentRace,
+  updateRaceMode,
+  markRaceAsCompleted,
+  getNextRace,
+  transitionToNextRace,
+} from './src/models/raceSessions.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,8 +54,6 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-import { loadRaceSessions, raceSessions, setCurrentRace, getCurrentRace, updateRaceMode, getNextRace, getAllRaceSessions, attachSocketIO as attachSocketIORaceSessions } from './src/models/raceSessions.js';
-
 import { accessControl } from './src/middleware/accessControl.js';
 import { lapCompleted } from './src/sockets/raceControl.js';
 import frontDeskRoutes from './src/routes/frontDesk.js';
@@ -54,8 +70,7 @@ attachSocketIOLapLineTracker(io);
 attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
 
-let races = []; // for example [{ id: 1, cars: [{ number: 1, driver: 'John' }], status: 'pending' }, ...]
-loadRaceSessions(); 
+//let races = []; // for example [{ id: 1, cars: [{ number: 1, driver: 'John' }], status: 'pending' }, ...]
 
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
@@ -64,9 +79,9 @@ const lapLineTrackerKey = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
 const raceControlRoutes = createRaceControlRouter(devMode);
 //  API routes by React
 app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
-app.use('/front-desk',  accessControl(frontDeskKey), frontDeskRoutes);
+app.use('/front-desk', accessControl(frontDeskKey), frontDeskRoutes ); //router
 app.use('/leaderboard', leaderboardRoutes);
-//app.use('/next-race', getNextRace);
+app.use('/next-race', getNextRace);
 
  app.get('/next-race', (req, res) => {
   const nextRace = getNextRace();
@@ -79,14 +94,14 @@ app.use('/leaderboard', leaderboardRoutes);
   res.json({ message: 'Next race processed.', nextRace: nextRace });
 }); 
 // handling POST‑request to ../race-flag updating
-app.post('/race-flag', (req, res) => {
+/* app.post('/race-flag', (req, res) => {
   const { mode } = req.body; // 
   if (!mode) return res.status(400).json({ error: 'Race mode is required.' });
 
   const result = updateRaceMode(mode); // 
   if (result.error) return res.status(400).json({ error: result.error });
    res.json({ message: `Race flag updated to ${mode}.`, currentRace: result });
-}); 
+});  */
 app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 //app.use('/race-flag', updateRaceMode);//changeRaceModeupdateRaceMode
@@ -97,28 +112,32 @@ app.use(express.static(path.join(__dirname, '../frontend/public')));
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
 
-  socket.on("createRace", () => {
-    const newRace = {
-      //id: races.length + 1,
-      id: getAllRaceSessions().length + 1,
+  socket.on("createRace", (data) => {
+    const newSession = addRaceSession(data?.sessionName || '');
+    /*   !!! - those alreavy done in raceSessions.js side
+      {id: getAllRaceSessions().length + 1,
       cars: [],
       assigments: [ ],  
       status: "pending",
     };
-    races.push(newRace);
-    io.emit("raceAdded", newRace);
+    races.push(newRace);*/
+    io.emit("raceAdded", newSession); 
   });
 
-  socket.on("addCarToRace", ({ raceId }) => {
-    const race = races.find((r) => r.id === raceId);
-    if (!race) return;
-    if (race.cars.length >= 8) {
+  socket.on("addCarToRace", ({ raceId, carNumber, driverName }) => {
+    const updated = addCarToRace(raceId, carNumber, driverName);
+    if (updated.error) {
+      socket.emit('errorMsg', updated.error);
+    }/* 
+    const session = races.find((r) => r.id === raceId);
+    if (!session) return;
+    if (session.cars.length >= 8) {
       socket.emit("errorMsg", "Cannot add more than 8 cars.");
       return;
     }
-    const newCarNumber = race.cars.length + 1;
-    race.cars.push({ number: newCarNumber, driver: "" });
-    io.emit("raceUpdated", race);
+    const newCarNumber = session.cars.length + 1;
+    session.cars.push({ number: newCarNumber, driver: "" }); */
+    io.emit("raceUpdated", session);
   });
 
   socket.on("editCar", ({ raceId, index, newNumber, newDriver }) => {
@@ -131,8 +150,22 @@ io.on('connection', (socket) => {
   });
 
   socket.on("deleteRace", ({ raceId }) => {
-    races = races.filter((r) => r.id !== raceId);
-    io.emit("raceDeleted", { raceId });
+    const deleted = deleteRaceSession(raceId);
+    if (!deleted) {
+      socket.emit('errorMsg', `Race ${raceId} not found`);
+    }
+    /* races = races.filter((r) => r.id !== raceId);
+    io.emit("raceDeleted", { raceId }); */
+  });
+
+   //bulk-assign
+   socket.on('assignCars', ({ raceId, assignments }) => {
+    // assignments = [{carNumber, driver}, ...]
+    const updated = assignCarsToDrivers(raceId, assignments);
+    if (updated.error) {
+      socket.emit('errorMsg', updated.error);
+    }
+    // raceUpdated уже в assignCarsToDrivers
   });
 
   socket.on("startRace", () => {
@@ -154,8 +187,7 @@ io.on('connection', (socket) => {
       console.log(`Changing RaceMode from client, to: ${mode}`);
       io.emit("raceModeUpdate", { mode });  //raceModeUpdate         
        }
-    });
-    
+    });    
 
      //handleChangeMode
   socket.on('startTimer', (duration) => {
@@ -165,11 +197,15 @@ io.on('connection', (socket) => {
 
   socket.on('transitionToNextRace', () => {
     console.log("Transitioning to next race...");
-    const nextRace = getNextRace();
-    io.emit("nextRaceActivated", nextRace);
+    const next = transitionToNextRace(); // например, в raceSessions.js
+  if (next.error) {
+    socket.emit('errorMsg', next.error);
+  } else {
+    io.emit('nextRaceActivated', next);
+  }    
   });
-
-  socket.on('finishRace', () => {
+  
+   socket.on('finishRace', () => {
     console.log("Race finished!");
     io.emit("raceCompleted", { message: "Race is finished!" });
   });

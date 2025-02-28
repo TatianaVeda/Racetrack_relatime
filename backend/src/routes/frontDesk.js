@@ -17,11 +17,13 @@ import {
     getNextRace, 
     attachSocketIO,
     setCurrentRace,
-    raceSessions,
+    addCarToRace,
   } from '../models/raceSessions.js';
 
+//
+
 const router = express.Router();
-const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';
+const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';//
 router.use(accessControl(FRONT_DESK_KEY));
 
 router.get('/', (req, res) => { // main view to all race sessions
@@ -37,37 +39,38 @@ router.post('/add', (req, res) => { // add new race session
     /* if (!sessionName ) { // check if data is valid
       return res.status(400).json({ error: 'Invalid session data' }); // response
   } */
-    const newRace = addRaceSession(sessionName); // add new session
-    io.emit('raceAdded', newRace); // notifying the client
-    res.json({ message: `Race session ${newRace.id} added successfully`, newRace }); // response
+    const newSession = addRaceSession(sessionName  ||''); // add new session
+    io.emit('raceAdded', newSession); // notifying the client
+    res.json({ message: `Race session ${newSession.id} added successfully`, newRace: newSession }); // response
 });
 
 router.delete('/:id', (req, res) => { // delete race session
-    const { id } = req.params; // get id from request params
-    const deleted = deleteRaceSession(Number(id));
+    // get id from request params
+    const deleted = deleteRaceSession(Number(req.params.id));
     if (!deleted) {
         return res.status(404).json({ error: 'Race session not found' });
     }
-        res.json({ message: `Race session ${id} deleted successfully` }); // response
+        res.json({ message: `Race session ${req.params.id} deleted successfully` }); // response
 });
 
 router.put('/:id', (req, res) => { // edit race session
-    const { id } = req.params;
-    const updates = req.body; // get updates from request body
-    const updatedSession = editRaceSession(Number(id), updates);
-    if (updatedSession.error) { 
-      return res.status(400).json({ error: updatedSession.error });
+    // get updates from request body
+    const updated = editRaceSession(Number(req.params.id), req.body);
+    if (updated.error) { 
+      return res.status(400).json({ error: updated.error });
     }
-    res.json({ message: `Race session ${id} updated successfully`, updatedSession });
+    res.json({ message: `Race session ${req.params.id} updated successfully`, updatedSession: updated });
   });
 
-  //const { assignCarsToDrivers } = require('../models/raceSessions'); // import assign cars
-
+  //POST /front-desk/assign-cars (bulk-assign) // import assign cars
   router.post('/assign-cars', (req, res) => {
     const { raceId, assignments } = req.body;
-  
-    //console.log('Received raceId:', raceId, 'Type:', typeof raceId);
-    //console.log('Received assignments:', JSON.stringify(assignments, null, 2));
+    const updated = assignCarsToDrivers(raceId, assignments);
+      if (updated.error) {
+         return res.status(400).json(updated);
+       }
+        res.json({ race: updated, message: 'Car assigned',   
+       });
     console.log('Received body:', req.body);
     console.log('raceId=', req.body.raceId, 'assignments=', req.body.assignments);
 
@@ -75,13 +78,7 @@ router.put('/:id', (req, res) => { // edit race session
       return res.status(400).json({ error: 'Race ID and valid assignments are required.' });
     }
     //const updatedRace = handleAssignCars(raceId, assignments);
-    const updatedRace = assignCarsToDrivers(raceId, assignments);
-  if (updatedRace.error) {
-    return res.status(400).json(updatedRace);
-  }
-  res.json({ race: updatedRace,
-    message: 'Car assignments updated successfully.',   
-  });
+   
 });
 /* 
     raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reloading raceSessions
@@ -93,19 +90,8 @@ router.put('/:id', (req, res) => { // edit race session
     if (!race) {
       console.error('Race session not found. Available IDs:', raceSessions.map((s) => s.id));
       return res.status(404).json({ error: `Race session with ID ${numericRaceId} not found.` });
-    }
-    
-    assignments.forEach(({ driver, car }) => {  // perform car assignments
-      const driverEntry = race.drivers.find((d) => d.name === driver);
-      if (!driverEntry) {
-        console.warn(`Driver ${driver} not found in race session ${numericRaceId}`);
-        return;
-      }
-      driverEntry.car = car;
-      console.log(`Assigned car ${car} to driver ${driver}`);
-    });
-  
-    saveRaceSessions();
+    } 
+        saveRaceSessions();
     console.log('Updated race session:', JSON.stringify(race, null, 2));
     res.json({ message: 'Car assignments updated successfully.', race });
  */

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate  } from 'react-router-dom';
-import AccessKeyPrompt from '../components/AccessKeyPrompt';
+import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 import socket from '../config/socket.js';
 
 const HomePage = () => {

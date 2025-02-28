@@ -7,4 +7,5 @@ const socket = io(process.env.REACT_APP_API_URL, {
   withCredentials: true,
 });
 
+console.log('API URL:', process.env.REACT_APP_API_URL);
 export default socket;

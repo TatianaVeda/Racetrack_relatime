@@ -6,19 +6,19 @@ import React, { useEffect, useState } from 'react';
 //import { io } from 'socket.io-client';
 import socket from '../config/socket.js';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
+import useTimer from '../hooks/useTimer';
 import '../index.css';
-import RaceFlag from '../pages/RaceFlag';
 //const socket = io(process.env.REACT_APP_API_URL);//connect to server
 const Leaderboard = () => {
+  //const { raceTime, formattedRaceTime, isRaceRunning } = useTimer();
   const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
-  //const [flagMode, setFlagMode] = useState([]);
-   const { flagMode, currentRace, nextRace } = useRaceUpdates();
+  const [flagMode, setFlagMode] = useState([]);
   const [remainingTime, setRemainingTime] = useState(0);
   
   useEffect(() => {
     // listening for leaderboard updates
-    socket.on('leaderboardUpdate', (data) => {
+     socket.on('leaderboardUpdate', (data) => {
 
       const transformedDrivers = data.laps.map((lap) => ({
         name: lap.driver,
@@ -33,27 +33,28 @@ const Leaderboard = () => {
       );
 
       setDrivers(sortedDrivers);
-    });
+    }); 
 
-    socket.on('timerUpdate', (time) => {
+   /*  socket.on('timerUpdate', (time) => {
       setRemainingTime(time);
-    });
+    }); */
 
-    //socket.on('raceModeUpdate', (data) => {
-    //    });
+    socket.on('raceModeUpdate', (data) => {
+      setFlagMode(data.mode);
+       });
 
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
       socket.off('leaderboardUpdate');
-      socket.off('timerUpdate');
+      //socket.off('timerUpdate');
       socket.off('raceModeUpdate');
     };
   }, []);
 
-/* 
+
     //define flag color depending on mode
-  const getFlagStyle = () => {
-    switch (flagMode) {
+  const getFlagStyle = (mode) => {
+    switch (mode) {
      case 'Safe':
        return { backgroundColor: 'green' };
      case 'Hazard':
@@ -67,7 +68,7 @@ const Leaderboard = () => {
      default:
        return {};
      }
-   }; */
+   }; 
 
   return (
     <div>
@@ -76,7 +77,7 @@ const Leaderboard = () => {
        <div style={{ 
           width: '50px', 
           height: '30px',
-           ...{flagMode}, 
+           ...getFlagStyle(flagMode), 
         }}></div>{/* Display the Flag */ }
       <p>Current Race Mode: {flagMode}</p>  
 

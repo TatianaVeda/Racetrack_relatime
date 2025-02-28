@@ -2,7 +2,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { loadRaceSessions, raceSessions,  attachSocketIO  } from './raceSessions.js';
+import { loadRaceSessions,  attachSocketIO } from './raceSessions.js';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);

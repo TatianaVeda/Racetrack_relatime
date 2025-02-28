@@ -1,41 +1,38 @@
 [
   {
-    "id": 4,
-    "sessionName": "35465768sdfgh",
-    "cars": [
-      {
-        "number": 1,
-        "driver": "1"
-      },
-      {
-        "number": 12345,
-        "driver": "wedfghj"
-      },
-      {
-        "number": 98765,
-        "driver": "asxdcvbnm,.dfvbnm,.sdfgbnm,.dfgbnm,dfgnmfghnm"
-      }
-    ],
+    "id": 3,
+    "sessionName": "",
+    "cars": [],
     "status": "pending"
   },
   {
-    "id": 7,
+    "id": 4,
+    "sessionName": "4567890-",
+    "cars": [],
+    "status": "pending"
+  },
+  {
+    "id": 5,
     "sessionName": "",
-    "assigments": [],
-    "status": "pending",
-    "cars": [
-      {
-        "number": 123435,
-        "driver": "2435465"
-      },
-      {
-        "number": 3546576,
-        "driver": "dfgbhj"
-      },
-      {
-        "number": 234567,
-        "driver": "dfghj"
-      }
-    ]
+    "cars": [],
+    "status": "pending"
+  },
+  {
+    "id": 6,
+    "sessionName": "345678",
+    "cars": [],
+    "status": "pending"
+  },
+  {
+    "id": 8,
+    "sessionName": "",
+    "cars": [],
+    "status": "pending"
+  },
+  {
+    "id": 6,
+    "sessionName": "",
+    "cars": [],
+    "status": "pending"
   }
 ]

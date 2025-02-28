@@ -1,14 +1,23 @@
 // RaceFlag.jsx
 import socket from '../config/socket.js';
-import React from 'react';
-import useRaceUpdates from '../hooks/useRaceUpdates.js';
+import React, { useEffect, useState } from 'react';
+//import useRaceUpdates from '../hooks/useRaceUpdates.js';
 //import '../index.css'
-
-//const [mode, setMode] = useState('Safe'); // current race mode
+const RaceFlag = () => {
+const [flagMode, setFlagMode] = useState('Safe'); // current race mode
 //define flag color depending on mode
     //const getFlagStyle = () => {
-  function getFlagStyle(mode) { 
-      switch (mode) {
+     useEffect(() => {
+      // Listen for server updates
+      socket.on('raceModeUpdate', (data) => { //'RaceControl', 'RaceStatus'
+        console.log('Race mode updated:', data.mode);
+        setFlagMode (data.mode);  //changeRaceMode (mode); //update mode  setMode  setMode  
+      });
+      return () => socket.off('raceModeUpdate'); // Component unmounted: unsubscribing from raceModeUpdate
+    }, []);    
+    
+    function getFlagStyle() { 
+      switch (flagMode) {
       case 'Safe':
         return { backgroundColor: 'green' };
       case 'Hazard':
@@ -23,25 +32,14 @@ import useRaceUpdates from '../hooks/useRaceUpdates.js';
         return {};
       }
     }
-//const RaceFlag = () => {
-  export default function RaceFlag() {
-   const { flagMode } = useRaceUpdates();
-   const style = getFlagStyle(flagMode); 
-    /* useEffect(() => {
-      // Listen for server updates
-      socket.on('raceModeUpdate', (data) => { //'RaceControl', 'RaceStatus'
-        console.log('Race mode updated:', data.mode);
-        flagMode(data.mode);  //changeRaceMode (mode); //update mode  setMode  setMode  
-      });
-      return () => socket.off('raceModeUpdate'); // Component unmounted: unsubscribing from raceModeUpdate
-    }, []);   */   
-      
-  return (
+ 
+    const style = getFlagStyle(); 
+    return (
     <div style={{ ...style, height: '100vh', width: '100vw' }}>
       {/* Full screen flag*/}
     </div>
   );
 };
 
-//export default RaceFlag;
+export default RaceFlag;
   

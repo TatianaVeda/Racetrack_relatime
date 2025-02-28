@@ -18,18 +18,14 @@ import {
   markRaceAsCompleted,
   getNextRace,
   transitionToNextRace,
-  raceSessions,
-  attachSocketIO,
-  ioInstance,
-  currentRace,
-  
+  attachSocketIO,  
 } from '../models/raceSessions.js';
 
-/* et ioInstance = null; // socket.IO instance
+/*  let ioInstance = null; // socket.IO instance
 export function attachSocketIO(io) {// attach Socket.IO instance
   ioInstance = io;
 }
- */
+  */
 
 function createRaceControlRouter(devMode) {
   const router = express.Router();
