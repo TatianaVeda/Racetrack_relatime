@@ -1,24 +1,23 @@
 //frontend/src/pages/RaceControl.jsx
 
 import React, { useState, useEffect } from 'react';
-import { io } from 'socket.io-client';
 //import axios from 'axios';
 //import { createRaceControlRouter, startTimer } from '../backend/src/routes/raceControl';
 //import useTimer from '../hooks/useTimer';
 import useRaceUpdates from '../hooks/useRaceUpdates';
 //import '../index.css';
+import socket from '../config/socket';
 
 //const socket = io(import.meta.env.VITE_RACE_CONTROL_KEY); //server connect
 //const socket = io("http://localhost:5000");
-const socket = io(import.meta.env.VITE_API_URL || "http://localhost:5000");
-/* const socket = io("http://localhost:5000", {
+/* const socket = io(import.meta.env.VITE_API_URL || "http://localhost:5000", {
   transports: ["websocket", "polling"],
   withCredentials: true, // если сервер требует CORS
 }); */
  
 
 const RaceControl = () => {
-    const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
+    const [ setCurrentMode] = useState('Safe'); // Default race mode
     const { races = [], flagMode, currentRace, nextRace } = useRaceUpdates(); //updateRaceMode();
     console.log("Races data:", races);
     //const [races, setRaces] = useState([]); // storing race data
@@ -63,9 +62,7 @@ const RaceControl = () => {
   }, [timer, raceInProgress]); */
   
 
-  useEffect(() => {
-    const socket = io(import.meta.env.VITE_API_URL || "http://localhost:5000");
-      
+  useEffect(() => { 
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
       setCurrentMode(data.mode);      

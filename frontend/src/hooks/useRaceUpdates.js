@@ -1,10 +1,9 @@
 // frontend/src/hooks/useRaceUpdates.js
 
 import { useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
 import axios from 'axios';
+import socket from '../config/socket';
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-const socket = io(API_URL);
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]);
@@ -14,11 +13,11 @@ function useRaceUpdates() {
 
   useEffect(() => { // subscribe to socket events
     console.log("Initial races value:", races);
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+    
+    const accessKey = localStorage.getItem("accessKey") || "";
 
     axios.get(`${API_URL}/api/front-desk`, {
-      headers: { "x-access-key": localStorage.getItem("accessKey") }
+      headers: { "x-access-key": accessKey ? accessKey.trim() : "" }
     })
     .then(response => {
       console.log("Fetched race data:", response.data);

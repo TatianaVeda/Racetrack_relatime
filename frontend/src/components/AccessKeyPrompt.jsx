@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+//frontend/src/components/AccessKeyPrompt.jsx
+import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import axios from 'axios';
 
 const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
@@ -7,26 +9,37 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
   const [loading, setLoading] = useState(false);
 
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-  console.log('API URL:', import.meta.env.VITE_API_URL);
+  console.log("ENV API URL:", import.meta.env.VITE_API_URL || "http://localhost:5000");
   console.log('Submitted Key:', accessKey);
+
+  useEffect(() => {
+    console.log("AccessKey loaded from localStorage:", accessKey);
+  }, [accessKey]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);  
-    console.log('Submitted Key:', accessKey);
-    console.log('API URL:', `${API_URL}api/${endpoint}`);
+    if (!accessKey || accessKey.trim() === "") {
+      setMessage("Please enter a valid access key.");
+      return;
+    }
+    console.log("Submitting Access Key:", accessKey);
+    setLoading(true);
+
+    localStorage.setItem("accessKey", accessKey);
+    onAccessGranted(accessKey);
+    
+    console.log('API URL:', `${API_URL}/api/${endpoint}`);
 
     axios
       .get(`${API_URL}/api${endpoint}`, {
-        headers: { 'x-access-key': localStorage.getItem("accessKey") },
+        headers: { 'x-access-key': accessKey.trim() },
       })
       .then((response) => {
         console.log('Backend Response:', response.data);
         if (response.status === 200 && response.data.message) {          
           setMessage(response.data.message);
-          localStorage.clear();
-          localStorage.setItem('accessKey', "123");
-          onAccessGranted();
+          //localStorage.clear();
+          localStorage.setItem('accessKey', accessKey);
         } else {
           setMessage('Access denied. Unexpected response.');
         }
@@ -63,6 +76,11 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
       {message && <p>{message}</p>}
     </div>
   );
+};
+
+AccessKeyPrompt.propTypes = {
+  endpoint: PropTypes.string.isRequired, // Must be a string and required
+  onAccessGranted: PropTypes.func.isRequired, // Must be a function and required
 };
 
 export default AccessKeyPrompt;

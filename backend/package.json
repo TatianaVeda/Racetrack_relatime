@@ -22,13 +22,12 @@
   "scripts": {
     "test": "jest",
     "dev": "nodemon src/index.js",
-    "start": "concurrently \"npm run server\" \"npm run client\"",
-    "server": "cd backend && node index.js",
-    "client": "cd frontend && npm start"
+    "start": "npm run build-client && concurrently \"npm run server\"",
+    "build-client": "cd ../frontend && npm run build",
+    "server": "node src/index.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
-  "proxy": "http://localhost:5000"
+  "description": ""
 }

@@ -2,7 +2,9 @@ import React, { useState } from "react";
 import AccessKeyPrompt from "./AccessKeyPrompt";
 
 const ProtectedRoute = ({ element: Component, endpoint }) => {
-  const storedKey = localStorage.getItem("accessKey");
+  const storedKey = localStorage.getItem("accessKey") || "";
+  console.log("Stored Access Key:", storedKey);
+  
   if (!storedKey) {
     return <Navigate to="/access-prompt" replace />;
   }

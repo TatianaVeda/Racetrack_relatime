@@ -3,6 +3,7 @@
 export function accessControl(expectedKey) {
   return(req, res, next) =>{
     const receivedKey = req.headers["x-access-key"];
+    console.log(`Endpoint: ${req.originalUrl}`);
     console.log(`Expected Key: ${expectedKey}`);
     console.log(`Received Key: ${receivedKey}`);
    

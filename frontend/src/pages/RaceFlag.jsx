@@ -1,10 +1,10 @@
 // RaceFlag.jsx
 
 import React, { useState, useEffect } from 'react';
-import { io } from 'socket.io-client';
 //import '../index.css';
 
-const socket = io(import.meta.env.VITE_API_URL || "http://localhost:5000");//connect to server
+import socket from '../config/socket';
+
 const RaceFlag = () => { 
   const [mode, setMode] = useState('Safe'); // current race mode
    

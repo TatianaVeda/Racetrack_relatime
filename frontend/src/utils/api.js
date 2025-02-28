@@ -2,8 +2,20 @@
 
 import axios from 'axios';
 
+const accessKey = localStorage.getItem("accessKey") || import.meta.env.VITE_FRONT_DESK_KEY || "";
+console.log("Using Access Key:", accessKey);
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api', // base URL for Axios (or any HTTP client) to send requests to the backend server
+});
+
+api.interceptors.request.use((config) => {
+  if (accessKey) {
+    config.headers['x-access-key'] = accessKey;
+  } else {
+    console.error('No Access Key Found');
+  }
+  return config;
 });
 
 api.interceptors.response.use( // intercepting the response to handle errors

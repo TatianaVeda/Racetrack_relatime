@@ -1,12 +1,15 @@
+//frontend/src/pages/FrontDesk.jsx
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { io } from 'socket.io-client';
 import useRaceUpdates from '../hooks/useRaceUpdates';
+import AccessKeyPrompt from "../components/AccessKeyPrompt";
+import socket from '../config/socket';
 
-console.log('API URL:', import.meta.env.VITE_API_URL);
-console.log('Front Desk Key:', localStorage.getItem("accessKey"));
+const API_URL = import.meta.env.VITE_API_URL;
 
 const FrontDesk = () => {
+  const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
   const [races, setRaces] = useState([]); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
   const [drivers, setDrivers] = useState(''); // storing input for drivers
@@ -16,23 +19,52 @@ const FrontDesk = () => {
   const [editSessionName, setEditSessionName] = useState('');
   const [editDrivers, setEditDrivers] = useState(''); // Condition for car assignment: object, where key is driver's name, value is entered car
   const [assignments, setAssignments] = useState({});
-    
-  // fetching race data when the component loads
+
+  console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
+  console.log("Front Desk Key (state):", accessKey);
+  console.log("API URL:", API_URL);
+
+  if (accessKey) {
+    console.log("Front Desk Key:", accessKey?.trim() || "Undefined key");
+  } else {
+    console.warn("Warning: Access key is undefined.");
+  }
+  
+  // if (!accessKey) {
+  //   return (
+  //     <AccessKeyPrompt
+  //       endpoint="front-desk"
+  //       onAccessGranted={(key) => {
+  //         setHasAccess(true);
+  //         setAccessKey(key);
+  //         localStorage.setItem("accessKey", key);
+  //       }}
+  //     />
+  //   );
+  // }
+  
   useEffect(() => {
+    if (!accessKey || accessKey.trim() === "") {
+      console.warn("No access key found in localStorage. Skipping API call.");
+      return;
+    }
+
+    console.log("Fetching race data with key:", accessKey);
+  
     axios
-      .get(import.meta.env.VITE_API_URL + '/api/front-desk', { //template literals - `${import.meta.env.VITE_API_URL}/api/front-desk`
+      .get(`${API_URL}/api/front-desk`, {
         headers: {
           'Content-Type': 'application/json',
-          'x-access-key': localStorage.getItem('accessKey'),
+          'x-access-key': accessKey.trim(),
         },
       })
       .then((response) => {
-        setRaces(response.data.races); // saving race data to state
+        setRaces(response.data.races);
       })
       .catch((error) => {
         console.error('Error fetching race data:', error);
       });
-  }, []);
+  }, [accessKey]);
   
   // Sync liveRaces with local races
   useEffect(() => {
@@ -41,15 +73,25 @@ const FrontDesk = () => {
   
 
   useEffect(() => {
-    const socket = io(import.meta.env.VITE_API_URL);
     socket.on('raceAdded', (newRace) => {
       setRaces((prevRaces) => [...prevRaces, newRace]); // update state with new race
     });
     return () => socket.disconnect(); // Cleanup when the component unmounts
   }, []);
 
+  const handleSetAccessKey = (key) => {
+    localStorage.setItem("accessKey", key);
+    setAccessKey(key);
+    console.log("New Access Key Set:", key);
+  };
+
   // adding a new race
   const handleAddRace = () => {
+    if (!accessKey) {
+      alert("Access denied: No key provided.");
+      return;
+    }
+
     const driversArray = drivers.split(',').map(driver => driver.trim());
     //length checking
     if (sessionName.length > 25) {
@@ -68,10 +110,10 @@ const FrontDesk = () => {
     };    
 
     axios
-      .post(`${import.meta.env.VITE_API_URL}/api/front-desk/add`, newRace, {
+      .post(`${API_URL}/api/front-desk/add`, newRace, {
           headers: {
             'Content-Type': 'application/json',
-            'x-access-key': localStorage.getItem("accessKey"),
+            'x-access-key': accessKey,
           },
         }
       )
@@ -88,9 +130,9 @@ const FrontDesk = () => {
   // deleting a race
   const handleDeleteRace = (id) => {
     axios
-      .delete(import.meta.env.VITE_API_URL + `/api/front-desk/${id}`, {
+      .delete(`${API_URL}/api/front-desk/${id}`, {
         headers: {
-           'x-access-key': localStorage.getItem("accessKey") 
+           'x-access-key': accessKey 
           },
       })
       .then(() => {
@@ -129,7 +171,7 @@ const FrontDesk = () => {
     axios
       .put(import.meta.env.VITE_API_URL + `/api/front-desk/${id}`, updatedData, {
         headers: {
-          'x-access-key': localStorage.getItem("accessKey"),
+          'x-access-key': accessKey.trim() || "",
           'Content-Type': 'application/json',
         },
       })
@@ -159,13 +201,10 @@ const FrontDesk = () => {
     const payload = { raceId, assignments: assignmentsArray };
 
     axios
-    .get(`${import.meta.env.VITE_API_URL}/api/front-desk`, {
-      headers: { "x-access-key": localStorage.getItem("accessKey") },
-    })
     .put(import.meta.env.VITE_API_URL + '/api/front-desk/assign-cars', payload, {
         headers: {
           'Content-Type': 'application/json',
-          'x-access-key': localStorage.getItem("accessKey"),
+          'x-access-key': accessKey.trim(),
         },
       })
     .then((response) => {
@@ -178,7 +217,7 @@ const FrontDesk = () => {
       })
     .catch((error) => {
         console.error('Error assigning cars:', error);
-      });
+    });
   };
 
   // Filtering kist of races: not to display active races (currentRace or nextRace)
@@ -188,10 +227,12 @@ const FrontDesk = () => {
     return true;
   });
 
-
-
   return (
     <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+      {!accessKey ? (
+        <AccessKeyPrompt onAccessGranted={handleSetAccessKey} endpoint="front-desk" />
+      ) : (
+        <>
     <h1>Front Desk - Race Management</h1>
     {/* <p>Current Flag Mode: {flagMode}</p> */}
 
@@ -313,6 +354,8 @@ const FrontDesk = () => {
             </p>
           )}
         </section>
+      )}
+    </>
       )}
     </div>
   );

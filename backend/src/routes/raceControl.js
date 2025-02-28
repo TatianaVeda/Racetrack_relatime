@@ -24,15 +24,23 @@ export function attachSocketIO(io) {
 
 export function createRaceControlRouter(devMode) {
   const router = express.Router();
-  const RACE_CONTROL_KEY = process.env.RACE_CONTROL_KEY || 'defaultKey';
-  router.use(accessControl(RACE_CONTROL_KEY));
+  const RACE_CONTROL_KEY = process.env.RACE_CONTROL_KEY;
+  if (!RACE_CONTROL_KEY) {
+    console.error("RACE_CONTROL_KEY is missing. Set it in the environment variables.");
+    process.exit(1);
+  }
+router.use(accessControl(RACE_CONTROL_KEY));
 
   const VALID_MODES = ['Safe', 'Hazard', 'Danger', 'Finish'];
 
   router.use((req, res, next) => {
-    const accessKey = req.headers['x-access-key'];
-    if (!accessKey || accessKey !== process.env.RACE_CONTROL_KEY) {
-      return res.status(401).json({ error: 'Invalid or missing access key.' });
+    const accessKey = import.meta.env.VITE_FRONT_DESK_KEY || "";
+    if (!accessKey) {
+      console.error("Access Key is missing!");
+    }
+    console.log(`Received Key: ${accessKey}`);
+    if (!accessKey) {
+      return res.status(400).json({ error: "Access key is missing." });
     }
     next();
   });

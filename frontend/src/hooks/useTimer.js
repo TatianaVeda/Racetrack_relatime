@@ -1,9 +1,7 @@
 // fronetnd/src/hooks/useTimer.js
 
 import { useEffect, useState } from 'react';
-import { io } from 'socket.io-client';
-
-const socket = io(import.meta.env.VITE_API_URL);
+import socket from '../config/socket';
 
 function useTimer() { // custom hook to manage the timer state
   const [timer, setTimer] = useState(0); 

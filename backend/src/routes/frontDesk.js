@@ -29,10 +29,6 @@ router.get('/', (req, res) => { // main view to all race sessions
 });
 
 router.post('/add', (req, res) => { // add new race session
-  console.log("Received request to /api/front-desk/add");
-  console.log("Request Body:", req.body);
-  console.log("Request Headers:", req.headers);
-
     const { sessionName, drivers } = req.body; // get data from request body
     if (!sessionName || !Array.isArray(drivers)) { // check if data is valid
         return res.status(400).json({ error: 'Invalid session data' }); // response
@@ -50,8 +46,8 @@ router.delete('/:id', (req, res) => { // delete race session
     if (!deletedSession) {
         return res.status(404).json({ error: 'Race session not found' });
     }
-        res.json({ message: `Race session ${id} deleted successfully` }); // response
-});
+    res.json({ message: `Race session ${newSession.id} added successfully`, newSession });
+  });
 
 router.put('/:id', (req, res) => { // edit race session
     const { id } = req.params;

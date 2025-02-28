@@ -4,14 +4,12 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
-import fs from 'fs';
 import { createServer } from 'http';
 import { Server } from "socket.io";
 
 import cors from 'cors'; //fronend requests to backend
 import path from "path";
 import { fileURLToPath } from "url";
-import { initSocket } from '../src/sockets/socketServer.js';
 import { attachSocketIO } from '../src/models/raceSessions.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -19,7 +17,14 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const server = createServer(app);
-const io = initSocket(server);
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"],
+    allowedHeaders: ["x-access-key"],
+    credentials: true
+  }
+});
 
 attachSocketIO(io);
 console.log("WebSocket initialized:", io ? "Ready" : "Not initialized");
@@ -65,11 +70,10 @@ app.use('/api/race-control', accessControl(raceControlKey), createRaceControlRou
 app.use('/api/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/api/race-flag', updateRaceMode);
 
-//const frontendPath = path.join(__dirname, "/../../frontend/dist");  
-app.use(express.static(path.join(__dirname, "../../frontend/dist"))); // Serve React
+app.use(express.static(path.join(__dirname, "../../frontend/dist")));
 
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "../../frontend/dist", "index.html"));
+  res.sendFile(path.join(__dirname, "../../frontend/dist/index.html"));
 });
 
 const PORT = process.env.PORT || 5000;
