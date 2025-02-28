@@ -54,7 +54,7 @@ const HomePage = () => {
         <h1>Welcome to the Race Management App!</h1>
         <nav>
           <ul>
-            <li><button onClick={() => renderAccessPrompt('/api/front-desk')}>Front Desk</button></li>
+            <li><button onClick={() => renderAccessPrompt('/front-desk')}>Front Desk</button></li>
             <li><button onClick={() => renderAccessPrompt('/race-control')}>Race Control</button></li>
             <li><button onClick={() => renderAccessPrompt('/lap-line-tracker')}>Lap Line Tracker</button></li>
             <li><Link to="/leader-board">Leaderboard</Link></li>

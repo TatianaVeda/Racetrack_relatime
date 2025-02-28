@@ -17,10 +17,14 @@ export default defineConfig(({ mode }) => {
       outDir: "dist",
     },
     server: {
-      port: 5000,
+      port: 3000,
       proxy: {
-        "/api": "http://localhost:5000",
+        
+          target: "http://localhost:5000",
+          changeOrigin: true,
+          secure: false,
+        },
       },
-    },
+        
   };
 });

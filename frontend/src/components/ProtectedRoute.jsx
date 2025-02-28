@@ -1,4 +1,8 @@
-import React, { useState } from "react";
+//frontend/src/components/ProtectedRoute.jsx
+
+import React, { useState, useEffect } from "react";
+import PropTypes from "prop-types"; 
+import { Navigate } from "react-router-dom";
 import AccessKeyPrompt from "./AccessKeyPrompt";
 
 const ProtectedRoute = ({ element: Component, endpoint }) => {
@@ -8,13 +12,24 @@ const ProtectedRoute = ({ element: Component, endpoint }) => {
   if (!storedKey) {
     return <Navigate to="/access-prompt" replace />;
   }
-  const [accessGranted, setAccessGranted] = useState(!!storedKey);
+  const [accessGranted, setAccessGranted] = useState(false);
+
+  useEffect(() => {
+    if (localStorage.getItem("accessKey")) {
+      setAccessGranted(true);
+    }
+  }, []);
 
   if (accessGranted) {
-    return <Component />;
+    return React.createElement(Component);
   }
 
   return <AccessKeyPrompt endpoint={endpoint} onAccessGranted={() => setAccessGranted(true)} />;
+};
+
+ProtectedRoute.propTypes = {
+  element: PropTypes.elementType.isRequired,
+  endpoint: PropTypes.string.isRequired,
 };
 
 export default ProtectedRoute;

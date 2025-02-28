@@ -13,11 +13,10 @@ function useRaceUpdates() {
 
   useEffect(() => { // subscribe to socket events
     console.log("Initial races value:", races);
-    
-    const accessKey = localStorage.getItem("accessKey") || "";
-
-    axios.get(`${API_URL}/api/front-desk`, {
-      headers: { "x-access-key": accessKey ? accessKey.trim() : "" }
+        
+    axios
+    .get(`${API_URL}/front-desk`, {
+      headers: { "x-access-key": localStorage.getItem("accessKey") || "" }
     })
     .then(response => {
       console.log("Fetched race data:", response.data);

@@ -57,18 +57,19 @@ if (!frontDeskKey || !raceControlKey || !lapLineTrackerKey) {
   process.exit(1);
 }
 
+console.log("Backend Loaded Keys:", { frontDeskKey, raceControlKey, lapLineTrackerKey });
 console.log('Backend DEV_MODE:', devMode);
-console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
-console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
-console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
+// console.log('Backend FRONT_DESK_KEY:', process.env.FRONT_DESK_KEY);
+// console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
+// console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
 
 //app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
-app.use("/api/front-desk", accessControl(process.env.FRONT_DESK_KEY), frontDeskRoutes);
-app.use('/api/leaderboard', leaderboardRoutes);
-app.use('/api/next-race', getNextRace);
-app.use('/api/race-control', accessControl(raceControlKey), createRaceControlRouter(devMode));
-app.use('/api/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
-app.use('/api/race-flag', updateRaceMode);
+app.use("/front-desk", accessControl(frontDeskKey), frontDeskRoutes);
+app.use('/leaderboard', leaderboardRoutes);
+app.use('/next-race', getNextRace);
+app.use('/race-control', accessControl(raceControlKey), createRaceControlRouter(devMode));
+app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
+app.use('/race-flag', updateRaceMode);
 
 app.use(express.static(path.join(__dirname, "../../frontend/dist")));
 

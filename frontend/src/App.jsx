@@ -44,9 +44,9 @@ function App() {
         <Route path="/next-race" element={<NextRace />} />
         <Route path="/race-countdown" element={<RaceCountdown />} />
         <Route path="/race-flag" element={<RaceFlag />} />
-        <Route path="/front-desk" element={<ProtectedRoute element={<FrontDesk />} />} />
-        <Route path="/race-control" element={<ProtectedRoute element={<RaceControl />} />} />
-        <Route path="/lap-line-tracker" element={<ProtectedRoute element={<LapLineTracker />} />} />
+        <Route path="/front-desk" element={<ProtectedRoute element={FrontDesk} endpoint="/front-desk" />} />
+        <Route path="/race-control" element={<ProtectedRoute element={RaceControl} endpoint="/race-control" />} />
+        <Route path="/lap-line-tracker" element={<ProtectedRoute element={LapLineTracker} endpoint="/lap-line-tracker" />} />
       </Routes>
       </div>
     </Router>

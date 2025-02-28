@@ -34,7 +34,7 @@ router.use(accessControl(RACE_CONTROL_KEY));
   const VALID_MODES = ['Safe', 'Hazard', 'Danger', 'Finish'];
 
   router.use((req, res, next) => {
-    const accessKey = import.meta.env.VITE_FRONT_DESK_KEY || "";
+    const accessKey = process.env.FRONT_DESK_KEY || "";
     if (!accessKey) {
       console.error("Access Key is missing!");
     }

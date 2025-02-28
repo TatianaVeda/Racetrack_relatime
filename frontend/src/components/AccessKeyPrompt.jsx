@@ -28,11 +28,11 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
     localStorage.setItem("accessKey", accessKey);
     onAccessGranted(accessKey);
     
-    console.log('API URL:', `${API_URL}/api/${endpoint}`);
+    console.log('API URL:', `${API_URL}${endpoint}`);
 
     axios
-      .get(`${API_URL}/api${endpoint}`, {
-        headers: { 'x-access-key': accessKey.trim() },
+      .get(`${API_URL}${endpoint}`, {
+        headers: { 'x-access-key': localStorage.getItem("accessKey") || "" },
       })
       .then((response) => {
         console.log('Backend Response:', response.data);

@@ -6,7 +6,7 @@ import useRaceUpdates from '../hooks/useRaceUpdates';
 import AccessKeyPrompt from "../components/AccessKeyPrompt";
 import socket from '../config/socket';
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
@@ -52,10 +52,10 @@ const FrontDesk = () => {
     console.log("Fetching race data with key:", accessKey);
   
     axios
-      .get(`${API_URL}/api/front-desk`, {
+      .get(`${API_URL}/front-desk`, {
         headers: {
           'Content-Type': 'application/json',
-          'x-access-key': accessKey.trim(),
+          'x-access-key': localStorage.getItem("accessKey") || "",
         },
       })
       .then((response) => {
@@ -110,7 +110,7 @@ const FrontDesk = () => {
     };    
 
     axios
-      .post(`${API_URL}/api/front-desk/add`, newRace, {
+      .post(`${API_URL}/front-desk/add`, newRace, {
           headers: {
             'Content-Type': 'application/json',
             'x-access-key': accessKey,
@@ -130,7 +130,7 @@ const FrontDesk = () => {
   // deleting a race
   const handleDeleteRace = (id) => {
     axios
-      .delete(`${API_URL}/api/front-desk/${id}`, {
+      .delete(`${API_URL}/front-desk/${id}`, {
         headers: {
            'x-access-key': accessKey 
           },
@@ -169,7 +169,7 @@ const FrontDesk = () => {
       }
     }
     axios
-      .put(import.meta.env.VITE_API_URL + `/api/front-desk/${id}`, updatedData, {
+      .put(import.meta.env.VITE_API_URL + `/front-desk/${id}`, updatedData, {
         headers: {
           'x-access-key': accessKey.trim() || "",
           'Content-Type': 'application/json',
@@ -201,7 +201,7 @@ const FrontDesk = () => {
     const payload = { raceId, assignments: assignmentsArray };
 
     axios
-    .put(import.meta.env.VITE_API_URL + '/api/front-desk/assign-cars', payload, {
+    .put(import.meta.env.VITE_API_URL + '/front-desk/assign-cars', payload, {
         headers: {
           'Content-Type': 'application/json',
           'x-access-key': accessKey.trim(),

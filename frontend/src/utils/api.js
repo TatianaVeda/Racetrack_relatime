@@ -6,7 +6,7 @@ const accessKey = localStorage.getItem("accessKey") || import.meta.env.VITE_FRON
 console.log("Using Access Key:", accessKey);
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api', // base URL for Axios (or any HTTP client) to send requests to the backend server
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000', // base URL for Axios (or any HTTP client) to send requests to the backend server
 });
 
 api.interceptors.request.use((config) => {
