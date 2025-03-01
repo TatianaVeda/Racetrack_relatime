@@ -6,7 +6,7 @@ import useRaceUpdates from '../hooks/useRaceUpdates';
 import AccessKeyPrompt from "../components/AccessKeyPrompt";
 import socket from '../config/socket';
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = process.env.VITE_API_URL || "http://localhost:5000";
 
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
@@ -169,7 +169,7 @@ const FrontDesk = () => {
       }
     }
     axios
-      .put(import.meta.env.VITE_API_URL + `/front-desk/${id}`, updatedData, {
+      .put(process.env.VITE_API_URL + `/front-desk/${id}`, updatedData, {
         headers: {
           'x-access-key': accessKey.trim() || "",
           'Content-Type': 'application/json',
@@ -201,7 +201,7 @@ const FrontDesk = () => {
     const payload = { raceId, assignments: assignmentsArray };
 
     axios
-    .put(import.meta.env.VITE_API_URL + '/front-desk/assign-cars', payload, {
+    .put(process.env.VITE_API_URL + '/front-desk/assign-cars', payload, {
         headers: {
           'Content-Type': 'application/json',
           'x-access-key': accessKey.trim(),

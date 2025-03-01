@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import socket from '../config/socket';
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = process.env.VITE_API_URL || "http://localhost:5000";
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]);

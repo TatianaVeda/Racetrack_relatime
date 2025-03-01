@@ -8,8 +8,8 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
-  console.log("ENV API URL:", import.meta.env.VITE_API_URL || "http://localhost:5000");
+  const API_URL = process.env.VITE_API_URL || "http://localhost:5000";
+  console.log("ENV API URL:", process.env.VITE_API_URL || "http://localhost:5000");
   console.log('Submitted Key:', accessKey);
 
   useEffect(() => {

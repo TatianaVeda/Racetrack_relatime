@@ -2,11 +2,11 @@
 
 import axios from 'axios';
 
-const accessKey = localStorage.getItem("accessKey") || import.meta.env.VITE_FRONT_DESK_KEY || "";
+const accessKey = localStorage.getItem("accessKey") || process.env.VITE_FRONT_DESK_KEY || "";
 console.log("Using Access Key:", accessKey);
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000', // base URL for Axios (or any HTTP client) to send requests to the backend server
+  baseURL: process.env.VITE_API_URL || 'http://localhost:5000', // base URL for Axios (or any HTTP client) to send requests to the backend server
 });
 
 api.interceptors.request.use((config) => {

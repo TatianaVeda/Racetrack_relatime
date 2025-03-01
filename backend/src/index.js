@@ -71,10 +71,9 @@ app.use('/race-control', accessControl(raceControlKey), createRaceControlRouter(
 app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/race-flag', updateRaceMode);
 
-app.use(express.static(path.join(__dirname, "../../frontend/dist")));
-
+app.use(express.static(path.join(__dirname, "../../frontend/build")));
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "../../frontend/dist/index.html"));
+  res.sendFile(path.join(__dirname, "../../frontend/build/index.html"));
 });
 
 const PORT = process.env.PORT || 5000;
