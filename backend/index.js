@@ -137,11 +137,11 @@ io.on('connection', (socket) => {
     }
     const newCarNumber = session.cars.length + 1;
     session.cars.push({ number: newCarNumber, driver: "" }); */
-    io.emit("raceUpdated", session);
+    //io.emit("raceUpdated", session);
   });
 
   socket.on("editCar", ({ raceId, index, newNumber, newDriver }) => {
-    const race = races.find((r) => r.id === raceId);
+    const race = race.find((r) => r.id === raceId);
     if (!race) return;
     if (index < 0 || index >= race.cars.length) return;
     race.cars[index].number = newNumber;
@@ -165,7 +165,7 @@ io.on('connection', (socket) => {
     if (updated.error) {
       socket.emit('errorMsg', updated.error);
     }
-    // raceUpdated уже в assignCarsToDrivers
+    io.emit("raceUpdated", session);
   });
 
   socket.on("startRace", () => {

@@ -36,6 +36,7 @@ const FrontDesk = () => {
       })
       .then((response) => {
         setRaces(response.data.races || []); // saving race data to state
+        // setRaces((prev) => [...prev, response.data.newSession]); // adding new race to the lis
       }) 
       .catch((error) => console.error('Error fetching races data:', error));
   }, []); 
@@ -82,7 +83,9 @@ const FrontDesk = () => {
    // const newRace = { sessionName, assignments: assigmentsArray([]) }; 
     axios
       .post(process.env.REACT_APP_API_URL + '/front-desk/add', { sessionName }, {
-        headers: {'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+        headers: {
+          'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+          "Content-Type": "application/json",
          },
       })      
       .then((response)=> {//
@@ -96,24 +99,26 @@ const FrontDesk = () => {
 
   // deleting a race
   const handleDeleteRace = (id) => {
-    axios
-     .delete(process.env.REACT_APP_API_URL + `/front-desk/${id}`, {
+     axios
+     .delete(`${process.env.REACT_APP_API_URL}/front-desk/${id}`, {
         headers: 
-        { 'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY },
+        { 'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+          "Content-Type": "application/json", },
+        
       })  
       .then(() => {
-        setRaces(races.filter(race => race.id !== id)); 
-        //setRaces(prev.filter(race => race.id !== id)); // removing deleted race
+         //setRaces(races.filter(race => race.id !== id)); 
+         setRaces((prev) => prev.filter(race => race.id !== id)); // removing deleted race
       }) 
       .catch((error) => console.error('Error deleting race:', error));
-      }; 
+      };  
   
 
    // Editing races (only for unactive sessions)
    const handleEditRace = (race) => {
     if (currentRace && race.id === currentRace.id) return; //edit forbidden if race activated
-    setEditingSessionId(race.id);
-    setEditingRaceId(race.id);
+   setEditingSessionId(race.id);
+   //setEditingRaceId(race.id);
     setEditSessionName(race.sessionName || '');      
   };
 
@@ -138,7 +143,7 @@ const FrontDesk = () => {
     .put(process.env.REACT_APP_API_URL + `/front-desk/${id}`, { sessionName: editSessionName }, {
         headers: {
           'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
-          //'Content-Type': 'application/json', 
+          'Content-Type': 'application/json', 
          },
       })
       .then((response) => {
@@ -149,7 +154,7 @@ const FrontDesk = () => {
         );        
       }) 
       .catch((error) => console.error('Error updating race:', error));
-      setEditingRaceId(null); // setEditingSessionId(null);  
+      setEditingRaceId(null);// setEditingSessionId(null)  // 
   };
 
 
@@ -171,8 +176,8 @@ const FrontDesk = () => {
     axios
       .put(process.env.REACT_APP_API_URL + '/front-desk/assign-cars', payload, {
         headers: {
-          //'Content-Type': 'application/json',
           'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
+          'Content-Type': 'application/json',         
         },
       })
       . then(() => { //response
@@ -210,6 +215,7 @@ const FrontDesk = () => {
     if (nextRace && race.id === nextRace.id) return false;
     return true;
   });
+ 
   
   
     return (
@@ -217,10 +223,13 @@ const FrontDesk = () => {
     <h1>Front Desk - Race Management</h1>
     {/* <p>Current Flag Mode: {flagMode}</p> */}
 
-     {/*  <section style={{ marginBottom: '30px' }}>
+      {/*<div style={{ marginBottom: '30px' }}>
       <h2>Upcoming Races</h2>
-      {upcomingRaces.length === 0 ? (
-          <p>No upcoming races available.</p>
+      {races.length === 0 ? (
+          <p>No upcoming races available.
+            )}</p>
+          </div>
+      
         ) : (
       <ul>
         {upcomingRaces.map((race) => (
@@ -297,8 +306,8 @@ const FrontDesk = () => {
                       <input
       type="number"
       placeholder="Car Number"
-      value={editCarNumber}
       maxLength={25}
+      value={editCarNumber}
       onChange={(e) => setEditCarNumber(e.target.value)}
       />
       <input

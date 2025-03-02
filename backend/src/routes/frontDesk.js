@@ -20,7 +20,11 @@ import {
     addCarToRace,
   } from '../models/raceSessions.js';
 
-//
+ /*  let ioInstance = null; // socket.IO instance
+  export function attachSocketIO(io) {// attach Socket.IO instance
+    ioInstance = io;
+  }
+    */
 
 const router = express.Router();
 const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';//
@@ -59,6 +63,7 @@ router.put('/:id', (req, res) => { // edit race session
     if (updated.error) { 
       return res.status(400).json({ error: updated.error });
     }
+    io.emit('raceUpdated', updated);
     res.json({ message: `Race session ${req.params.id} updated successfully`, updatedSession: updated });
   });
 
@@ -68,15 +73,18 @@ router.put('/:id', (req, res) => { // edit race session
     const updated = assignCarsToDrivers(raceId, assignments);
       if (updated.error) {
          return res.status(400).json(updated);
-       }
-        res.json({ race: updated, message: 'Car assigned',   
+       } 
+       io.emit('raceUpdated', updated);
+       res.json({ race: updated, message: 'Car assigned',   
        });
+       if (!raceId || !assignments || !Array.isArray(assignments)) {
+      return res.status(400).json({ error: 'Race ID and valid assignments are required.' });
+    }
     console.log('Received body:', req.body);
     console.log('raceId=', req.body.raceId, 'assignments=', req.body.assignments);
 
-    if (!raceId || !assignments || !Array.isArray(assignments)) {
-      return res.status(400).json({ error: 'Race ID and valid assignments are required.' });
-    }
+    
+   
     //const updatedRace = handleAssignCars(raceId, assignments);
    
 });

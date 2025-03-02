@@ -21,11 +21,11 @@ import {
   attachSocketIO,  
 } from '../models/raceSessions.js';
 
-/*  let ioInstance = null; // socket.IO instance
-export function attachSocketIO(io) {// attach Socket.IO instance
+let ioInstance = null; // socket.IO instance
+/* function attachSocketIO(io) {// attach Socket.IO instance
   ioInstance = io;
 }
-  */
+   */
 
 function createRaceControlRouter(devMode) {
   const router = express.Router();

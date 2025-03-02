@@ -1,5 +1,4 @@
 // frontend/src/hooks/useRaceUpdates.js
-
 import socket from '../config/socket.js';
 import { useEffect, useState } from 'react';
 //import { io } from 'socket.io-client';
@@ -9,15 +8,18 @@ import axios from 'axios';
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]);
-  //const [flagMode, setFlagMode] = useState (null); // (null)
+  const [flagMode, setFlagMode] = useState (null); // (null)
   const [currentRace, setCurrentRace] = useState(null);
   const [nextRace, setNextRace] = useState(null);
 
   useEffect(() => { // subscribe to socket events
     console.log("Initial races value:", races);
 
-    axios.get(`${process.env.REACT_APP_API_URL}/race-control`, {
-      headers: { "x-access-key": process.env.REACT_APP_RACE_CONTROL_KEY }
+    
+    axios.get(`${process.env.REACT_APP_API_URL}/race-control`, { //process.env.REACT_APP_API_URL +`/race-control`, {
+      headers: { "x-access-key": process.env.REACT_APP_RACE_CONTROL_KEY,
+        'Content-Type': 'application/json',
+       }
     })
     .then(response => {
       console.log("Fetched race data:", response.data);
@@ -25,14 +27,14 @@ function useRaceUpdates() {
       setRaces(Array.isArray(fetchedRaces) ? fetchedRaces : []);
     })
     .catch(error => console.error("Error fetching race data:", error));
-    setRaces([]);
-    
+    setRaces([races]);
+  
     if (!socket.connected) {
       socket.connect();
-    } 
+    }; 
     
-    socket.on('raceAdded', (newSession) => {  // listen for raceAdded events
-      setRaces(prev => [...prev, newSession]); // add the new
+    socket.on('raceAdded', (race) => {  // listen for raceAdded events
+      setRaces(prev => [...prev, race]); // add the new
     });
 
     socket.on('raceUpdated', (updatedRace) => { 
@@ -41,17 +43,17 @@ function useRaceUpdates() {
       );
     });
 
+
     socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
     });
 
-    //socket.on('updateMode', (data) => {
+    //socket.on('updateMode', (mode) => {
     //getFlagStyle(flagMode); // update flag mode
     // subscribe on race mode updating
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);  
-      //setFlagMode(data.mode);
-      //setCurrentRace(data.mode); 
+      setFlagMode(data.mode);    
       });
          
     socket.on('currentRaceUpdated', (race) => {
@@ -61,7 +63,7 @@ function useRaceUpdates() {
     socket.on('nextRaceActivated', (race) => {
       setNextRace(race);
     });    
-    
+
     return () => { // cleanup on unmount
       socket.off('raceAdded');
       socket.off('raceUpdated');
@@ -72,7 +74,12 @@ function useRaceUpdates() {
       //socket.disconnect();
     };
   }, []);
-  //return { flagMode };  
+
+  console.log("Current races value:", races);
+  
+  return { races, flagMode, currentRace, nextRace }; 
+};
+  export default useRaceUpdates; 
 /* 
   useEffect(() => { 
     const createRace = () => {
@@ -100,6 +107,6 @@ function useRaceUpdates() {
     deleteRace,
    };  
  }  []); */
-}  
-export default useRaceUpdates;
+
+
 

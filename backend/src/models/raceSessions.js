@@ -181,7 +181,7 @@ function assignCarsToDrivers(raceId, assignments) {
   return session;
 }
 
- function addCarToRace(raceId, carNumber, driverName='') {
+ function addCarToRace(raceId, carNumber, driver='') {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
   const session = raceSessions.find(s => s.id === Number(raceId));
   if (!session) return { error: `Race ${raceId} not found` };
@@ -190,7 +190,7 @@ function assignCarsToDrivers(raceId, assignments) {
   if (session.cars.length >= 8) {
     return { error: 'Cannot add more than 8 cars.' };
   }
-  const newCar = { number: carNumber, driver: driverName };
+  const newCar = { number: carNumber, driver: driver };
   session.cars.push(newCar);
 
   saveRaceSessions();
