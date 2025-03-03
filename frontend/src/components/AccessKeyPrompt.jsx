@@ -52,6 +52,7 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
           type="password"
           placeholder="Enter Access Key"
           value={accessKey}
+          autoСomplete="new-password"
           onChange={(e) => setAccessKey(e.target.value)}
         />
         <button type="submit" disabled={loading}>

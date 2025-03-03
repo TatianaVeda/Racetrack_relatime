@@ -82,7 +82,7 @@ const RaceControl = () => {
       socket.off('currentRaceUpdated');
       socket.off('nextRaceActivated');
     };
-   }, [ setCurrentMode,  setNextRace ]); 
+   }, [ currentMode,  nextRace ]); 
    
     //define flag color depending on mode
    const getFlagStyle = (mode) => {
@@ -114,7 +114,7 @@ const RaceControl = () => {
     
   const startRace = () => {
       //socket.emit('timerUpdate');
-      socket.emit('raceUpdated');
+      //socket.emit('raceUpdated');
       setRaceInProgress(true);
       console.log("Race started!");
       socket.emit('startTimer', 600);

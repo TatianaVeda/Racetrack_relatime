@@ -66,23 +66,14 @@ function getAllRaceSessions() {
   return raceSessions;
 }
 
-function addRaceSession(sessionName = '') {
+function addRaceSession(sessionName) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());  
-  //validateUniqueDriverNames(drivers);
-
-   /*   const assignedCars = drivers
-    .filter((driver) => driver.car !== null)
-    .map((driver) => driver.car);
-
-  if (new Set(assignedCars).size !== assignedCars.length) {
-    throw new Error('Duplicate car assignments are not allowed.');
-  } */
-
+  const newId = getAllRaceSessions().length + 1; // generate a unique ID
   const newSession = { // create a new session object
-    id: raceSessions.length + 1, // generate a unique ID
+    id: newId,
     sessionName,
     cars: [],
-    //assigments: [ { carNumber, driver }],  
+   // assigments: [ { carNumber, driver }],  
     status: 'pending',
   };
 
@@ -106,97 +97,66 @@ function deleteRaceSession(raceId) {
 
 function editRaceSession(raceId, updates) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reload race sessions from file
-
   const session = raceSessions.find((session) => session.id === Number(raceId)); // find the session by ID
   if (!session) return  { error: `Race session ${raceId} not found` };
 
   if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
     return { error: `Race session ${raceId} cannot be edited as it is ${session.status}.` };
-  }
-   /*  if (updates.drivers) { // if the drivers are being updated
-    validateUniqueDriverNames(updates.drivers); // validate the unique driver names
-  } */
-    //const { sessionName, status } = updates;
+    }
+   //const { sessionName, status } = updates;
     if (typeof updates.sessionName === 'string') {
       session.sessionName = updates.sessionName;
     }
     if (typeof updates.status === 'string') {
       session.status = updates.status;
     } 
-    
-    //another option instead of Object.assign
-   //Object.assign(session, updates); // merge updates into the session
+  //another option instead of Object.assign
+  //Object.assign(session, updates); // merge updates into the session
    saveRaceSessions();
    emitEvent('raceUpdated', session);
    return session;
-}
+  }
+
 // add/edit cars to race (bulk-assign)
 function assignCarsToDrivers(raceId, assignments) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
-  /* console.log('Received raceId:', raceId, 'Type:', typeof raceId);
-  const numericRaceId = Number(raceId);
-  if (isNaN(numericRaceId)) {
-    console.error('Invalid raceId received:', raceId);
-    return { error: 'Invalid raceId. Must be a number.' };
-  } */
-  /* raceSessions.length = 0;
-  raceSessions.push(...loadRaceSessions());
-  console.log('Reloaded raceSessions:', JSON.stringify(raceSessions, null, 2)); */
   const session = raceSessions.find((session) => session.id === Number(raceId));
   if (!session) {
     console.error('Race not found. Available IDs:', raceSessions.map((s) => s.id));
-    return { error: `Race with ID ${raceId} not found.` };
+    return { error: `Race ${raceId} not found.` };
   }
-
-  if (!session.cars) {
-    session.cars = [];
+  if (!session.cars) {session.cars = [];}
+  if (session.cars.length >= 8) {
+    return { error: 'Cannot add more than 8 cars.' };
   }
-  
   // assignments = [ { carNumber, driverName }, ... ]
-  assignments.forEach(({ carNumber, driver }) => {
+  //assignments.forEach(({ carNumber, driver }) => {
+    for (const { carNumber, driver } of assignments) {   
     if (!carNumber || !driver) {
       console.warn('Skipping invalid assignment: missing carNumber', { carNumber, driver });
       return;
     }
+    if (session.cars.some(c => c.number === carNumber)) {
+      return { error: 'Car #${carNumber} already exists.' };
+    }
+    if (session.cars.some(c => c.driver === driver)) {
+      console.warn(`Driver ${driver} is already assigned!`);
+    }
     let car = session.cars.find((c) => c.number === carNumber);
     if (!car) {
+      //if no add car to the session
       car = { number: carNumber, driver: '' };
-      session.cars.push(car);
+    session.cars.push(car);
+     // assign the driver
+     car.driver = driver;
     }
-    car.driver = driver;
-  });
- /*  assignments.forEach(({ driver, car }) => {
-    const driverEntry = race.drivers.find((d) => d.name === driver);
-    if (!driverEntry) {
-      console.warn(`Driver ${driver} not found in race session ${numericRaceId}`);
-      return;
-    }
-    driverEntry.car = car;
-    console.log(`Assigned car ${car} to driver ${driver}`);
-  }); */
-
+  }
   saveRaceSessions(); 
   console.log('Updated race session:', JSON.stringify(session, null, 2));
   emitEvent('raceUpdated', session);
   return session;
 }
 
- function addCarToRace(raceId, carNumber, driver='') {
-  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
-  const session = raceSessions.find(s => s.id === Number(raceId));
-  if (!session) return { error: `Race ${raceId} not found` };
-
-  if (!session.cars) session.cars = [];
-  if (session.cars.length >= 8) {
-    return { error: 'Cannot add more than 8 cars.' };
-  }
-  const newCar = { number: carNumber, driver: driver };
-  session.cars.push(newCar);
-
-  saveRaceSessions();
-  emitEvent('raceUpdated', session);
-  return session;
-}
  function setCurrentRace(raceId, mode = 'Safe') {
   const session = raceSessions.find((session) => Number(session.id) === Number(raceId));
   if (!session) return null;
@@ -274,12 +234,13 @@ function markRaceAsCompleted() {
     endTime: null,
     isRunning: true,
   };
-
   nextRace.status = 'active';
   emitEvent('nextRaceActivated', nextRace);//currentRace
   return nextRace;//currentRace
 }
- export { // export the functions for use in other modules
+  // the functions for use in other modules
+  
+  export  {
   //raceSessions,
   loadRaceSessions,
   saveRaceSessions,
@@ -294,6 +255,6 @@ function markRaceAsCompleted() {
   getNextRace,
   transitionToNextRace,
   assignCarsToDrivers,
-  addCarToRace,
   attachSocketIO,
- };
+};
+

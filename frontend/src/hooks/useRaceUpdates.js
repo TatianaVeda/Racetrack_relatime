@@ -7,13 +7,13 @@ import axios from 'axios';
 
 
 function useRaceUpdates() { 
-  const [races, setRaces] = useState([]);
+  //const [races, setRaces] = useState([]);
   const [flagMode, setFlagMode] = useState ([]); // (null)
   const [currentRace, setCurrentRace] = useState(null);
   const [nextRace, setNextRace] = useState(null);
-
+  
   useEffect(() => { // subscribe to socket events
-    console.log("Initial races value:", races);
+    //console.log("Initial races value:", races);
 /* 
     axios.get(`${process.env.REACT_APP_API_URL}/race-control`, { //process.env.REACT_APP_API_URL +`/race-control`, {
       headers: { 
@@ -33,19 +33,19 @@ function useRaceUpdates() {
       socket.connect();
     };  */
     
-    socket.on('raceAdded', (race) => {  // listen for raceAdded events
+    /* socket.on('raceAdded', (race) => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
     });
-
-    socket.on('raceUpdated', (updatedRace) => { 
+ 
+    socket.on('raceUpdated', (updated) => { 
       setRaces(prev => 
-        prev.map((race) => (race.id === updatedRace.id ? updatedRace : race))
+        prev.map((race) => (race.id === updated.id ? updated : race))
       );
-    });
+    });*/
 
-    socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
+   /*  socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
-    });
+    }); */
 
     //socket.on('updateMode', (mode) => {
     //getFlagStyle(flagMode); // update flag mode
@@ -64,19 +64,19 @@ function useRaceUpdates() {
     });    
 
     return () => { // cleanup on unmount
-      socket.off('raceAdded');
-      socket.off('raceUpdated');
-      socket.off('raceDeleted');
+      //socket.off('raceAdded');
+      //socket.off('raceUpdated');
+      //socket.off('raceDeleted');
       socket.off('raceModeUpdate');
       socket.off('currentRaceUpdated');
       socket.off('nextRaceActivated');
       //socket.disconnect();
     };
-  }, [races, flagMode, currentRace, nextRace]);
+  }, [ flagMode, currentRace, nextRace]);
 
-  console.log("Current races value:", races);
   
-  return { races, flagMode, currentRace, nextRace }; 
+  
+  return { flagMode, currentRace, nextRace }; 
 };
   export default useRaceUpdates; 
 /* 

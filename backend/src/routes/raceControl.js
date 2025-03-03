@@ -10,7 +10,7 @@ import express from 'express';
 import  accessControl from '../middleware/accessControl.js';
 import { startTimer, stopTimer, getTimer } from '../utils/timer.js';
 
-import {
+/* import {
   setCurrentRace,
   updateRaceMode,
   getCurrentRace,
@@ -18,15 +18,15 @@ import {
   markRaceAsCompleted,
   getNextRace,
   transitionToNextRace,
-  emitEvent,
+  //emitEvent,
   attachSocketIO,  
 } from '../models/raceSessions.js';
-
+ */
 let ioInstance = null; // socket.IO instance
-/* function attachSocketIO(io) {// attach Socket.IO instance
+ function attachSocketIO(io) {// attach Socket.IO instance
   ioInstance = io;
 }
-   */
+   
 
 function createRaceControlRouter(devMode) {
   const router = express.Router();
@@ -129,17 +129,6 @@ router.post('/changeMode', (req, res) => {
   res.json({ message: `Race mode updated to ${mode}. `, currentRace});
 });
 
-socket.on('changeRaceMode', (mode) => {
-  //const result = updateRaceMode(mode); 
-  //if (currentRace) {
-    //currentRace.mode = mode; 
-    if (result.error) {
-      socket.emit('error', { message: result.error });
-    } else {
-    console.log(`Changing RaceMode from client, to: ${mode}`);
-    io.emit("raceModeUpdate", { mode });  //raceModeUpdate         
-     }
-  });    
 
 
 
