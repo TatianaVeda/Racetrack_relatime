@@ -2,7 +2,7 @@
 import express from 'express';
 import { accessControl } from '../middleware/accessControl.js';
 import { startRaceTimer, stopRaceTimer, getTimer } from '../utils/timers.js';
-import lapCompleted from '../models/lapLineTracker.js';
+import { lapCompleted } from '../models/lapLineTracker.js';
 import {
   setCurrentRace,
   updateRaceMode,

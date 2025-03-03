@@ -92,6 +92,15 @@ function addLap(raceId, driver, car, lapTime) {
     return lapEntry;
 }
 
+function lapCompleted(io, raceId, driver, lapTime) {
+    const car = 'defaultCar'; // Replace with actual car identification logic if available
+    const result = addLap(raceId, driver, car, lapTime);
+    if (!result.error && io) {
+        io.emit('lapCompleted', result);
+    }
+    return result;
+}
+
 function getLapsForRace(raceId) {
     loadLaps();
     return laps.filter((lap) => lap.raceId === raceId);
@@ -114,4 +123,5 @@ export {
     resetLapsForRace,
     attachSocketIO,
     updateLeaderboard,
+    lapCompleted,
 };

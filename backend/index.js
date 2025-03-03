@@ -22,7 +22,7 @@ console.log('Backend RACE_CONTROL_KEY:', process.env.RACE_CONTROL_KEY);
 console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
 
 import { accessControl } from './src/middleware/accessControl.js';
-import { lapCompleted } from './src/sockets/raceControl.js';
+import { lapCompleted } from './src/models/lapLineTracker.js';
 import { loadRaceSessions, raceSessions } from './src/models/raceSessions.js';
 import { getLeaderboard } from "./src/models/leaderboard.js";
 
