@@ -1,8 +1,7 @@
 //backend/src/sockets/raceControl.js
 
 import { getLapsForRace, addLap } from "../models/lapLineTracker.js";
-import _default from "../models/leaderboard.js";
-const { updateLeaderboard, getLeaderboard } = _default; 
+import { updateLeaderboard, getLeaderboard } from "../models/leaderboard.js";
 
 function lapCompleted(io, raceId, driver, car, lapTime) { // handle a completed lap
     console.log("Processing lapCompleted:", { raceId, driver, car, lapTime });
