@@ -64,16 +64,22 @@ console.log('Backend DEV_MODE:', devMode);
 // console.log('Backend LAP_LINE_TRACKER_KEY:', process.env.LAP_LINE_TRACKER_KEY);
 
 //app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
-app.use("/front-desk", accessControl(frontDeskKey), frontDeskRoutes);
+app.use("/api/front-desk", accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/leaderboard', leaderboardRoutes);
 app.use('/next-race', getNextRace);
-app.use('/race-control', accessControl(raceControlKey), createRaceControlRouter(devMode));
-app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
+app.use('/api/race-control', accessControl(raceControlKey), createRaceControlRouter(devMode));
+app.use('/api/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/race-flag', updateRaceMode);
 
-app.use(express.static(path.join(__dirname, "../../frontend/build")));
+const frontendPath = path.join(__dirname, "../../frontend/build");
+app.use(express.static(frontendPath));
+
+app.get("/api/test", (req, res) => { //test route, it's recommended to keep backend API routes under /api to avoid conflicts with frontend routes.
+  res.json({ message: "API is working!" });
+});
+
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "../../frontend/build/index.html"));
+  res.sendFile(path.join(frontendPath, "index.html"));
 });
 
 const PORT = process.env.PORT || 5000;

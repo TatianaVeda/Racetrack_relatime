@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import socket from '../config/socket';
+import socket from '../config/socket.js';
 const API_URL = process.env.REACT_APP_URL || "http://localhost:5000";
 
 function useRaceUpdates() { 
