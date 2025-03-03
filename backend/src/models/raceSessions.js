@@ -225,7 +225,7 @@ function updateRaceMode(mode) {
   if (!validModes.includes(mode)) return { error: 'Invalid race mode.' }; // if the mode is not valid
 
   currentRace.mode = mode; 
-  emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
+  //emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
   return currentRace; 
 }
 

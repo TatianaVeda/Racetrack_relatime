@@ -18,6 +18,7 @@ import {
   markRaceAsCompleted,
   getNextRace,
   transitionToNextRace,
+  emitEvent,
   attachSocketIO,  
 } from '../models/raceSessions.js';
 
@@ -84,7 +85,7 @@ function createRaceControlRouter(devMode) {
   const result = updateRaceMode(mode);
   if (result.error) return res.status(400).json({ error: result.error });
 
-  if (ioInstance) io.emit('raceModeUpdate', { mode }); // Notify clients
+  //if (ioInstance) io.emit('raceModeUpdate', { mode }); // Notify clients
   res.json({ message: `Race mode updated to ${mode}.`, currentRace: result });
 });
 
@@ -127,6 +128,20 @@ router.post('/changeMode', (req, res) => {
   if (ioInstance) ioInstance.emit('raceModeUpdate', { mode }); // send update to frontend
   res.json({ message: `Race mode updated to ${mode}. `, currentRace});
 });
+
+socket.on('changeRaceMode', (mode) => {
+  //const result = updateRaceMode(mode); 
+  //if (currentRace) {
+    //currentRace.mode = mode; 
+    if (result.error) {
+      socket.emit('error', { message: result.error });
+    } else {
+    console.log(`Changing RaceMode from client, to: ${mode}`);
+    io.emit("raceModeUpdate", { mode });  //raceModeUpdate         
+     }
+  });    
+
+
 
 router.post('/stop', (req, res) => { 
   stopTimer(); 

@@ -10,7 +10,7 @@ import useTimer from '../hooks/useTimer';
 import '../index.css';
 //const socket = io(process.env.REACT_APP_API_URL);//connect to server
 const Leaderboard = () => {
-  //const { raceTime, formattedRaceTime, isRaceRunning } = useTimer();
+  const { raceTime, formattedRaceTime, isRaceRunning } = useTimer();
   const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
   const [flagMode, setFlagMode] = useState([]);
@@ -35,9 +35,9 @@ const Leaderboard = () => {
       setDrivers(sortedDrivers);
     }); 
 
-   /*  socket.on('timerUpdate', (time) => {
+      socket.on('timerUpdate', (time) => {
       setRemainingTime(time);
-    }); */
+    }); 
 
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode);
@@ -46,7 +46,7 @@ const Leaderboard = () => {
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
       socket.off('leaderboardUpdate');
-      //socket.off('timerUpdate');
+      socket.off('timerUpdate');
       socket.off('raceModeUpdate');
     };
   }, []);
@@ -54,7 +54,7 @@ const Leaderboard = () => {
 
     //define flag color depending on mode
   const getFlagStyle = (mode) => {
-    switch (mode) {
+    switch (flagMode) {
      case 'Safe':
        return { backgroundColor: 'green' };
      case 'Hazard':

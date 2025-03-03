@@ -8,16 +8,16 @@ import axios from 'axios';
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState([]);
-  const [flagMode, setFlagMode] = useState (null); // (null)
+  const [flagMode, setFlagMode] = useState ([]); // (null)
   const [currentRace, setCurrentRace] = useState(null);
   const [nextRace, setNextRace] = useState(null);
 
   useEffect(() => { // subscribe to socket events
     console.log("Initial races value:", races);
-
-    
+/* 
     axios.get(`${process.env.REACT_APP_API_URL}/race-control`, { //process.env.REACT_APP_API_URL +`/race-control`, {
-      headers: { "x-access-key": process.env.REACT_APP_RACE_CONTROL_KEY,
+      headers: { 
+        'x-access-key': process.env.REACT_APP_RACE_CONTROL_KEY,
         'Content-Type': 'application/json',
        }
     })
@@ -27,11 +27,11 @@ function useRaceUpdates() {
       setRaces(Array.isArray(fetchedRaces) ? fetchedRaces : []);
     })
     .catch(error => console.error("Error fetching race data:", error));
-    setRaces([races]);
+    setRaces([]); */
   
-    if (!socket.connected) {
+    /* if (!socket.connected) {
       socket.connect();
-    }; 
+    };  */
     
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
@@ -42,7 +42,6 @@ function useRaceUpdates() {
         prev.map((race) => (race.id === updatedRace.id ? updatedRace : race))
       );
     });
-
 
     socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
@@ -73,7 +72,7 @@ function useRaceUpdates() {
       socket.off('nextRaceActivated');
       //socket.disconnect();
     };
-  }, []);
+  }, [races, flagMode, currentRace, nextRace]);
 
   console.log("Current races value:", races);
   

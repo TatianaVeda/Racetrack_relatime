@@ -104,7 +104,7 @@ app.use('/next-race', getNextRace);
 });  */
 app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
-//app.use('/race-flag', updateRaceMode);//changeRaceModeupdateRaceMode
+app.use('/race-flag',changeRaceMode );//updateRaceModeupdateRaceMode
 
 app.use(express.static(path.join(__dirname, '../frontend/public')));
 
@@ -178,7 +178,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('changeRaceMode', (mode) => {
-    const result = updateRaceMode(mode); 
+    //const result = updateRaceMode(mode); 
     //if (currentRace) {
       //currentRace.mode = mode; 
       if (result.error) {

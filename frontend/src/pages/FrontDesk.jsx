@@ -35,8 +35,8 @@ const FrontDesk = () => {
         'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY  },
       })
       .then((response) => {
-        setRaces(response.data.races || []); // saving race data to state
-        // setRaces((prev) => [...prev, response.data.newSession]); // adding new race to the lis
+        //setRaces(response.data.races || []); // saving race data to state
+         setRaces((prev) => [...prev, response.data.newSession]); // adding new race to the lis
       }) 
       .catch((error) => console.error('Error fetching races data:', error));
   }, []); 
@@ -88,9 +88,9 @@ const FrontDesk = () => {
           "Content-Type": "application/json",
          },
       })      
-      .then((response)=> {//
+      .then(()=> {//response
         setSessionName('');
-        setRaces((prev) => [...prev, response.data.newSession]); // adding new race to the list
+       // setRaces((prev) => [...prev, response.data.newSession]); // adding new race to the list
         //setAssignments([]);
         //addRaceSession();
        })
@@ -180,12 +180,12 @@ const FrontDesk = () => {
           'Content-Type': 'application/json',         
         },
       })
-      . then(() => { //response
-       /*  setRaces(
+      . then((response) => { //
+         setRaces(
           races.map((race) =>
             race.id === raceId ? response.data.race : race
           )
-        ); */
+        ); 
         setAssignments([]);
         setEditCarNumber();
         setEditDriver();
