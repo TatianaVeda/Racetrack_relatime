@@ -27,7 +27,7 @@ const FrontDesk = () => {
         },
       })
       .then((response) => {
-        setRaces(response.data.races); // saving race data to state
+        setRaces(response.data.races || []); // saving race data to state
       })
       .catch((error) => {
         console.error('Error fetching race data:', error);
@@ -176,7 +176,7 @@ const FrontDesk = () => {
   };
 
   // Filtering kist of races: not to display active races (currentRace or nextRace)
-  const upcomingRaces = races.filter((race) => {
+  const upcomingRaces = (races || []).filter((race) => {
     if (currentRace && race.id === currentRace.id) return false;
     if (nextRace && race.id === nextRace.id) return false;
     return true;

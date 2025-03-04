@@ -68,7 +68,12 @@ app.use('/race-control', accessControl(raceControlKey), raceControlRoutes);
 app.use('/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/race-flag', updateRaceMode);
 
-app.use(express.static(path.join(__dirname, '../frontend/public'))); // serve static files
+app.use(express.static(path.join(__dirname, '../frontend/build')));
+
+// Serve React app for all unknown routes
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../frontend/build', 'index.html'));
+});
 
 io.on('connection', (socket) => { // test real-time communication
   console.log('Client connected:', socket.id);
