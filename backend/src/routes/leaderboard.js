@@ -1,8 +1,8 @@
 //backend/src/routes/leaderboard.js
 
-const express = require('express');
-const { resetLeaderboard, addLap, getLeaderboard } = require('../models/leaderboard').default;
-
+import { Router } from 'express';
+import { resetLeaderboard, getLeaderboard } from '../models/leaderboard.js';
+import { addLap } from '../models/lapLineTracker.js';
 /* 
 function getLeaderboard() {
   return leaderboard.map((item) => ({
@@ -12,7 +12,7 @@ function getLeaderboard() {
   }));
 }*/
  
-const router = express.Router();
+const router = Router();
 router.post('/reset', (req, res) => {
   resetLeaderboard();
   res.json({ message: 'Leaderboard has been reset.' });
@@ -34,5 +34,5 @@ router.get('/', (req, res) => {
   res.json({ message: 'Leaderboard fetched successfully.', leaderboard });
 });
 
-module.exports = router;
+export default router;
 
