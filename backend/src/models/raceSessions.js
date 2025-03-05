@@ -3,6 +3,12 @@
 /*manage race session data,
 adding, editing, deleting, retrieving sessions */
 
+import { fileURLToPath } from 'url';
+import path from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 import { existsSync, readFileSync, writeFileSync } from 'fs'; 
 import { resolve } from 'path';
 const raceSessionsFile = resolve(__dirname, '../../data/raceSessions.json'); 
