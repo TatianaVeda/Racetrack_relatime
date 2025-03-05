@@ -19,7 +19,6 @@ const HomePage = () => {
   };
 
   const renderAccessPrompt = (page) => {
-    console.log("Setting endpoint:", page);
     setSelectedPage(page); // Set selected page to be accessed
     setAccessGranted(false); // Reset access state
   };
@@ -55,9 +54,9 @@ const HomePage = () => {
         <h1>Welcome to the Race Management App!</h1>
         <nav>
           <ul>
-            <li><button onClick={() => renderAccessPrompt('/api/front-desk')}>Front Desk</button></li>
-            <li><button onClick={() => renderAccessPrompt('/api/race-control')}>Race Control</button></li>
-            <li><button onClick={() => renderAccessPrompt('/api/lap-line-tracker')}>Lap Line Tracker</button></li>
+            <li><button onClick={() => renderAccessPrompt('/front-desk')}>Front Desk</button></li>
+            <li><button onClick={() => renderAccessPrompt('/race-control')}>Race Control</button></li>
+            <li><button onClick={() => renderAccessPrompt('/lap-line-tracker')}>Lap Line Tracker</button></li>
             <li><Link to="/leader-board">Leaderboard</Link></li>
             <li><Link to="/next-race">Next Race</Link></li>
             <li><Link to="/race-countdown">Race Countdown</Link></li>
