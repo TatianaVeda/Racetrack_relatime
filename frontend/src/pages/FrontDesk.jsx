@@ -6,7 +6,7 @@ import useRaceUpdates from '../hooks/useRaceUpdates';
 import AccessKeyPrompt from "../components/AccessKeyPrompt";
 import socket from '../config/socket';
 
-const API_URL = process.env.API_URL || "http://localhost:5000";
+const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
@@ -24,47 +24,40 @@ const FrontDesk = () => {
   console.log("Front Desk Key (state):", accessKey);
   console.log("API URL:", API_URL);
 
-  if (accessKey) {
-    console.log("Front Desk Key:", accessKey?.trim() || "Undefined key");
-  } else {
-    console.warn("Warning: Access key is undefined.");
+  if (!accessKey) {    
+    console.warn("No stored access key. User might need to enter it.");
   }
   
-  // if (!accessKey) {
-  //   return (
-  //     <AccessKeyPrompt
-  //       endpoint="front-desk"
-  //       onAccessGranted={(key) => {
-  //         setHasAccess(true);
-  //         setAccessKey(key);
-  //         localStorage.setItem("accessKey", key);
-  //       }}
-  //     />
-  //   );
-  // }
-  
   useEffect(() => {
-    if (!accessKey || accessKey.trim() === "") {
-      console.warn("No access key found in localStorage. Skipping API call.");
+    const storedKey = localStorage.getItem("accessKey") || "";
+    console.log("Fetching race data with key:", storedKey);
+  
+    if (!storedKey) {
+      console.warn("No access key found, skipping API call.");
       return;
     }
+    
+    const headers = {
+      'Content-Type': 'application/json',
+      'x-access-key': localStorage.getItem("accessKey") || "",
+    };
+    console.log("Request Headers:", headers);
 
-    console.log("Fetching race data with key:", accessKey);
-  
     axios
-      .get(`${API_URL}/front-desk`, {
+      .get(`${API_URL}/api/front-desk`, {
         headers: {
           'Content-Type': 'application/json',
           'x-access-key': localStorage.getItem("accessKey") || "",
         },
       })
       .then((response) => {
-        setRaces(response.data.races);
+        console.log("Races data received:", response.data);
+        setRaces(response.data.races || []);
       })
       .catch((error) => {
         console.error('Error fetching race data:', error);
       });
-  }, [accessKey]);
+  }, [accessKey]); 
   
   // Sync liveRaces with local races
   useEffect(() => {
@@ -80,9 +73,9 @@ const FrontDesk = () => {
   }, []);
 
   const handleSetAccessKey = (key) => {
+    console.log("New Access Key Set:", key);
     localStorage.setItem("accessKey", key);
     setAccessKey(key);
-    console.log("New Access Key Set:", key);
   };
 
   // adding a new race
@@ -110,7 +103,7 @@ const FrontDesk = () => {
     };    
 
     axios
-      .post(`${API_URL}/front-desk/add`, newRace, {
+      .post(`${API_URL}/api/front-desk/add`, newRace, {
           headers: {
             'Content-Type': 'application/json',
             'x-access-key': accessKey,
@@ -130,7 +123,7 @@ const FrontDesk = () => {
   // deleting a race
   const handleDeleteRace = (id) => {
     axios
-      .delete(`${API_URL}/front-desk/${id}`, {
+      .delete(`${API_URL}/api/front-desk/${id}`, {
         headers: {
            'x-access-key': accessKey 
           },
@@ -169,7 +162,7 @@ const FrontDesk = () => {
       }
     }
     axios
-      .put(process.env.REACT_APP_URL + `/front-desk/${id}`, updatedData, {
+      .put(process.env.REACT_APP_URL + `/api/front-desk/${id}`, updatedData, {
         headers: {
           'x-access-key': accessKey.trim() || "",
           'Content-Type': 'application/json',
@@ -201,7 +194,7 @@ const FrontDesk = () => {
     const payload = { raceId, assignments: assignmentsArray };
 
     axios
-    .put(process.env.REACT_APP_URL + '/front-desk/assign-cars', payload, {
+    .put(process.env.REACT_APP_URL + '/api/front-desk/assign-cars', payload, {
         headers: {
           'Content-Type': 'application/json',
           'x-access-key': accessKey.trim(),
@@ -230,7 +223,7 @@ const FrontDesk = () => {
   return (
     <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
       {!accessKey ? (
-        <AccessKeyPrompt onAccessGranted={handleSetAccessKey} endpoint="front-desk" />
+        <AccessKeyPrompt onAccessGranted={handleSetAccessKey} endpoint="/api/front-desk" />
       ) : (
         <>
     <h1>Front Desk - Race Management</h1>

@@ -6,25 +6,27 @@ import { Navigate } from "react-router-dom";
 import AccessKeyPrompt from "./AccessKeyPrompt";
 
 const ProtectedRoute = ({ element: Component, endpoint }) => {
-  const storedKey = localStorage.getItem("accessKey") || "";
-  console.log("Stored Access Key:", storedKey);
-  
-  if (!storedKey) {
-    return <Navigate to="/access-prompt" replace />;
-  }
+  const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
   const [accessGranted, setAccessGranted] = useState(false);
 
   useEffect(() => {
-    if (localStorage.getItem("accessKey")) {
+    const storedKey = localStorage.getItem("accessKey");
+    console.log("🔹 Stored Access Key:", storedKey);
+
+    if (storedKey) {
+      setAccessKey(storedKey);
       setAccessGranted(true);
+    } else {
+      console.warn("No stored access key. Redirecting...");
+      setAccessGranted(false);
     }
   }, []);
 
-  if (accessGranted) {
-    return React.createElement(Component);
+  if (!accessGranted) {
+    return <AccessKeyPrompt endpoint={endpoint} onAccessGranted={setAccessGranted} />;
   }
 
-  return <AccessKeyPrompt endpoint={endpoint} onAccessGranted={() => setAccessGranted(true)} />;
+  return <Component />;
 };
 
 ProtectedRoute.propTypes = {
