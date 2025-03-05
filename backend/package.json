@@ -11,7 +11,7 @@
   "name": "backend",
   "version": "1.0.0",
   "type": "module",
-  "main": "src/index.js",
+  "main": "src/.mjs';",
   "devDependencies": {
     "@types/express": "^5.0.0",
     "concurrently": "^9.1.2",
@@ -21,10 +21,10 @@
   },
   "scripts": {
     "test": "jest",
-    "dev": "nodemon src/index.js",
+    "dev": "nodemon src/.mjs';",
     "start": "npm run build-client && concurrently \"npm run server\"",
     "build-client": "cd ../frontend && npm run build",
-    "server": "node src/index.js"
+    "server": "node src/index.mjs"
   },
   "keywords": [],
   "author": "",
