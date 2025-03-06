@@ -132,6 +132,7 @@ io.on('connection', (socket) => { // test real-time communication
   socket.on('stop-timer', (socket) => {
     console.log("Received stop-timer event");
     stopRaceTimer(io);
+    stopLapTimer(io);
   });
 
   socket.on('start-timer', (raceDuration) => {

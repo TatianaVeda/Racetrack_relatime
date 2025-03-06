@@ -13,6 +13,8 @@ const lapsFilePath = resolve(__dirname, '../../data/laps.json');
 const laps = []; // store lap times
 import { resetLeaderboard } from "./leaderboard.js";  
 
+let ioInstance = null; 
+
 function attachSocketIO(io) {
     ioInstance = io;
 }

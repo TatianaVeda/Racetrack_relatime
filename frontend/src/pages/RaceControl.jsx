@@ -139,7 +139,7 @@ const RaceControl = () => {
             <p>Current Race Mode: {flagMode}</p> {/* currentMode */}
             <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
             <strong>Race Timer: {formattedRaceTime}</strong>
-           
+            <br></br>
             {/* current race info */}
             {currentRace && (
                 <div>
