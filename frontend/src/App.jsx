@@ -1,3 +1,5 @@
+//frontend/src/App.jsx
+
 import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import HomePage from "./pages/HomePage";
@@ -25,9 +27,9 @@ function App() {
           <Route path="/next-race" element={<NextRace />} />
           <Route path="/race-countdown" element={<RaceCountdown />} />
           <Route path="/race-flag" element={<RaceFlag />} />
-          <Route path="/api/front-desk" element={<ProtectedRoute><FrontDesk /></ProtectedRoute>} />
-          <Route path="/race-control" element={<ProtectedRoute><RaceControl /></ProtectedRoute>} />
-          <Route path="/lap-line-tracker" element={<ProtectedRoute><LapLineTracker /></ProtectedRoute>} />
+          <Route path="/api/front-desk" element={<ProtectedRoute Component={FrontDesk} endpoint="/api/front-desk" />} />
+          <Route path="/api/race-control" element={<ProtectedRoute Component={RaceControl} endpoint="/api/race-control" />} />
+          <Route path="/api/lap-line-tracker" element={<ProtectedRoute Component={LapLineTracker} endpoint="/api/lap-line-tracker" />} />
         </Routes>
       </div>
     </Router>
