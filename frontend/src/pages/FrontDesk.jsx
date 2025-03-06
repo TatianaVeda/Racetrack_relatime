@@ -7,7 +7,7 @@ import socket from "../config/socket.mjs";
 
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-  const { races, flagMode, currentRace, nextRace, addRace } = useRaceUpdates();
+  const { races, flagMode, currentRace, nextRace, addRace, deleteRace, editRace } = useRaceUpdates();
   const [sessionName, setSessionName] = useState('');
   const [drivers, setDrivers] = useState('');
   const [editingSessionId, setEditingSessionId] = useState(null);
@@ -51,14 +51,13 @@ const FrontDesk = () => {
       alert("Access denied: No key provided.");
       return;
     }
-
-    socket.emit("deleteRace", { id, accessKey });
-
-    setRaces(prevRaces => prevRaces.filter(race => race.id !== id)); // Remove race locally
-};
+    
+    console.log("Emitting deleteRace event for ID:", id);
+    deleteRace(id);
+  };  
 
   const handleEditRace = (race) => {
-    if (currentRace && race.id === currentRace.id) return; // Editing forbidden if race is active
+    if (currentRace && race.id === currentRace.id) return;
     setEditingSessionId(race.id);
     setEditSessionName(race.sessionName);
     setEditDrivers(race.drivers.map(driver => driver.name).join(', '));
@@ -69,33 +68,17 @@ const FrontDesk = () => {
       alert("Access denied: No key provided.");
       return;
     }
-
+  
     const updatedData = {
-        sessionName: editSessionName,
-        drivers: editDrivers.split(',').map(d => d.trim()),
+      sessionName: editSessionName,
+      drivers: editDrivers.split(",").map(d => d.trim()),
     };
-
-    if (updatedData.sessionName.length > 25) {
-        alert('Session name must be 25 characters or less.');
-        return;
-    }
-    for (let driver of updatedData.drivers) {
-        if (driver.length > 25) {
-            alert('Driver names must be 25 characters or less.');
-            return;
-        }
-    }
-
-    socket.emit("editRace", { id, updatedData, accessKey });
-
-    // setRaces(prevRaces =>
-    //     prevRaces.map(race =>
-    //         race.id === id ? { ...race, ...updatedData } : race
-    //     )
-    // );
-
+  
+    console.log("Emitting editRace event:", { id, updatedData });
+    editRace(id, updatedData);
+  
     setEditingSessionId(null);
-  };
+  };  
 
   const handleAssignCars = (raceId) => {
     if (!accessKey) {
@@ -131,6 +114,8 @@ const FrontDesk = () => {
                   <li key={race.id} style={{ marginBottom: '10px', border: '1px solid #ccc', padding: '10px' }}>
                     <strong>{race.sessionName}</strong> - {race.drivers.map((d) => d.name).join(", ")}
                     <p>Drivers: {race.drivers.map(driver => driver.name).join(', ')}</p>
+                    <button onClick={() => handleEditRace(race)}>Edit</button>
+                    <button onClick={() => handleDeleteRace(race.id)}>Delete</button>
                   </li>
                 ))}
               </ul>

@@ -1,3 +1,5 @@
+//backend/src/sockets/socketServer.mjs
+
 import { Server } from 'socket.io';
 
 let ioInstance = null;
@@ -16,10 +18,15 @@ export function initSocket(server) {
       console.log(`Client connected: ${socket.id}`);
 
       
-      socket.emit("initialRaceData", raceData);
+      socket.emit("initialRaceData", {
+        races: raceData,
+        flagMode,
+        currentRace,
+        nextRace
+      });    
 
       socket.on("addRace", (newRace) => {
-        newRace.id = Date.now(); // Generate a unique ID
+        newRace.id = Date.now();
         raceData.push(newRace);
         ioInstance.emit("raceAdded", newRace);
       });
@@ -30,11 +37,18 @@ export function initSocket(server) {
       });
 
       socket.on("editRace", ({ id, updatedData }) => {
-        raceData = raceData.map((race) =>
-          race.id === id ? { ...race, ...updatedData } : race
-        );
-        ioInstance.emit("raceUpdated", { id, ...updatedData });
-      });
+        console.log("Received editRace event with data:", id, updatedData);
+    
+        const raceIndex = raceData.findIndex((race) => race.id === id);
+        if (raceIndex === -1) {
+            console.error("Error: Race ID not found");
+            return;
+        }
+    
+        raceData[raceIndex] = { ...raceData[raceIndex], ...updatedData };
+    
+        ioInstance.emit("raceUpdated", raceData[raceIndex]);
+      });        
 
       socket.on("assignCars", ({ raceId, assignments }) => {
         raceData = raceData.map((race) =>
