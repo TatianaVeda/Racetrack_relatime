@@ -91,18 +91,17 @@ export function deleteRaceSession(id) {
 }
 
 export function editRaceSession(id, updates) {
-  console.log("🛠 Editing race session:", id, updates);
+  console.log("Editing race session:", id, updates);
   
-  // 🔥 Load race sessions once if memory is empty 🔥
   if (raceSessions.length === 0) {
-    console.warn("⚠️ raceSessions is empty. Reloading...");
+    console.warn("raceSessions is empty. Reloading...");
     raceSessions = loadRaceSessions();
   }
 
   const session = raceSessions.find((session) => Number(session.id) === Number(id));
 
   if (!session) {
-    console.error(`❌ Race session ${id} not found`);
+    console.error(`Race session ${id} not found`);
     return { error: `Race session ${id} not found` };
   }
 
@@ -118,7 +117,7 @@ export function editRaceSession(id, updates) {
   saveRaceSessions();
   emitEvent('raceUpdated', session);
 
-  console.log("✅ Successfully updated race session:", session);
+  console.log("Successfully updated race session:", session);
   return session;
 }
 
