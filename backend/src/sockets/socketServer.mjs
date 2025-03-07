@@ -1,6 +1,7 @@
 //backend/src/sockets/socketServer.mjs
 
 import { Server } from 'socket.io';
+import { loadRaceSessions, getAllRaceSessions } from '../models/raceSessions.mjs';
 
 let ioInstance = null;
 let raceData = [];
@@ -14,9 +15,11 @@ export function initSocket(server) {
       cors: { origin: "*", methods: ["GET", "POST"], credentials: true },
     });
 
+    raceData = getAllRaceSessions();
+    console.log("Loaded races into WebSocket memory:", raceData);
+
     ioInstance.on("connection", (socket) => {
       console.log(`Client connected: ${socket.id}`);
-
       
       socket.emit("initialRaceData", {
         races: raceData,
@@ -38,18 +41,28 @@ export function initSocket(server) {
 
       socket.on("editRace", ({ id, updatedData }) => {
         console.log("Received editRace event with data:", id, updatedData);
-    
-        const raceIndex = raceData.findIndex((race) => race.id === id);
-        if (raceIndex === -1) {
-            console.error("Error: Race ID not found");
-            return;
-        }
-    
-        raceData[raceIndex] = { ...raceData[raceIndex], ...updatedData };
-    
-        ioInstance.emit("raceUpdated", raceData[raceIndex]);
-      });        
 
+        id = Number(id);
+        console.log("Current raceData before edit:", raceData);
+
+        const raceIndex = raceData.findIndex((race) => race.id === id);
+        console.log("Searching for ID:", id, "Found Index:", raceIndex);
+
+        if (raceIndex === -1) {
+          console.error("Error: Race ID not found");
+          return;
+        }
+
+        updatedData.drivers = updatedData.drivers.map(driver =>
+          typeof driver === "string" ? { name: driver } : driver
+        );
+
+        raceData[raceIndex] = { ...raceData[raceIndex], ...updatedData };
+        ioInstance.emit("raceUpdated", raceData[raceIndex]);
+
+        console.log("Race successfully updated:", raceData[raceIndex]);
+      });
+    
       socket.on("assignCars", ({ raceId, assignments }) => {
         raceData = raceData.map((race) =>
           race.id === raceId ? { ...race, assignments } : race
@@ -88,6 +101,7 @@ export function initSocket(server) {
 export function getSocketInstance() {
   if (!ioInstance) {
     console.error("WebSocket instance is not initialized.");
+    return null;
   }
   return ioInstance;
 }

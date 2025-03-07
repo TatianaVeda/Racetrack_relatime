@@ -91,23 +91,34 @@ export function deleteRaceSession(id) {
 }
 
 export function editRaceSession(id, updates) {
-  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reload race sessions from file
+  console.log("🛠 Editing race session:", id, updates);
+  
+  // 🔥 Load race sessions once if memory is empty 🔥
+  if (raceSessions.length === 0) {
+    console.warn("⚠️ raceSessions is empty. Reloading...");
+    raceSessions = loadRaceSessions();
+  }
 
-  const session = raceSessions.find((session) => session.id === id); // find the session by ID
+  const session = raceSessions.find((session) => Number(session.id) === Number(id));
 
-  if (!session) return  { error: `Race session ${id} not found` };
+  if (!session) {
+    console.error(`❌ Race session ${id} not found`);
+    return { error: `Race session ${id} not found` };
+  }
 
-  if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
+  if (['active', 'completed'].includes(session.status)) {
     return { error: `Race session ${id} cannot be edited as it is ${session.status}.` };
   }
-  
-  if (updates.drivers) { // if the drivers are being updated
-    validateUniqueDriverNames(updates.drivers); // validate the unique driver names
+
+  if (updates.drivers) {
+    validateUniqueDriverNames(updates.drivers);
   }
 
-  Object.assign(session, updates); // merge updates into the session
-  emitEvent('nextRaceUpdate', session);
+  Object.assign(session, updates);
   saveRaceSessions();
+  emitEvent('raceUpdated', session);
+
+  console.log("✅ Successfully updated race session:", session);
   return session;
 }
 

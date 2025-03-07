@@ -4,10 +4,20 @@ import { useEffect, useState } from 'react';
 import socket from "../config/socket.mjs"; 
 
 function useRaceUpdates() { 
-  const [races, setRaces] = useState([]);
-  const [flagMode, setFlagMode] = useState(null);
-  const [currentRace, setCurrentRace] = useState(null);
-  const [nextRace, setNextRace] = useState(null);
+  const [races, setRaces] = useState(() => {
+    const storedRaces = localStorage.getItem("races");
+    return storedRaces ? JSON.parse(storedRaces) : [];
+  });
+
+  const [flagMode, setFlagMode] = useState(() => localStorage.getItem("flagMode") || null);
+  const [currentRace, setCurrentRace] = useState(() => {
+    const storedCurrentRace = localStorage.getItem("currentRace");
+    return storedCurrentRace ? JSON.parse(storedCurrentRace) : null;
+  });
+  const [nextRace, setNextRace] = useState(() => {
+    const storedNextRace = localStorage.getItem("nextRace");
+    return storedNextRace ? JSON.parse(storedNextRace) : null;
+  });
   
   useEffect(() => {
     if (!socket.connected) {
@@ -28,18 +38,18 @@ function useRaceUpdates() {
       setRaces((prev) => [...prev, race]);
     });
 
-    socket.on("raceUpdated", (updatedRace) => {
-      if (!updatedRace || !updatedRace.id) {
-        console.error("Received invalid race update:", updatedRace);
-        return;
-      }
+    socket.on('raceUpdated', (updatedRace) => {
+      console.log("Received raceUpdated event:", updatedRace);
     
-      console.log("Updating race:", updatedRace);
-      setRaces((prev) =>
-        prev.map((race) => (race.id === updatedRace.id ? updatedRace : race))
-      );
-    });                  
-
+      setRaces((prevRaces) => {
+        const updatedList = prevRaces.map((race) =>
+          race.id === updatedRace.id ? updatedRace : race
+        );
+        console.log("Updated Races List:", updatedList);
+        return updatedList;
+      });
+    });            
+    
     socket.on("raceModeUpdate", ({ mode }) => {
       if (!mode) {
         console.error("Received undefined flag mode");
@@ -47,8 +57,14 @@ function useRaceUpdates() {
       }
     
       console.log("Updating Flag Mode:", mode);
-      setFlagMode((prevMode) => (prevMode === mode ? prevMode : mode));
-    });                  
+      setFlagMode((prevMode) => {
+        if (prevMode !== mode) {
+          console.log("Flag Mode Updated in State:", mode);
+          return mode;
+        }
+        return prevMode;
+      });
+    });    
 
     socket.on("raceDeleted", ({ id }) => {
       setRaces((prev) => prev.filter((race) => race.id !== id));

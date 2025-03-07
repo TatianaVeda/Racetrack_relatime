@@ -140,7 +140,7 @@ const RaceControl = () => {
                     height: '30px', 
                      ...getFlagStyle(flagMode) 
                 }}></div>
-            <p>Current Race Mode: {flagMode}</p> {/* currentMode */}
+            <h2>Current Race Mode: {flagMode || "Unknown"}</h2>
             <p>Race Timer: {timer} seconds</p>
            
             {/* current race info */}

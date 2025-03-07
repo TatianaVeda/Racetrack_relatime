@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import useRaceUpdates from '../hooks/useRaceUpdates.mjs';
-import AccessKeyPrompt from "../components/AccessKeyPrompt.jsx";
-import socket from "../config/socket.mjs";
+import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
+import socket from '../config/socket.mjs';
 
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
@@ -11,8 +11,8 @@ const FrontDesk = () => {
   const [sessionName, setSessionName] = useState('');
   const [drivers, setDrivers] = useState('');
   const [editingSessionId, setEditingSessionId] = useState(null);
-  const [editSessionName, setEditSessionName] = useState("");
-  const [editDrivers, setEditDrivers] = useState("");
+  const [editSessionName, setEditSessionName] = useState('');
+  const [editDrivers, setEditDrivers] = useState('');
   const [assignments, setAssignments] = useState({});
 
   console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
@@ -58,25 +58,39 @@ const FrontDesk = () => {
 
   const handleEditRace = (race) => {
     if (currentRace && race.id === currentRace.id) return;
+    console.log("Editing race:", race);
     setEditingSessionId(race.id);
     setEditSessionName(race.sessionName);
-    setEditDrivers(race.drivers.map(driver => driver.name).join(', '));
+    setEditDrivers(race.drivers.map(d => d.name).join(', '));
   };
-
-  const handleSaveEdit = (id) => {
-    if (!accessKey) {
-      alert("Access denied: No key provided.");
-      return;
-    }
   
+  const handleSaveEdit = (id) => {
     const updatedData = {
       sessionName: editSessionName,
-      drivers: editDrivers.split(",").map(d => d.trim()),
+      drivers: editDrivers.split(',').map((d) => d.trim()),
     };
   
-    console.log("Emitting editRace event:", { id, updatedData });
-    editRace(id, updatedData);
+    if (updatedData.sessionName.length > 25) {
+      alert('Session name must be 25 characters or less.');
+      return;
+    }
+    for (let driver of updatedData.drivers) {
+      if (driver.length > 25) {
+        alert('Driver names must be 25 characters or less.');
+        return;
+      }
+    }
   
+    console.log("Sending editRace event:", id, updatedData);
+    socket.emit("editRace", { id, updatedData });
+  
+    setEditingSessionId(null);
+    setEditSessionName('');
+    setEditDrivers('');
+  };
+  
+  const handleCancelEdit = () => {
+    console.log("Cancelling edit");
     setEditingSessionId(null);
   };  
 
@@ -103,7 +117,7 @@ const FrontDesk = () => {
       ) : (
         <>
           <h1>Front Desk - Race Management</h1>
-
+  
           <section style={{ marginBottom: '30px' }}>
             <h2>Upcoming Races</h2>
             {races.length === 0 ? (
@@ -112,16 +126,36 @@ const FrontDesk = () => {
               <ul>
                 {races.map((race) => (
                   <li key={race.id} style={{ marginBottom: '10px', border: '1px solid #ccc', padding: '10px' }}>
-                    <strong>{race.sessionName}</strong> - {race.drivers.map((d) => d.name).join(", ")}
-                    <p>Drivers: {race.drivers.map(driver => driver.name).join(', ')}</p>
-                    <button onClick={() => handleEditRace(race)}>Edit</button>
-                    <button onClick={() => handleDeleteRace(race.id)}>Delete</button>
+                    {editingSessionId === race.id ? (
+                      <div>
+                        <input
+                          type="text"
+                          value={editSessionName}
+                          onChange={(e) => setEditSessionName(e.target.value)}
+                          placeholder="Session Name"
+                        />
+                        <input
+                          type="text"
+                          value={editDrivers}
+                          onChange={(e) => setEditDrivers(e.target.value)}
+                          placeholder="Drivers (comma-separated)"
+                        />
+                        <button onClick={() => handleSaveEdit(race.id)}>Save</button>
+                        <button onClick={() => setEditingSessionId(null)}>Cancel</button>
+                      </div>
+                    ) : (
+                      <>
+                        <strong>{race.sessionName}</strong>
+                        <p>Drivers: {race.drivers.map(driver => driver.name).join(', ')}</p>
+                        <button onClick={() => handleEditRace(race)}>Edit</button>
+                        <button onClick={() => handleDeleteRace(race.id)}>Delete</button>
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>
             )}
-          </section>
-
+          </section>  
           <section style={{ marginBottom: '30px' }}>
             <h2>Add New Race</h2>
             <div>
@@ -144,14 +178,14 @@ const FrontDesk = () => {
               <button onClick={handleAddRace}>Add Race</button>
             </div>
           </section>
-
+  
           {nextRace && (
             <section style={{ border: '2px solid green', padding: '15px' }}>
               <h2>Next Race</h2>
               <p>Drivers and their assigned cars:</p>
               <ul>
-                {nextRace.drivers.map((driver, index) => (
-                  <li key={index}>{driver.name}</li>
+                {race.drivers.map((driver, index) => (
+                  <li key={index}>{driver.name ? driver.name : driver}</li>
                 ))}
               </ul>
               {flagMode === 'Finish' && (
@@ -164,7 +198,7 @@ const FrontDesk = () => {
         </>
       )}
     </div>
-  );
+  );  
 };
 
 export default FrontDesk;
