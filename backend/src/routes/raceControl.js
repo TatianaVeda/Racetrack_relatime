@@ -130,7 +130,7 @@ function createRaceControlRouter(devMode) {
     const { duration } = req.body || {};
     const raceDuration = devMode ? 60 : duration || 600;
 
-    startTimer(
+    startRaceTimer(
       raceDuration,
       (remainingTime) => {
         if (ioInstance) ioInstance.emit('timerUpdate', remainingTime);
