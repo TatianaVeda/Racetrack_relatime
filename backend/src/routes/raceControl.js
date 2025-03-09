@@ -91,14 +91,14 @@ function createRaceControlRouter(devMode) {
     
     startRaceTimer(
       raceDuration,
-      (remainingTime) => {
-        if (ioInstance) {
-          ioInstance.emit('timerUpdate', remainingTime);
-        }
-      },
-      () => {
-        if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
-      }
+      // (remainingTime) => {
+      //   if (ioInstance) {
+      //     ioInstance.emit('timerUpdate', remainingTime);
+      //   }
+      // },
+      // () => {
+      //   if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
+      // }
     );
 
     res.json({ message: 'Timer started', timer: raceDuration });
@@ -132,12 +132,12 @@ function createRaceControlRouter(devMode) {
 
     startRaceTimer(
       raceDuration,
-      (remainingTime) => {
-        if (ioInstance) ioInstance.emit('timerUpdate', remainingTime);
-      },
-      () => {
-        if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
-      }
+      // (remainingTime) => {
+      //   if (ioInstance) ioInstance.emit('timerUpdate', remainingTime);
+      // },
+      // () => {
+      //   if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
+      // }
     );
 
     currentRace.timer = raceDuration;
