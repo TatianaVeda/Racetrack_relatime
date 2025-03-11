@@ -118,10 +118,10 @@ function createRaceControlRouter(devMode) {
     res.json({ message: 'Timer stopped' });
   });
 
-  router.get('/timer', (req, res) => {
-    const timerValue = getTimer();
-    res.json({ message: 'Current timer value', timer: timerValue });
-  });
+  // router.get('/timer', (req, res) => {
+  //   const timerValue = getTimer();
+  //   res.json({ message: 'Current timer value', timer: timerValue });
+  // });
 
   router.post('/restart', (req, res) => {
     const currentRace = getCurrentRace();
