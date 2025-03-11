@@ -1,5 +1,12 @@
-{
+{ 
+  "name": "racetrack",
+  "version": "1.0.0",
+  "private": true,
+    "scripts": {
+    "start": "npm start --prefix backend"
+  },
   "dependencies": {
+    "concurrently": "^9.1.2",
     "socket.io": "^4.8.1"
   }
 }

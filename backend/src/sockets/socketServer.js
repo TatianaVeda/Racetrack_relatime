@@ -12,8 +12,8 @@ let nextRace = null;
 export function initSocket(server) {
   if (!ioInstance) {
     ioInstance = new Server(server, {
-      cors: { origin:  process.env.REACT_APP_API_URL || "*", 
-      methods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE'],
+      cors: { origin: 'http://localhost:3000',//|| process.env.REACT_APP_URL, 
+      methods: ['GET', 'PUT', 'POST', 'DELETE'],
       credentials: true,
      },
     });

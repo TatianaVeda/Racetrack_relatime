@@ -10,9 +10,9 @@
   },
   "name": "backend",
   "version": "1.0.0",
-  "main": "src/.js",
   "type": "module",
-  "devDependencies": {
+  "main": "src/.js",
+    "devDependencies": {
     "@types/express": "^5.0.0",
     "concurrently": "^9.1.2",
     "jest": "^29.7.0",
@@ -21,10 +21,12 @@
   },
   "scripts": {
     "test": "jest",
-    "dev": "nodemon src/.mjs';",
-    "start": "npm run build-client && concurrently \"npm run server\"",
+    "dev": "concurrently \"npm run dev-server\" \"npm run dev-client\"",
+    "dev-server": "nodemon src/.js",
+    "dev-client": "cd ../frontend && npm start",
+    "start": "NODE_ENV=production node src/index.js",
     "build-client": "cd ../frontend && npm run build",
-    "server": "node src/index.js"
+    "start-prod": "npm run build-client && node src/index.js"        
   },
   "keywords": [],
   "author": "",

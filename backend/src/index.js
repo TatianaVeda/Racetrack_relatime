@@ -4,6 +4,7 @@
 
 import dotenv from 'dotenv';
 dotenv.config({ path: path.resolve(process.cwd(), 'backend/.env') });
+console.log("Loaded environment variables:", process.env);
 //dotenv.config(); 
 //import 'dotenv/config';
 import path from 'path';
@@ -31,14 +32,13 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
 const app = express();
 const server = http.createServer(app);
 
 //Create WebSocket-server
 const corsOptions = {
   cors: {
-    origin:  process.env.REACT_APP_API_URL || "*",            // 'http://localhost:8080',  devMode ?:
+    origin: '*', //|| 'http://localhost:8080',  , rocess.env.REACT_APP_API_URL, 'http://localhost:8080',  devMode ?:
     methods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE'],
     allowedHeaders: ['Content-Type', 'x-access-key', 'Authorization'],
     credentials: true,
@@ -60,11 +60,12 @@ import {lapLineTrackerRoutes} from './routes/lapLineTracker.js';
 //import { updateRaceMode, getNextRace } from './models/raceSessions.js';
 
 
-const devMode = process.env.DEV_MODE === 'true';
+const devMode = process.env.DEV_MODE === 'true'; 
 /* if (!process.env.REACT_APP_FRONT_DESK_KEY || !process.env.REACT_APP_RACE_CONTROL_KEY || !process.env.LAP_LINE_TRACKER_KEY) {
   console.error("ERROR: Missing environment variables. Check .env file.");
   process.exit(1);
-} */
+}  
+ */
 
 /* attachSocketIOLeaderboard(io);
 attachSocketIOLapLineTracker(io);
@@ -84,30 +85,39 @@ console.log("Backend Loaded Keys:", { frontDeskKey, raceControlKey, lapLineTrack
 console.log('Backend DEV_MODE:', devMode);
 
 //const raceControlRoutes = createRaceControlRouter(devMode);
-//  API routes by React
-
+//switching between dev/prod:
+/* if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../frontend/build')));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../frontend/build', 'index.html'));
+  });
+} */
 //app.use(express.static(path.join(__dirname, '../frontend/public')));(__dirname, '../frontend/src/pages')
-const frontendPath = path.resolve(process.cwd(), 'frontend/build');// path.join(__dirname, '../frontend/build');
-//
+const frontendPath = path.resolve(process.cwd(), '../frontend/build');// path.join(__dirname, '../frontend/build');
 app.use(express.static(frontendPath));
-
 app.get('*', (req, res) => {
-  res.sendFile(path.join(frontendPath, 'index.html'));
+  res.sendFile(path.resolve(frontendPath, 'index.html'), (err) => {
+    if (err) {
+      console.error("Failed to load index.html:", err);
+      res.status(500).send("Frontend build not found.");
+    }
+  });
 });
 //app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));
-app.use('/api/front-desk', accessControl(frontDeskKey), frontDeskRoutes ); //router
+app.use('/race/front-desk', accessControl(frontDeskKey), frontDeskRoutes ); //router
 app.use('/leaderboard', leaderboardRoutes);
 app.use('/next-race', getNextRace);
-app.use('/api/race-control', accessControl(raceControlKey), createRaceControlRouter);
-app.use('/api/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
+app.use('/race/race-control', accessControl(raceControlKey), createRaceControlRouter);
+app.use('/race/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/next-race', getNextRace);
 // handling POST‑request to ../race-flag updating
 app.use('/race-flag', updateRaceMode );//updateRaceMode  
 
-// send messages, events by Socket.IO
-io.on('connection', (socket) => {
-  console.log('Client connected:', socket.id);
 
+// send messages, events by Socket.IO
+/* io.on('connection', (socket) => {
+  console.log('Client connected:', socket.id);
+ */
   /* socket.on("createRace", (data) => {
     const newSession = addRaceSession(data?.sessionName || '');
      newSession = { // create a new session object
@@ -120,7 +130,7 @@ io.on('connection', (socket) => {
     //races.push(newRace);
     //io.emit("raceAdded", newSession); 
   }); */ 
-
+/* 
   socket.on("editCar", ({ raceId, index, newNumber, newDriver }) => {
     const race = race.find((r) => r.id === raceId);
     if (!race) return;
@@ -136,8 +146,7 @@ io.on('connection', (socket) => {
       //socket.emit('errorMsg', `Race ${raceId} not found`);
     }
     /* races = races.filter((r) => r.id !== raceId);
-    io.emit("raceDeleted", { raceId }); */
-  });
+    io.emit("raceDeleted", { raceId }); 
 
    //bulk-assign
    socket.on('assignCars', ({ raceId, assignments }) => {
@@ -198,10 +207,11 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
-  });
-});
+  });*/
+ 
 
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
+  console.log("ENV PORT:", process.env.PORT);
 });
