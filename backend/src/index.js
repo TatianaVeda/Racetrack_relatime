@@ -1,17 +1,19 @@
-//racetrack/backend/index.js  
+//racetrack/backend/src/index.js  
 
 // ESM modules
+
 import dotenv from 'dotenv';
-dotenv.config(); 
+dotenv.config({ path: path.resolve(process.cwd(), 'backend/.env') });
+//dotenv.config(); 
 //import 'dotenv/config';
+import path from 'path';
 import express from 'express';
 import http from 'http';
 //import { Server } from 'socket.io';
-
-import path from 'path';
-import cors from 'cors';
-import { fileURLToPath } from 'url';
 import { initSocket } from './sockets/socketServer.js';
+import cors from 'cors';
+
+import { fileURLToPath } from 'url';
 
 import {
   getAllRaceSessions,
@@ -32,11 +34,11 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const server = http.createServer(app);
-const io = initSocket(server);
+
 //Create WebSocket-server
 const corsOptions = {
   cors: {
-    origin: '*',            // 'http://localhost:8080',  devMode ?:
+    origin:  process.env.REACT_APP_API_URL || "*",            // 'http://localhost:8080',  devMode ?:
     methods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE'],
     allowedHeaders: ['Content-Type', 'x-access-key', 'Authorization'],
     credentials: true,
@@ -45,7 +47,7 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
+const io = initSocket(server);
 console.log("WebSocket initialized:", io ? "Ready" : "Not initialized");
 
 import { accessControl } from './middleware/accessControl.js';
@@ -59,10 +61,10 @@ import {lapLineTrackerRoutes} from './routes/lapLineTracker.js';
 
 
 const devMode = process.env.DEV_MODE === 'true';
-if (!process.env.REACT_APP_FRONT_DESK_KEY || !process.env.REACT_APP_RACE_CONTROL_KEY || !process.env.LAP_LINE_TRACKER_KEY) {
+/* if (!process.env.REACT_APP_FRONT_DESK_KEY || !process.env.REACT_APP_RACE_CONTROL_KEY || !process.env.LAP_LINE_TRACKER_KEY) {
   console.error("ERROR: Missing environment variables. Check .env file.");
   process.exit(1);
-}
+} */
 
 /* attachSocketIOLeaderboard(io);
 attachSocketIOLapLineTracker(io);
@@ -70,9 +72,9 @@ attachSocketIORaceSessions(io);
 attachSocketIORaceControl(io);
 attachSocketIOFrontDesk(io); */
 
-const frontDeskKey = process.env.REACT_APP_FRONT_DESK_KEY || 'defaultKey';
-const raceControlKey = process.env.REACT_APP_RACE_CONTROL_KEY || 'defaultKey';
-const lapLineTrackerKey = process.env.REACT_APP_LAP_LINE_TRACKER_KEY || 'defaultKey';
+const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
+const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
+const lapLineTrackerKey = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
 
 if (!frontDeskKey || !raceControlKey || !lapLineTrackerKey) {
   console.error("ERROR: One or more required environment variables are missing.");
@@ -84,8 +86,9 @@ console.log('Backend DEV_MODE:', devMode);
 //const raceControlRoutes = createRaceControlRouter(devMode);
 //  API routes by React
 
-//app.use(express.static(path.join(__dirname, '../frontend/public')));
-const frontendPath = path.join(__dirname, '../frontend/build');
+//app.use(express.static(path.join(__dirname, '../frontend/public')));(__dirname, '../frontend/src/pages')
+const frontendPath = path.resolve(process.cwd(), 'frontend/build');// path.join(__dirname, '../frontend/build');
+//
 app.use(express.static(frontendPath));
 
 app.get('*', (req, res) => {
@@ -105,7 +108,7 @@ app.use('/race-flag', updateRaceMode );//updateRaceMode
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
 
-  socket.on("createRace", (data) => {
+  /* socket.on("createRace", (data) => {
     const newSession = addRaceSession(data?.sessionName || '');
      newSession = { // create a new session object
       id: getAllRaceSessions().length + 1, // generate a unique ID
@@ -116,7 +119,7 @@ io.on('connection', (socket) => {
     };
     //races.push(newRace);
     //io.emit("raceAdded", newSession); 
-  }); 
+  }); */ 
 
   socket.on("editCar", ({ raceId, index, newNumber, newDriver }) => {
     const race = race.find((r) => r.id === raceId);

@@ -12,7 +12,10 @@ let nextRace = null;
 export function initSocket(server) {
   if (!ioInstance) {
     ioInstance = new Server(server, {
-      cors: { origin: "*", methods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE'], credentials: true },
+      cors: { origin:  process.env.REACT_APP_API_URL || "*", 
+      methods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE'],
+      credentials: true,
+     },
     });
 
     raceData = getAllRaceSessions();
@@ -54,10 +57,10 @@ export function initSocket(server) {
           return;
         }
 
-        updatedData.drivers = updatedData.drivers.map(driver =>
+       /*  updatedData.drivers = updatedData.drivers.map(driver =>
           typeof driver === "string" ? { name: driver } : driver
         );
-
+ */
         raceData[raceIndex] = { ...raceData[raceIndex], ...updatedData };
         ioInstance.emit("raceUpdated", raceData[raceIndex]);
 

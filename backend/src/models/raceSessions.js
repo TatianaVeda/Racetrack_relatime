@@ -38,7 +38,7 @@ function emitEvent(eventName, data) {
 } */
 
 setTimeout(() => {
-  emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
+  //emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
 }, 5000);
 
 /* function validateUniqueDriverNames(driver) { // validate unique driver names
@@ -110,7 +110,7 @@ function deleteRaceSession(raceId) {
   const [deleted] = raceSessions.splice(index, 1);
   saveRaceSessions();
 
-  emitEvent('raceDeleted', { id: deleted.id });  
+  //emitEvent('raceDeleted', { id: deleted.id });  
   return deleted;
 }
 
@@ -132,7 +132,7 @@ function editRaceSession(raceId, updates) {
   //another option instead of Object.assign
    Object.assign(session, updates); // merge updates into the session
    saveRaceSessions();
-   emitEvent('raceUpdated', session);
+   //emitEvent('raceUpdated', session);
    return session;
   }
 
@@ -172,7 +172,7 @@ function assignCarsToDrivers(raceId, assignments) {
   }
   saveRaceSessions(); 
   console.log('Updated race session:', JSON.stringify(session, null, 2));
-  emitEvent('raceUpdated', session);
+  //emitEvent('raceUpdated', session);
   return session;
 }
 
@@ -193,7 +193,7 @@ function assignCarsToDrivers(raceId, assignments) {
   };
 
   saveRaceSessions(); 
-  emitEvent('currentRaceUpdated', currentRace);
+  //emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
 }
 
@@ -225,7 +225,7 @@ function markRaceAsCompleted() {
   //emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
   const completedRace = currentRace.id; // save the completed race
   saveRaceSessions(); 
-  emitEvent('raceCompleted', completedRace);
+  //emitEvent('raceCompleted', completedRace);
   currentRace = null; // reset the current race
   return completedRace; 
 } 
@@ -256,7 +256,7 @@ function markRaceAsCompleted() {
     isRunning: true,
   };
   nextRace.status = 'active';
-  emitEvent('nextRaceActivated', nextRace);//currentRace
+  //emitEvent('nextRaceActivated', nextRace);//currentRace
   return nextRace;//currentRace
 }
   // the functions for use in other modules
