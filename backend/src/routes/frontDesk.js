@@ -5,9 +5,9 @@ handle viewing upcoming race sessions,
 adding, removing or editing races and drivers */
 
 import  express  from 'express';
-import accessControl from '../middleware/accessControl.js';
+import {accessControl} from '../middleware/accessControl.js';
 import {
-    
+  
     getAllRaceSessions, 
     deleteRaceSession,
     editRaceSession,
@@ -15,20 +15,17 @@ import {
     loadRaceSessions,
     saveRaceSessions,
     getNextRace, 
-    attachSocketIO,
     setCurrentRace,
    } from '../models/raceSessions.js';
  
   let ioInstance = null; // socket.IO instance
-  /* export function attachSocketIO(io) {// attach Socket.IO instance
+  function attachSocketIO(io) {// attach Socket.IO instance
     ioInstance = io;
-  } */
-  
+  } 
 
-    function frontDeskRoutes() {
 const router = express.Router();
-const FRONT_DESK_KEY = process.env.FRONT_DESK_KEY || 'defaultKey';//
-router.use(accessControl(FRONT_DESK_KEY));
+const REACT_APP_FRONT_DESK_KEY = process.env.REACT_APP_FRONT_DESK_KEY || 'defaultKey';//
+router.use(accessControl(REACT_APP_FRONT_DESK_KEY));
 
 router.get('/', (req, res) => { // main view to all race sessions
     const sessions = getAllRaceSessions();
@@ -102,8 +99,7 @@ router.put('/:id', (req, res) => { // edit race session
         saveRaceSessions();
     console.log('Updated race session:', JSON.stringify(race, null, 2));
     res.json({ message: 'Car assignments updated successfully.', race });
- */
-} 
-//export default router; 
-export {frontDeskRoutes,  attachSocketIO };
+ */ 
+export default router; 
+export { router as frontDeskRoutes };
 // export the router for use in the main app

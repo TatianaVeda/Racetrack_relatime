@@ -1,7 +1,7 @@
 // Ffrontend/src/components/RaceList.js
 
 import React from 'react';
-import useRaceUpdates from '../hooks/useRaceUpdates';
+import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
 function RaceList() {
   const races = useRaceUpdates();  // using the custom hook

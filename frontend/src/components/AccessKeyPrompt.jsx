@@ -1,21 +1,37 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useState, useEffect } from 'react';
+//import axios from 'axios';
+import PropTypes from 'prop-types';
 
-const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
-  const [accessKey, setAccessKey] = useState('');
+
+const AccessKeyPrompt = ({ endpoint = '', onAccessGranted }) => {
+  console.log("Received endpoint in AccessKeyPrompt:", endpoint);
+    if (!endpoint) {
+      console.error("ERROR: `endpoint` is undefined or missing!");
+    }
+  const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") ||'');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const apiUrl = 'http://localhost:5000';
+ /*  const apiUrl = 'http://localhost:5000';
   console.log('Loaded API URL:', process.env.REACT_APP_API_URL); 
   console.log('Submitted Key:', accessKey);
-
+ */
   const handleSubmit = (e) => {
     e.preventDefault();
-    setLoading(true);  
-    console.log('Submitted Key:', accessKey);
+    if (!accessKey.trim()) {
+      setMessage("Please enter a valid access key.");
+      console.error("Access Key is missing!");
+      return;
+    }
+    console.log("Submitting Access Key:", accessKey);
+    setLoading(true);
+    localStorage.setItem("accessKey", accessKey);
+    console.log("Access Key Stored in localStorage:", localStorage.getItem("accessKey"));
+    onAccessGranted(accessKey);
+      }; 
+    
+    /* console.log('Submitted Key:', accessKey);
     console.log('API URL:', `${apiUrl}${endpoint}`);
-
     axios
       .get(`${apiUrl}${endpoint}`, {
         headers: { 'x-access-key': accessKey },
@@ -41,18 +57,17 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
       })
       .finally(() => {
         setLoading(false);
-      });
-  };
-  
+      }); 
+  };*/
+  //
   return (
     <div>
-      <h1>Enter Access Key for {endpoint.replace('/', '')}</h1>
+      <h1>Enter Access Key for {endpoint ? endpoint.replace('/', '') : "Unknown Endpoint"}</h1>
       <form onSubmit={handleSubmit}>
         <input
           type="password"
           placeholder="Enter Access Key"
           value={accessKey}
-          autoСomplete="new-password"
           onChange={(e) => setAccessKey(e.target.value)}
         />
         <button type="submit" disabled={loading}>
@@ -62,6 +77,11 @@ const AccessKeyPrompt = ({ endpoint, onAccessGranted }) => {
       {message && <p>{message}</p>}
     </div>
   );
+};
+
+AccessKeyPrompt.propTypes = {
+  endpoint: PropTypes.string.isRequired, 
+  onAccessGranted: PropTypes.func.isRequired,
 };
 
 export default AccessKeyPrompt;

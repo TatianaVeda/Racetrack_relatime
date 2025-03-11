@@ -3,24 +3,43 @@
 adding, editing, deleting, retrieving sessions */
 
 import fs from 'fs'; 
-import path from 'path';
 import { fileURLToPath } from 'url';
+import path from 'path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+
+const __filename = fileURLToPath(import.meta.url);//Converts the import.meta.url to a file path
+const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
 
-const raceSessions = []; // Array to store race sessions
+import { getSocketInstance, initSocket } from '../sockets/socketServer.js';
+export let raceSessions = []; // Array to store race sessions
 let currentRace = null;
 let ioInstance = null; 
 
 function attachSocketIO(io) {
-  ioInstance = io;
+  initSocket(io);
+  console.log("WebSocket attached to Race Sessions via initSocket");
+/*   if (!ioInstance) {
+    ioInstance = io;
+    console.log("WebSocket attached to Race Sessions");
+  } else {
+    console.warn("WebSocket instance already attached.");
+  } */
 }
-
+/* 
 function emitEvent(eventName, data) {
-  if (ioInstance) ioInstance.emit(eventName, data);
-}
+  const io = getSocketInstance();
+  if (io) {
+    io.emit(eventName, data);
+    console.log(`WebSocket Event Emitted: ${eventName}`, data);
+  } else {
+    console.warn("Socket instance is not available");
+  } 
+} */
+
+setTimeout(() => {
+  emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
+}, 5000);
 
 /* function validateUniqueDriverNames(driver) { // validate unique driver names
   driver = driver.map(driver => driver.name);
@@ -68,9 +87,9 @@ function getAllRaceSessions() {
 
 function addRaceSession(sessionName) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());  
-  const newId = getAllRaceSessions().length + 1; // generate a unique ID
+ 
   const newSession = { // create a new session object
-    id: newId,
+    id: raceSessions().length + 1, // generate a unique ID
     sessionName,
     cars: [],
    // assigments: [ { carNumber, driver }],  
@@ -78,8 +97,8 @@ function addRaceSession(sessionName) {
   };
 
   raceSessions.push(newSession); // add the new session to the array
+  //emitEvent('raceAdded', newSession);
   saveRaceSessions();
-  emitEvent('raceAdded', newSession);  
   return newSession;
 }  
 
@@ -111,7 +130,7 @@ function editRaceSession(raceId, updates) {
       session.status = updates.status;
     } 
   //another option instead of Object.assign
-  //Object.assign(session, updates); // merge updates into the session
+   Object.assign(session, updates); // merge updates into the session
    saveRaceSessions();
    emitEvent('raceUpdated', session);
    return session;
@@ -195,14 +214,16 @@ function getCurrentRace() {
 
 function markRaceAsCompleted() {
   if (!currentRace) return { error: 'No active race to complete.' };
-
   console.log('Marking race as completed:', currentRace.id);
-  currentRace.isRunning = false; 
-  currentRace.endTime = new Date().toISOString(); // log the end time
-  currentRace.status = 'completed'; // mark the race as completed
-
+  if (currentRace.status === 'completed') return { error: 'Race already completed.' };
+  const raceIndex = raceSessions.findIndex(r => r.id === currentRace.id);
+  if (raceIndex !== -1) {  
+  currentRace[raceIndex].isRunning = false; 
+  currentRace[raceIndex].endTime = new Date().toISOString(); // log the end time
+  currentRace[raceIndex].status = 'completed'; // mark the race as completed
+  }
   //emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
-  const completedRace = currentRace; // save the completed race
+  const completedRace = currentRace.id; // save the completed race
   saveRaceSessions(); 
   emitEvent('raceCompleted', completedRace);
   currentRace = null; // reset the current race
@@ -241,7 +262,6 @@ function markRaceAsCompleted() {
   // the functions for use in other modules
   
   export  {
-  //raceSessions,
   loadRaceSessions,
   saveRaceSessions,
   addRaceSession, 

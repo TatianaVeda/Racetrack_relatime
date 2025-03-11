@@ -1,12 +1,12 @@
 // backend/src/routes/lapLineTracker.js
 
 import express from 'express';
-import accessControl from '../middleware/accessControl.js';
+import {accessControl} from '../middleware/accessControl.js';
 //import { addLap, getLapsForRace, resetLapsForRace } from '../models/lapLineTracker.js';
 
 const router = express.Router();
-const LAP_LINE_TRACKER_KEY = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
-router.use(accessControl(LAP_LINE_TRACKER_KEY));
+const REACT_APP_LAP_LINE_TRACKER_KEY = process.env.REACT_APP_LAP_LINE_TRACKER_KEY || 'defaultKey';
+router.use(accessControl(REACT_APP_LAP_LINE_TRACKER_KEY));
 
 router.get('/', (req, res) => {
     console.log('Access Key Validated Successfully');
@@ -53,3 +53,4 @@ router.post('/reset/:raceId', (req, res) => { // reset laps for a specific race
 });
 
 export default router;
+export { router as lapLineTrackerRoutes};

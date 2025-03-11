@@ -2,6 +2,7 @@
   "name": "frontend",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "dependencies": {
     "axios": "^1.7.9",
     "cra-template": "1.2.0",
@@ -16,13 +17,18 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+     "lint": "eslint ."
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@pmmmwh/react-refresh-webpack-plugin": "^0.5.15",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^6.8.0",
+    "eslint-plugin-react": "^7.37.4",
+    "globals": "^16.0.0",
+    "react-refresh": "^0.16.0",
+    "webpack": "^5.98.0"
   },
   "browserslist": {
     "production": [
@@ -35,6 +41,5 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  },
-  "proxy": "http://localhost:5000" 
+  } 
 }

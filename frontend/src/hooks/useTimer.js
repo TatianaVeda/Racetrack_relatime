@@ -1,7 +1,7 @@
 // fronetnd/src/hooks/useTimer.js
 
 import { useEffect, useState } from 'react';
-import socket from '../config/socket';
+import socket from '../config/socket.js';
 
 //const socket = io(process.env.REACT_APP_API_URL);
 

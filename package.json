@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "main": "index.js",
   "dependencies": {
-    "react-scripts": "^3.0.1",
-    "webpack-dev-server": "^5.2.0"
+    "react-scripts": "^5.0.1"
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "webpack-dev-server": "^5.2.0"
   },
   "scripts": {
     "start": "concurrently \"npm start --prefix backend\" \"npm start --prefix frontend\"",

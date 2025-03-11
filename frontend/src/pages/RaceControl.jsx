@@ -11,16 +11,16 @@ import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
 const RaceControl = () => {
     const  setNextRace = useState(null);
-    const [flagMode, setFlagMode] = useState();
+    //const [flagMode, setFlagMode] = useState();
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     //const [timer, useTimer] = useState(600); //();
-    const { races,  currentRace, nextRace } = useRaceUpdates();
+    const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
     console.log("Races data:", races);
     //const [currentRace, setCurrenttRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
 
-      useEffect(() => {
+      /* useEffect(() => {
       //const API_URL = process.env.REACT_APP_API_URL;
       //const ACCESS_KEY = process.env.REACT_APP_RACE_CONTROL_KEY;
        axios
@@ -30,12 +30,12 @@ const RaceControl = () => {
                },
            })
         .then((response) => {//
-          console.log("Fetched race data:", response.data);
+      console.log("Fetched race data:", response.data);
       const fetchedRaces = response.data.races;
       races(Array.isArray(fetchedRaces) ? fetchedRaces : []);
         })  
       .catch((error) => console.error('Error fetching race data:', error));
-   }, []);   
+   }, []);    */
   
  /*  if (!socket.connected) {
     socket.connect();

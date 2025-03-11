@@ -7,10 +7,10 @@ managing race modes, starting or ending a race session */
 
 
 import express from 'express';
-import  accessControl from '../middleware/accessControl.js';
+import  {accessControl} from '../middleware/accessControl.js';
 import { startTimer, stopTimer, getTimer } from '../utils/timer.js';
-
-/* import {
+import { lapCompleted } from '../sockets/raceControl.js';
+ import {
   setCurrentRace,
   updateRaceMode,
   getCurrentRace,
@@ -18,20 +18,18 @@ import { startTimer, stopTimer, getTimer } from '../utils/timer.js';
   markRaceAsCompleted,
   getNextRace,
   transitionToNextRace,
-  //emitEvent,
-  attachSocketIO,  
+  raceSessions,  
 } from '../models/raceSessions.js';
- */
+ 
 let ioInstance = null; // socket.IO instance
  function attachSocketIO(io) {// attach Socket.IO instance
   ioInstance = io;
 }
-   
 
 function createRaceControlRouter(devMode) {
   const router = express.Router();
-  const RACE_CONTROL_KEY = process.env.RACE_CONTROL_KEY || 'defaultKey';
-  router.use(accessControl(RACE_CONTROL_KEY));
+  const REACT_APP_RACE_CONTROL_KEY = process.env.REACT_APP_RACE_CONTROL_KEY || 'defaultKey';
+  router.use(accessControl(REACT_APP_RACE_CONTROL_KEY));
 
   const VALID_MODES = ['Safe', 'Hazard', 'Danger', 'Finish']; //race modes
  
@@ -43,7 +41,7 @@ function createRaceControlRouter(devMode) {
 
   router.use((req, res, next) => { // middleware to check access keys
     const accessKey = req.headers['x-access-key'];
-    if (!accessKey || accessKey !== process.env.RACE_CONTROL_KEY) {
+    if (!accessKey || accessKey !== process.env.REACT_APP_RACE_CONTROL_KEY) {
       return res.status(401).json({ error: 'Invalid or missing access key.' });
     }
     next();

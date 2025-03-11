@@ -2,10 +2,6 @@
 
 import { io } from "socket.io-client";
 
-const socket = io(process.env.REACT_APP_API_URL, { 
-  transports: ["websocket", "polling" ],
-  withCredentials: true,
-});
+const socket = io(process.env.REACT_APP_API_URL || "http://localhost:8080");
 
-console.log('API URL:', process.env.REACT_APP_API_URL);
 export default socket;
