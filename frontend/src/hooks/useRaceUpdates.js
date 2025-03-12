@@ -41,7 +41,7 @@ function useRaceUpdates() {
     /* if (!socket.connected) {
       socket.connect();
     }; */  
-   /*  socket.on("initialRaceData", (data) => {
+   /* */ socket.on("initialRaceData", (data) => {
       console.log("Received initial race data:", data);
   
       setRaces(data.races || []);
@@ -50,7 +50,7 @@ function useRaceUpdates() {
       setNextRace(data.nextRace || null);
     });
     socket.on('raceAdded', (races) => {  // listen for raceAdded events
-      setRaces(prev => [...prev, race]); // add the new
+      races(prev => [...prev, race]); // add the new
     });
  
     socket.on('raceUpdated', (updated) => { 
@@ -62,7 +62,7 @@ function useRaceUpdates() {
 
     socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
-    }); */
+    }); 
  
     //socket.on('updateMode', (mode) => {
     //getFlagStyle(flagMode); // update flag mode

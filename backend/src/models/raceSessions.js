@@ -89,10 +89,10 @@ function addRaceSession(sessionName) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());  
  
   const newSession = { // create a new session object
-    id: raceSessions().length + 1, // generate a unique ID
+    id: raceSessions.length + 1, // generate a unique ID
     sessionName,
     cars: [],
-   // assigments: [ { carNumber, driver }],  
+    assigments: [ { carNumber, driver }],  
     status: 'pending',
   };
 
@@ -148,7 +148,7 @@ function assignCarsToDrivers(raceId, assignments) {
   if (session.cars.length >= 8) {
     return { error: 'Cannot add more than 8 cars.' };
   }
-  // assignments = [ { carNumber, driverName }, ... ]
+  //updated assignments = [ { carNumber, driverName }, ... ]
   //assignments.forEach(({ carNumber, driver }) => {
     for (const { carNumber, driver } of assignments) {   
     if (!carNumber || !driver) {

@@ -5,7 +5,6 @@ import React, { useState, useEffect } from 'react';
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 //import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
-
 //console.log('API URL:', process.env.REACT_APP_API_URL);
 //console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
 const FrontDesk = () => {
@@ -15,8 +14,8 @@ const FrontDesk = () => {
   //const [drivers, setDrivers] = useState(''); // storing input for drivers
   //const {races, flagMode, currentRace, nextRace, addRace, deleteRace, editRace, raceModeUpdate, currentRaceUpdated, nextRaceActivated } = useRaceUpdates(); // getting races from hook
   //const [editCarIndex, setEditCarIndex] = useState(null);
-  //const [currentRace, setCurrentRace] = useState(null);
-  //const [nextRace,  setNextRace] = useState(null);
+  const [currentRace, setCurrentRace] = useState(null);
+  const [nextRace,  setNextRace] = useState(null);
   const [editingRaceId, setEditingRaceId] = useState(null);
   const [editSessionName, setEditSessionName] = useState('');
   const [editCarNumber, setEditCarNumber] = useState('');  
@@ -26,27 +25,23 @@ const FrontDesk = () => {
   console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
   console.log("Front Desk Key (state):", accessKey);
   
-  if (!accessKey) {    
-    console.warn("No stored access key. User might need to enter it.");
-  }
-
-  const handleSetAccessKey = (key) => {
+   const handleSetAccessKey = (key) => {
     console.log("New Access Key Set:", key);
     localStorage.setItem("accessKey", key);
     setAccessKey(key);
   };
-
-  
+ 
     //sockets subscriptions, real-time races updating 
    useEffect(() => {
-   /*  if (!socket.connected) {
+     if (!socket.connected) {
       socket.connect();
-    }  */
+    }  
     console.log("Initial races value:", races);
-
     socket.on("initialRaceData", (data) => {
       console.log("Received initial race data:", data);
       setRaces(data.races || []);
+      //setCurrentRace(data.currentRace || null);
+      setNextRace(data.nextRace || null);
     });
     socket.on('raceAdded', (newSession) => {
      setRaces(prev => [...prev, newSession]); // update state with new race
@@ -60,8 +55,16 @@ const FrontDesk = () => {
       });
       
       socket.on('raceDeleted', ({ id }) => {
-        races((prev) => prev.filter((race) => race.id !== id));
+        setRaces((prev) => prev.filter((race) => race.id !== id));
         console.log("Race deleted, id:", id);
+      });
+      socket.on("currentRaceUpdated", (race) => {
+        setCurrentRace(race);
+        console.log("currentRaceUpdated:", race);
+      });
+      socket.on("nextRaceActivated", (race) => {
+        setNextRace(race);
+        console.log("nextRaceActivated:", race);
       });
     
     return () => {
@@ -69,29 +72,11 @@ const FrontDesk = () => {
       socket.off('raceAdded');
       socket.off('raceUpdated');
       socket.off('raceDeleted');
+      socket.off("currentRaceUpdated");
+      socket.off("nextRaceActivated");
       socket.disconnect();
       };
     }, []);
-
-  // fetching race data when the component loads
-   /*useEffect(() => {
-    axios
-    .get(process.env.REACT_APP_API_URL + '/front-desk', { //template literals - `${process.env.REACT_APP_API_URL}/front-desk`
-      headers: {
-        'Content-Type': 'application/json',
-        'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY  },
-      })
-      .then((res) => { //
-        //setRaces(res.data.races || []); // saving race data to state
-        setRaces((prev) => [...prev, res.data.newSession]); // adding new race to the lis
-      }) 
-      .catch((error) => console.error('Error fetching races data:', error));
-    }, []);  
-  
-  // Sync liveRaces with local races
-    useEffect(() => {
-    setRaces(liveRaces); // Update local races when liveRaces change
-   */
 
   // adding a new race
   const handleAddRace = () => {
@@ -111,36 +96,8 @@ const FrontDesk = () => {
     //setRaces(res.data.races || []); // saving race data to state
     //setRaces((prev) => [...prev, res.data.newSession]);
   
-
-
     //const driversArray = drivers.split(',').map(driver => driver.trim());
     //length checking
-   /*  if (sessionName.length > 25) {
-      alert('Session name must be 25 characters or less.');
-      return;
-    }
-    for (let driver of driversArray) {
-      if (driver.length > 25) {
-        alert('Driver names must be 25 characters or less.');
-        return;
-      }
-    }
-   // const newRace = { sessionName, assignments: assigmentsArray([]) }; 
-    axios
-      .post(process.env.REACT_APP_API_URL + '/front-desk/add', { sessionName }, {
-        headers: {
-          'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
-          "Content-Type": "application/json",
-         },
-      })      
-      .then(()=> {//response
-        setSessionName('');
-        //setRaces(prev => [...prev, race]);
-        //setRaces((prev) => [...prev, response.data.newRace]); // adding new race to the list
-         })
-      .catch((error) => console.error('Error adding race:', error));
-  };*/
-
   // deleting a race
   const handleDeleteRace = (id) => {
     if (!accessKey) {
@@ -149,26 +106,16 @@ const FrontDesk = () => {
     }
     
     console.log("Emitting deleteRace event for ID:", id);
-    deleteRace(id);
-     /* axios
-     .delete(`${process.env.REACT_APP_API_URL}/front-desk/${id}`, {
-        headers: 
-        { 'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
-          "Content-Type": "application/json", },
-        
-      })  
-      .then(() => {
-         //setRaces(races.filter(race => race.id !== id)); 
-         //setRaces((prev) => prev.filter(race => race.id !== id)); // removing deleted race
-      }) 
-      .catch((error) => console.error('Error deleting race:', error));
-     */
+    socket.emit("deleteRace", { id });
+    
     }; 
 
    // Editing races (only for unactive sessions)
    const handleEditRace = (race) => {
-    if (currentRace && race.id === currentRace.id) return; //edit forbidden if race activated
-    console.log("Editing race:", race);
+    if (currentRace && race.id === currentRace.id) {
+      alert("Cannot edit an active race.");
+      return; //edit forbidden if race activated
+    }
     setEditingRaceId(race.id);
     setEditSessionName(race.sessionName || '');      
   };
@@ -183,36 +130,10 @@ const FrontDesk = () => {
     };
     console.log("Sending editRace event:", id, updatedData);
     socket.emit("editRace", { id, updatedData });
-    setEditCarNumber('');  
-    setAssignments({}); // Condition for car assignment: object, where key is entered car, value is driver's name
+     // Condition for car assignment: object, where key is entered car, value is driver's name
     setEditSessionName('');
-    setEditDriver('');
     setEditingRaceId(null);
-  
-      /* if (sessionName.length > 25) {
-      alert('Session name must be 25 characters or less.');
-      return;
-    } 
-    axios
-    .put(process.env.REACT_APP_API_URL + `/front-desk/${id}`, { sessionName: editSessionName }, {
-        headers: {
-          'x-access-key': process.env.REACT_APP_FRONT_DESK_KEY,
-          'Content-Type': 'application/json', 
-         },
-      })
-      .then(() => {//response
-          // const updated = res.data.race;
-          // setRaces(prev.map((race) => (race.id === updated.id ? updated : race))
-        })  
-      .catch((error) => console.error('Error updating race:', error));
-     *///
     };
-   /*  const handleCancelEdit = () => {
-      console.log("Cancelling edit");
-      setEditingRaceId(null);
-    };  */
-
-  
   // Assigning cars for drivers in specific race by axios
   const handleAssignCars = (raceId) => {
     if (!accessKey) {
@@ -223,9 +144,9 @@ const FrontDesk = () => {
       ([carNumber, driver]) => ({
         carNumber: parseInt(carNumber, 10),
         driver,
-        })
-      );
-      socket.emit("assignCars", { raceId, assignments: assignmentsArray, accessKey }); 
+        }));
+      console.log("Sending assignCars event for raceId:", raceId, assignmentsArray);
+      socket.emit("assignCars", { raceId, assignments}); 
       setAssignments({});
       setEditCarNumber('');
       setEditDriver('');
@@ -305,19 +226,20 @@ const FrontDesk = () => {
                       placeholder="Session Name (optional)"
                       maxLength={25}
                     /> 
-               <button onClick={handleEditRace} style={{ marginLeft: '10px' }}>
+               <button onClick={handleAddRace} style={{ marginLeft: '10px' }}>
                  Add New Race</button>
             </div>
             
         {/* List of sessions/races */}
         <ul style={{ marginTop: "20px" }}>  
-           {races.map((race) => (
+           {upcomingRaces.map((race) => (
           <li key={race.id} 
             style={{ border: "1px solid #ccc",
             marginBottom: "10px",
             padding: "10px", }}
             >            
               {editingRaceId === race.id ? (
+                //if editing
                <div>
                 <input
                   type="text"
@@ -330,6 +252,7 @@ const FrontDesk = () => {
                 <button onClick={() => setEditingRaceId(null)}>Cancel</button>
                </div>                
            ) : (   
+            // if no edits
             <div>        
                <strong>Race #{race.id}</strong> — {race.sessionName} (status: {race.status}
                   <button onClick={() => handleDeleteRace(race.id)}>

@@ -7,7 +7,8 @@ const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>
+  </React.StrictMode>,
+  
 );
 console.log("APP_URL:", process.env.REACT_APP_URL);
 // If you want to start measuring performance in your app, pass a function

@@ -1,7 +1,15 @@
 //backend/src/sockets/socketServer.js
 
 import { Server } from 'socket.io';
-import { loadRaceSessions, addRaceSession, getAllRaceSessions } from '../models/raceSessions.js';
+import {  addRaceSession, 
+   getAllRaceSessions, 
+  deleteRaceSession,
+  editRaceSession,
+  assignCarsToDrivers,
+  loadRaceSessions,
+  saveRaceSessions,
+  getNextRace, 
+  setCurrentRace, } from '../models/raceSessions.js';
 
 let ioInstance = null;
 let raceData = [];
@@ -12,7 +20,9 @@ let nextRace = null;
 export function initSocket(server) {
   if (!ioInstance) {
     ioInstance = new Server(server, {
-      cors: { origin: 'http://localhost:3000',//|| process.env.REACT_APP_URL, 
+      cors: {
+      //origin: 'http://localhost:3000',//|| process.env.REACT_APP_URL, 
+      origin: ["http://localhost:3000", "*"],//process.env.NODE_ENV === 'production' ? process.env.APP_URL : 'http://localhost:3000',
       methods: ['GET', 'PUT', 'POST', 'DELETE'],
       credentials: true,
      },
@@ -22,8 +32,12 @@ export function initSocket(server) {
     console.log("Loaded races into WebSocket memory:", raceData);
 
     ioInstance.on("connection", (socket) => {
-      console.log(`Client connected: ${socket.id}`);
-      
+      console.log(`Socket connected🔌: ${socket.id}`);
+
+      socket.on('connect_error', (err) => {
+        console.error(`❌ Connection error Socket: ${err.message}`);
+      });
+
       socket.emit("initialRaceData", {
         races: raceData,
         //flagMode,
@@ -33,8 +47,8 @@ export function initSocket(server) {
 
       socket.on("addRace", (newRace) => {
         const newSession = addRaceSession(newRace.sessionName);
-        //newRace.id = Date.now();
-        //raceData.push(newRace);
+        newRace.id = Date.now();
+        raceData.push(newRace);
         ioInstance.emit("raceAdded", newSession);
       });
 
@@ -43,7 +57,7 @@ export function initSocket(server) {
         ioInstance.emit("raceDeleted", { id });
       });
 
-      socket.on("editRace", ({ id, updatedData }) => {
+      socket.on("editRace", ({ id, updated }) => {
         console.log("Received editRace event with data:", id, updatedData);
 
         id = Number(id);
@@ -60,9 +74,10 @@ export function initSocket(server) {
        /*  updatedData.drivers = updatedData.drivers.map(driver =>
           typeof driver === "string" ? { name: driver } : driver
         );
- */
+ 
         raceData[raceIndex] = { ...raceData[raceIndex], ...updatedData };
-        ioInstance.emit("raceUpdated", raceData[raceIndex]);
+        ioInstance.emit("raceUpdated", raceData[raceIndex]);*/
+        ioInstance.emit("raceUpdated", updated);
 
         console.log("Race successfully updated:", raceData[raceIndex]);
       });
@@ -90,7 +105,7 @@ export function initSocket(server) {
       });
 
       socket.on("disconnect", () => {
-        console.log(`Client disconnected: ${socket.id}`);
+        console.log(`WebSocket disconnected: ${socket.id}`);
       });
     });
 
