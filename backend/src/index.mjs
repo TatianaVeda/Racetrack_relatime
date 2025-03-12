@@ -56,11 +56,11 @@ if (!frontDeskKey || !raceControlKey || !lapLineTrackerKey) {
 console.log("Backend Loaded Keys:", { frontDeskKey, raceControlKey, lapLineTrackerKey });
 console.log('Backend DEV_MODE:', devMode);
 
-app.use("/api/front-desk", accessControl(frontDeskKey), frontDeskRoutes);
+app.use("/race/front-desk", accessControl(frontDeskKey), frontDeskRoutes);
 app.use('/leaderboard', leaderboardRoutes);
 app.use('/next-race', getNextRace);
-app.use('/api/race-control', accessControl(raceControlKey), createRaceControlRouter(devMode));
-app.use('/api/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
+app.use('/race/race-control', accessControl(raceControlKey), createRaceControlRouter(devMode));
+app.use('/race/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/race-flag', updateRaceMode);
 
 const frontendPath = path.join(__dirname, "../../frontend/build");
