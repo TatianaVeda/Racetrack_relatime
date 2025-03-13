@@ -6,7 +6,7 @@ managing race modes, starting or ending a race session */
 //import router from '../routes/lapLineTracker.js';
 
 
-import express from 'express';
+/* import express from 'express';
 import  {accessControl} from '../middleware/accessControl.js';
 import { startTimer, stopTimer, getTimer } from '../utils/timer.js';
 import { lapCompleted } from '../sockets/raceControl.js';
@@ -187,3 +187,4 @@ return router;
 }
 
 export { createRaceControlRouter,  attachSocketIO };
+ */

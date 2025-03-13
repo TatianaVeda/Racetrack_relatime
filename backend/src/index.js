@@ -55,7 +55,7 @@ console.log("WebSocket initialized:", io ? "Ready" : "Not initialized");
 import { accessControl } from './middleware/accessControl.js';
 //import { lapCompleted } from './src/sockets/raceControl.js';
 //import frontDeskRoutes from './routes/frontDesk.js';
-import { createRaceControlRouter} from './routes/raceControl.js';
+//import { createRaceControlRouter} from './routes/raceControl.js';
 //import { attachSocketIO as attachSocketIOLeaderboard } from './src/models/leaderboard.js';
 import { leaderboardRoutes } from './routes/leaderboard.js';
 import {lapLineTrackerRoutes} from './routes/lapLineTracker.js';
@@ -112,9 +112,9 @@ app.get('*', (req, res) => {
 }); 
 //app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));frontDeskRoutes
 app.use('/race/front-desk', accessControl(frontDeskKey)); //router
+app.use('/race/race-control', accessControl(raceControlKey));//createRaceControlRouter
 app.use('/leaderboard', leaderboardRoutes);
 app.use('/next-race', getNextRace);
-app.use('/race/race-control', accessControl(raceControlKey), createRaceControlRouter);
 app.use('/race/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
 app.use('/next-race', getNextRace);
 // handling POST‑request to ../race-flag updating

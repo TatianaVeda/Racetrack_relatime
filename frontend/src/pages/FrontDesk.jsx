@@ -140,13 +140,13 @@ const FrontDesk = () => {
       alert("Access denied: No key provided.");
       return;
       }
-     const assignmentsArray = Object.entries(assignments).map(
+     const assignments = Object.entries(assignments).map(
       ([carNumber, driver]) => ({
         carNumber: parseInt(carNumber, 10),
         driver,
         }));
-      console.log("Sending assignCars event for raceId:", raceId, assignmentsArray);
-      socket.emit("assignCars", { raceId, assignments}); 
+      console.log("Sending assignCars event for raceId:", raceId, assignments);
+      socket.emit("assignCars", { raceId, assignments }); 
       setAssignments({});
       setEditCarNumber('');
       setEditDriver('');

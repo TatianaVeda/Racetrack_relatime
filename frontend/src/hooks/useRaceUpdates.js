@@ -21,27 +21,12 @@ function useRaceUpdates() {
     return storedNextRace ? JSON.parse(storedNextRace) : null;
   });
   
-  useEffect(() => { // subscribe to socket events
-    //console.log("Initial races value:", races);
- 
-   /*  axios.get(`${process.env.REACT_APP_API_URL}/race-control`, { //process.env.REACT_APP_API_URL +`/race-control`, {
-      headers: { 
-        'x-access-key': process.env.REACT_APP_RACE_CONTROL_KEY,
-        'Content-Type': 'application/json',
-       }
-    })
-    .then(response => {
-      console.log("Fetched race data:", response.data);
-      const fetchedRaces = response.data.races;
-      setRaces(Array.isArray(fetchedRaces) ? fetchedRaces : []);
-    })
-    .catch(error => console.error("Error fetching race data:", error));
-    setRaces([]); */
+  useEffect(() => { 
   
-    /* if (!socket.connected) {
+    if (!socket.connected) {
       socket.connect();
-    }; */  
-   /* */ socket.on("initialRaceData", (data) => {
+    }; 
+    socket.on("initialRaceData", (data) => {
       console.log("Received initial race data:", data);
   
       setRaces(data.races || []);
@@ -93,10 +78,10 @@ function useRaceUpdates() {
     };
   }, []);
 
-    // const addRace = (newRace) => {
-    //console.log("Sending addRace event:", newRace);
-    //socket.emit('addRace', newRace);
-  //}; 
+    const addRace = (newRace) => {
+    console.log("Sending addRace event:", newRace);
+    socket.emit('addRace', newRace);
+  }; 
 
   const deleteRace = (id) => {
     console.log("Sending deleteRace event:", id);
@@ -117,8 +102,8 @@ function useRaceUpdates() {
   return { races, /* flagMode, addRace, */ currentRace, nextRace,  deleteRace, editRace, updateFlagMode};
 }
 export default useRaceUpdates; 
-/* 
-  useEffect(() => { 
+ 
+  /*useEffect(() => { 
     const createRace = () => {
     socket.emit("createRace");
   };
@@ -144,6 +129,3 @@ export default useRaceUpdates;
     deleteRace,
    };  
  }  []); */
-
-
-

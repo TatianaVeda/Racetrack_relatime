@@ -92,7 +92,7 @@ function addRaceSession(sessionName) {
     id: raceSessions.length + 1, // generate a unique ID
     sessionName,
     cars: [],
-    assigments: [ { carNumber, driver }],  
+    //assigments: [ { carNumber, driver }],  
     status: 'pending',
   };
 

@@ -133,7 +133,7 @@ const RaceControl = () => {
   }; 
   
   return (
-        <div>
+        <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
             <h1>Race Control</h1>
            <div style={{ display: 'none' }}>{JSON.stringify(races, null, 2)}</div>
             {Array.isArray(races) && races.length > 0 ? (
