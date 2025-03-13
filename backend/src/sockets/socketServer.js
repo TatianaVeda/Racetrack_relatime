@@ -1,7 +1,7 @@
-//backend/src/sockets/socketServer.mjs
+//backend/src/sockets/socketServer.js
 
 import { Server } from 'socket.io';
-import { loadRaceSessions, getAllRaceSessions } from '../models/raceSessions.mjs';
+import { loadRaceSessions, getAllRaceSessions } from '../models/raceSessions.js';
 
 let ioInstance = null;
 let raceData = [];

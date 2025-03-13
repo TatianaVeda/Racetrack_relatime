@@ -14,8 +14,9 @@ code {
 
 /* checking how adding styles here affects the output */
 h1 {
-  background-color: aquamarine;
+  background-color: #18afd5;
   max-width: fit-content;
+  padding: 5px;
 }
 
 .table th, .table td {

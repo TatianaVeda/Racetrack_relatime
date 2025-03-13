@@ -1,28 +1,28 @@
 // src/models/lapLineTracker.js
-
-import fs from 'fs';
-import { loadRaceSessions, raceSessions }  from './raceSessions.mjs';
-import { emitEvent, getLeaderboard, updateLeaderboard, resetLeaderboard } from './leaderboard.mjs'; 
 import { fileURLToPath } from 'url';
 import path from 'path';
 
-const __filename = fileURLToPath(import.meta.url); //Converts the import.meta.url to a file path.
-const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const lapsFilePath = path.resolve(__dirname, '../../data/raceSessions.json'); //Resolves the correct path to raceSessions.json.
-
+import { existsSync, readFileSync, writeFileSync } from 'fs';
+import { resolve } from 'path';
+import { loadRaceSessions, raceSessions } from './raceSessions.js';
+import { emitEvent, getLeaderboard, updateLeaderboard } from "./leaderboard.js"; 
+const lapsFilePath = resolve(__dirname, '../../data/laps.json');
 const laps = []; // store lap times
+import { resetLeaderboard } from "./leaderboard.js";  
 
-let ioInstance = null; 
+let ioInstance = null;  
 
 export function attachSocketIO(io) {
     ioInstance = io;
 }
 
 export function loadLaps() {
-    if (fs.existsSync(lapsFilePath)) {
+    if (existsSync(lapsFilePath)) {
         try {
-            const data = fs.readFileSync(lapsFilePath, 'utf-8');
+            const data = readFileSync(lapsFilePath, 'utf-8');
             laps.splice(0, laps.length, ...JSON.parse(data));
         } catch (err) {
             console.error('Error reading laps.json:', err.message);
@@ -32,13 +32,13 @@ export function loadLaps() {
 
 export function saveLaps() {
     try {
-        const existingData = fs.existsSync(lapsFilePath) ? JSON.parse(fs.readFileSync(lapsFilePath, "utf-8")) : [];
+        const existingData = existsSync(lapsFilePath) ? JSON.parse(readFileSync(lapsFilePath, "utf-8")) : [];
         const mergedLaps = [...existingData, ...laps].filter((lap, index, self) =>
             index === self.findIndex((t) => (
                 t.raceId === lap.raceId && t.driver === lap.driver && t.car === lap.car && t.timestamp === lap.timestamp
             ))
         );
-        fs.writeFileSync(lapsFilePath, JSON.stringify(laps, null, 2));
+        writeFileSync(lapsFilePath, JSON.stringify(laps, null, 2));
     } catch (err) {
         console.error('Error saving laps.json:', err.message);
     }
@@ -97,6 +97,15 @@ export function addLap(raceId, driver, car, lapTime) {
     console.log("Leaderboard after update:", getLeaderboard());
 
     return lapEntry;
+}
+
+export function lapCompleted(io, raceId, driver, lapTime) {
+    const car = 'defaultCar'; // Replace with actual car identification logic if available
+    const result = addLap(raceId, driver, car, lapTime);
+    if (!result.error && io) {
+        io.emit('lapCompleted', result);
+    }
+    return result;
 }
 
 export function getLapsForRace(raceId) {

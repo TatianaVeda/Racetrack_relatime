@@ -1,9 +1,9 @@
 //frontend/src/pages/FrontDesk.jsx
 
 import React, { useState } from 'react';
-import useRaceUpdates from '../hooks/useRaceUpdates.mjs';
+import useRaceUpdates from '../hooks/useRaceUpdates.js';
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
-import socket from '../config/socket.mjs';
+import socket from '../config/socket.js';
 
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");

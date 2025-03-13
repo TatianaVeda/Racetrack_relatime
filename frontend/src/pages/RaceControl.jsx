@@ -3,10 +3,10 @@
 import React, { useState, useEffect } from 'react';
 //import axios from 'axios';
 //import { createRaceControlRouter, startTimer } from '../backend/src/routes/raceControl';
-//import useTimer from '../hooks/useTimer';
+import useTimer from '../hooks/useTimer.js';
 import useRaceUpdates from '../hooks/useRaceUpdates';
 //import '../index.css';
-import socket from '../config/socket';
+import socket from '../config/socket.js';
 
 //const socket = io(process.env.REACT_APP_URL || "http://localhost:5000", process.env.REACT_APP_RACE_CONTROL_KEY); //server connect
 //const socket = io("http://localhost:5000");
@@ -26,7 +26,7 @@ const RaceControl = () => {
     const setNextRace = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
-
+    const { raceTime, formattedRaceTime } = useTimer();
 
   /*   useEffect(() => {
       const API_URL = process.env.REACT_APP_URL || "http://localhost:5000";
@@ -46,23 +46,18 @@ const RaceControl = () => {
     }, []);
  */
     useEffect(() => {
+      console.log("flagMode changed:", flagMode);
       if (flagMode === 'Finish') {
         setRaceEnded(true);
+        socket.emit('stop-timer');
+        console.log("emitting Stop Timer")
       } else {
         // if raceMode changed  
         setRaceEnded(false);
       }
     }, [flagMode]); 
 
-
- /*  useEffect(() => {
-    if (timer === 0 && raceInProgress) {
-      setRaceEnded(true);
-    }
-  }, [timer, raceInProgress]); */
-  
-
-  useEffect(() => { 
+  useEffect(() => {
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
       setCurrentMode(data.mode);      
@@ -82,22 +77,21 @@ const RaceControl = () => {
   }, [setCurrentMode, setNextRace]);   
 
     const getFlagStyle = (mode) => {
-        switch (mode) {
-         case 'Safe':
-           return { backgroundColor: 'green' };
-         case 'Hazard':
-           return { backgroundColor: 'yellow' };
-         case 'Danger':
-           return { backgroundColor: 'red' };
-         case 'Finish':
-           return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
-           backgroundSize: 'cover',
-           };
-         default:
-           return {};
-         }
-       };
-
+      switch (mode) {
+        case 'Safe':
+          return { backgroundColor: 'green' };
+        case 'Hazard':
+          return { backgroundColor: 'yellow' };
+        case 'Danger':
+          return { backgroundColor: 'red' };
+        case 'Finish':
+          return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
+          backgroundSize: 'cover',
+          };
+        default:
+          return {};
+      }
+    };
 
   const updateRaceMode = (mode) => {
         socket.emit('changeRaceMode', mode); //'raceModeUpdate'send new mode to the server
@@ -105,11 +99,12 @@ const RaceControl = () => {
     }; 
     
   const startRace = () => {
-      socket.emit('timerUpdate');
       socket.emit('raceUpdated');
       setRaceInProgress(true);
       console.log("Race started!");
-      socket.emit('startTimer', 600);
+      const raceDuration = 600; // 10 minutes (600 seconds)
+      socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
+      socket.emit('start-lap-timer'); // Start the lap timer
     };
 
   const startNextRace = () => {
@@ -140,9 +135,10 @@ const RaceControl = () => {
                     height: '30px', 
                      ...getFlagStyle(flagMode) 
                 }}></div>
-            <h2>Current Race Mode: {flagMode || "Unknown"}</h2>
-            <p>Race Timer: {timer} seconds</p>
-           
+            <p>Current Race Mode: {flagMode}</p> {/* currentMode */}
+            <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
+            <strong>Race Timer: {formattedRaceTime}</strong>
+            <br></br>
             {/* current race info */}
             {currentRace && (
                 <div>

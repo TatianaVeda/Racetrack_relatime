@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import socket from '../config/socket';
+import socket from '../config/socket.js';
 
 const NextRace = () => {
   const [race, setRace] = useState({

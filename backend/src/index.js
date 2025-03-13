@@ -1,4 +1,4 @@
-//racetrack/backend/src/.mjs';
+//racetrack/backend/src/.js';
 
 import dotenv from 'dotenv';
 dotenv.config();
@@ -9,7 +9,7 @@ import { createServer } from 'http';
 import cors from 'cors'; //fronend requests to backend
 import path from "path";
 import { fileURLToPath } from "url";
-import { initSocket } from "./sockets/socketServer.mjs";
+import { initSocket } from "./sockets/socketServer.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,12 +30,12 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-import { accessControl } from './middleware/accessControl.mjs';
-import frontDeskRoutes from './routes/frontDesk.mjs';
-import { createRaceControlRouter } from './routes/raceControl.mjs';
-import { leaderboardRoutes } from './routes/leaderboard.mjs';
-import { lapLineTrackerRoutes } from './routes/lapLineTracker.mjs';
-import { updateRaceMode, getNextRace } from './models/raceSessions.mjs';
+import { accessControl } from './middleware/accessControl.js';
+import frontDeskRoutes from './routes/frontDesk.js';
+import { createRaceControlRouter } from './routes/raceControl.js';
+import { leaderboardRoutes } from './routes/leaderboard.js';
+import { lapLineTrackerRoutes } from './routes/lapLineTracker.js';
+import { updateRaceMode, getNextRace } from './models/raceSessions.js';
 
 if (!process.env.FRONT_DESK_KEY || !process.env.RACE_CONTROL_KEY || !process.env.LAP_LINE_TRACKER_KEY) {
   console.error("ERROR: Missing environment variables. Check .env file.");

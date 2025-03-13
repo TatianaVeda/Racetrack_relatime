@@ -1,8 +1,8 @@
 // backend/src/routes/raceControl.js
 import express from 'express';
-import { accessControl } from'../middleware/accessControl.mjs';
-import { startTimer, stopTimer, getTimer } from '../utils/timer.mjs';
-import { lapCompleted } from '../sockets/raceControl.mjs';
+import { accessControl } from '../middleware/accessControl.js';
+import { startRaceTimer, stopRaceTimer, getTimer } from '../utils/timers.js';
+import { lapCompleted } from '../models/lapLineTracker.js';
 import {
   setCurrentRace,
   updateRaceMode,
@@ -14,7 +14,8 @@ import {
   loadRaceSessions,
   saveRaceSessions,
   raceSessions
-} from '../models/raceSessions.mjs';
+} from '../models/raceSessions.js';
+//const { default: RaceCountdown } = require('../../../frontend/src/pages/RaceCountdown');
 
 let ioInstance = null;
 
@@ -96,16 +97,16 @@ router.use(accessControl(RACE_CONTROL_KEY));
     const { duration } = req.body || {};
     const raceDuration = devMode ? 60 : duration || 600 || getTimer;
     
-    startTimer(
+    startRaceTimer(
       raceDuration,
-      (remainingTime) => {
-        if (ioInstance) {
-          ioInstance.emit('timerUpdate', remainingTime);
-        }
-      },
-      () => {
-        if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
-      }
+      // (remainingTime) => {
+      //   if (ioInstance) {
+      //     ioInstance.emit('timerUpdate', remainingTime);
+      //   }
+      // },
+      // () => {
+      //   if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
+      // }
     );
 
     res.json({ message: 'Timer started', timer: raceDuration });
@@ -121,14 +122,14 @@ router.use(accessControl(RACE_CONTROL_KEY));
   });
 
   router.post('/stop', (req, res) => {
-    stopTimer();
+    stopRaceTimer();
     res.json({ message: 'Timer stopped' });
   });
 
-  router.get('/timer', (req, res) => {
-    const timerValue = getTimer();
-    res.json({ message: 'Current timer value', timer: timerValue });
-  });
+  // router.get('/timer', (req, res) => {
+  //   const timerValue = getTimer();
+  //   res.json({ message: 'Current timer value', timer: timerValue });
+  // });
 
   router.post('/restart', (req, res) => {
     const currentRace = getCurrentRace();
@@ -137,14 +138,14 @@ router.use(accessControl(RACE_CONTROL_KEY));
     const { duration } = req.body || {};
     const raceDuration = devMode ? 60 : duration || 600;
 
-    startTimer(
+    startRaceTimer(
       raceDuration,
-      (remainingTime) => {
-        if (ioInstance) ioInstance.emit('timerUpdate', remainingTime);
-      },
-      () => {
-        if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
-      }
+      // (remainingTime) => {
+      //   if (ioInstance) ioInstance.emit('timerUpdate', remainingTime);
+      // },
+      // () => {
+      //   if (ioInstance) ioInstance.emit('raceFinished', { message: 'Race over' });
+      // }
     );
 
     currentRace.timer = raceDuration;

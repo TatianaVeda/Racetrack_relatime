@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 //import '../index.css';
 
-import socket from '../config/socket';
+import socket from '../config/socket.js';
 
 const RaceFlag = () => { 
   const [mode, setMode] = useState('Safe'); // current race mode

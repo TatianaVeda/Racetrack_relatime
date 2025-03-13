@@ -1,19 +1,10 @@
 //backend/src/routes/leaderboard.js
 
-import express from 'express';
-import { addLap } from '../models/lapLineTracker.mjs';
-import { resetLeaderboard, getLeaderboard } from '../models/leaderboard.mjs';
+import { Router } from 'express';
+import { resetLeaderboard, getLeaderboard } from '../models/leaderboard.js';
+import { addLap } from '../models/lapLineTracker.js';
 
-/* 
-function getLeaderboard() {
-  return leaderboard.map((item) => ({
-    driver: item.driver,
-    car: item.car,
-    bestLap: Math.min(...item.lapTimes),
-  }));
-}*/
- 
-const router = express.Router();
+const router = Router();
 router.post('/reset', (req, res) => {
   resetLeaderboard();
   res.json({ message: 'Leaderboard has been reset.' });
@@ -36,4 +27,3 @@ router.get('/', (req, res) => {
 });
 
 export { router as leaderboardRoutes };
-

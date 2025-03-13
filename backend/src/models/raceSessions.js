@@ -3,17 +3,25 @@
 /*manage race session data,
 adding, editing, deleting, retrieving sessions */
 
-import fs from 'fs'; 
 import { fileURLToPath } from 'url';
 import path from 'path';
 
-const __filename = fileURLToPath(import.meta.url); //Converts the import.meta.url to a file path.
-const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); //Resolves the correct path to raceSessions.json.
+import { existsSync, readFileSync, writeFileSync } from 'fs'; 
+import { resolve } from 'path';
+const raceSessionsFile = resolve(__dirname, '../../data/raceSessions.json'); 
+import { getSocketInstance, initSocket } from '../sockets/socketServer.js';
 
-import { getSocketInstance, initSocket } from '../sockets/socketServer.mjs';
-export let raceSessions = [];
+const raceSessions = [
+  {
+      "id": 2,
+      "sessionName": "Race Name",
+      "drivers": ["567890", "123456"], // array of drivers names
+      "status": "active"
+  }
+];
 
 let currentRace = null;
 let ioInstance = null; 
@@ -228,8 +236,8 @@ export function transitionToNextRace() {
 }
 
 export function loadRaceSessions() {
-  if (fs.existsSync(raceSessionsFile)) {
-    const data = fs.readFileSync(raceSessionsFile, 'utf-8');
+  if (existsSync(raceSessionsFile)) {
+    const data = readFileSync(raceSessionsFile, 'utf-8');
     try {
       const sessions = JSON.parse(data);
       raceSessions.splice(0, raceSessions.length, ...sessions);
@@ -250,7 +258,7 @@ raceSessions.push(...loadRaceSessions());
 
 export function saveRaceSessions() {
   try {
-    fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
+    writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
     console.log('RaceSessions saved successfully.');
   } catch (err) {
     console.error('Error saving raceSessions.json:', err.message);
@@ -311,3 +319,5 @@ export function setNextRace(raceId) {
       console.error('WebSocket instance is not available. Failed to emit nextRaceUpdate.');
   }
 }
+
+export { raceSessions };

@@ -2,15 +2,18 @@
 // Cars should be sorted in the current leading order (fastest lap time). 
 
 import React, { useEffect, useState } from 'react';
+import useTimer from '../hooks/useTimer.js';
 import '../index.css';
-import socket from '../config/socket';
+import socket from '../config/socket.js';
 
 const Leaderboard = () => {
+  const { raceTime, formattedRaceTime } = useTimer();
+
   const [drivers, setDrivers] = useState([]);
   const [flagMode, setFlagMode] = useState([]);
-  const [remainingTime, setRemainingTime] = useState(0);
 
   useEffect(() => {
+    
     // listening for leaderboard updates
     socket.on('leaderboardUpdate', (data) => {
 
@@ -29,10 +32,6 @@ const Leaderboard = () => {
       setDrivers(sortedDrivers);
     });
 
-    socket.on('timerUpdate', (time) => {
-      setRemainingTime(time);
-    });
-
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode);
     });
@@ -40,7 +39,6 @@ const Leaderboard = () => {
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
       socket.off('leaderboardUpdate');
-      socket.off('timerUpdate');
       socket.off('raceModeUpdate');
     };
   }, []);
@@ -64,6 +62,8 @@ const Leaderboard = () => {
      }
    };
 
+  console.log("Race Timer:", raceTime, formattedRaceTime);
+
   return (
     <div>
       <h1>Leaderboard</h1>
@@ -77,8 +77,8 @@ const Leaderboard = () => {
 
       {/* Display the Race Timer */ }
       <div className="timer">
-        <strong>Race Timer: </strong>
-        {remainingTime > 0 ? `${remainingTime}s` : 'No Active Races'}
+        <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
+        <strong>Race Timer: {formattedRaceTime}</strong>
       </div>
       <table className="table">
         <thead>
@@ -87,7 +87,7 @@ const Leaderboard = () => {
             <th>Driver</th>
             <th>Car</th>
             <th>Current lap</th>
-            <th>Fastest lap time (s)</th>
+            <th>Fastest lap time (s)</th> 
           </tr>
         </thead>        
         <tbody>

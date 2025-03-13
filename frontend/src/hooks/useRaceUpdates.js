@@ -1,7 +1,7 @@
 // frontend/src/hooks/useRaceUpdates.js
 
 import { useEffect, useState } from 'react';
-import socket from "../config/socket.mjs"; 
+import socket from "../config/socket.js"; 
 
 function useRaceUpdates() { 
   const [races, setRaces] = useState(() => {
