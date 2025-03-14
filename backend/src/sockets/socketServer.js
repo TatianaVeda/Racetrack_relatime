@@ -58,7 +58,7 @@ export function initSocket(server) {
       });
 
       socket.on("editRace", ({ id, updated }) => {
-        console.log("Received editRace event with data:", id, updatedData);
+        console.log("Received editRace event with data:", id, updated);
 
         id = Number(id);
         console.log("Current raceData before edit:", raceData);

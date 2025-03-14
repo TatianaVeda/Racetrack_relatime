@@ -1,7 +1,7 @@
 // RaceFlag.jsx
 import socket from '../config/socket.js';
 import React, { useEffect, useState } from 'react';
-import useRaceUpdates from '../hooks/useRaceUpdates.js';
+//import useRaceUpdates from '../hooks/useRaceUpdates.js';
 import '../index.css'
 const RaceFlag = () => {
 const [mode, setMode] = useState('Safe'); // current race mode
@@ -9,14 +9,15 @@ const [mode, setMode] = useState('Safe'); // current race mode
     //const getFlagStyle = () => {
      useEffect(() => {
       // Listen for server updates
-      socket.on('changeRaceMode', (data) => { //'RaceControl', 'RaceStatus'
+      socket.on('raceModeUpdate', (data) => { //'RaceControl', 'RaceStatus'
         console.log('Race mode updated:', data.mode);
-        setMode (data.mode);// changeRaceMode (mode); ////update mode  setMode  setMode  
+        setMode (data.mode);//update mode  setMode  setMode  
       });
-      return () => socket.off('changeRaceMode'); // Component unmounted: unsubscribing from raceModeUpdate
+      return () => socket.off('raceModeUpdate'); // Component unmounted: unsubscribing from raceModeUpdate
     }, []);    
-    
-    function getFlagStyle() { 
+     
+    //define flag color depending on mode
+     const getFlagStyle = () =>  { 
       switch (mode) {
       case 'Safe':
         return { backgroundColor: 'green' };
@@ -34,11 +35,10 @@ const [mode, setMode] = useState('Safe'); // current race mode
     }
  
     return (
-    <div style={{ ...getFlagStyle(mode), height: '100vh', width: '100vw' }}>
+    <div style={{ ...getFlagStyle(), height: '100vh', width: '100vw' }}>
       {/* Full screen flag*/}
     </div>
   );
 };
-
 export default RaceFlag;
   

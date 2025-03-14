@@ -49,6 +49,8 @@ const FrontDesk = () => {
     });
     
       socket.on('raceUpdated', updated => {
+        if (!updated || !updated.id) return;
+        console.log("Race updated:", updated);
         setRaces(prev =>
            prev.map(r => r.id === updated.id ? updated : r));
            console.log("Race updated:", updated);
@@ -62,6 +64,11 @@ const FrontDesk = () => {
         setCurrentRace(race);
         console.log("currentRaceUpdated:", race);
       });
+
+      //socket.on('currentRaceUpdated', (currentRace) => {
+        //race((prev) => [...prev, race]); // update state with new race
+        // });   
+          
       socket.on("nextRaceActivated", (race) => {
         setNextRace(race);
         console.log("nextRaceActivated:", race);
@@ -140,13 +147,13 @@ const FrontDesk = () => {
       alert("Access denied: No key provided.");
       return;
       }
-     const assignments = Object.entries(assignments).map(
+     const mappedAssignments = Object.entries(assignments).map(
       ([carNumber, driver]) => ({
         carNumber: parseInt(carNumber, 10),
         driver,
         }));
       console.log("Sending assignCars event for raceId:", raceId, assignments);
-      socket.emit("assignCars", { raceId, assignments }); 
+      socket.emit("assignCars", { raceId, assignments: mappedAssignments }); 
       setAssignments({});
       setEditCarNumber('');
       setEditDriver('');
@@ -287,7 +294,11 @@ const FrontDesk = () => {
       placeholder="Car Number"
       maxLength={25}
       value={editCarNumber}
-      onChange={(e) => setEditCarNumber(e.target.value)}
+      /* onChange={(e) => setEditCarNumber(e.target.value)} */
+      onChange={(e) =>setAssignments((prev) => ({...prev,
+                            [carNumber]: e.target.value,
+                          }))
+                        }
       />
       <input
        type="text"
@@ -296,19 +307,8 @@ const FrontDesk = () => {
        value={editDriver}
        onChange={(e) => setEditDriver(e.target.value)}
       />
-                     {/*  <input
-                        type="text"
-                        maxLength={25}
-                        value={editCarNumber}
-                        onChange={(e) =>
-                          setAssignments((prev) => ({
-                            ...prev,
-                            [carNumber]: e.target.value,
-                          }))
-                        }
-                      /> */}
-                  </>
-                )}
+        </>
+          )}
               <button
                 onClick={() => {
                 if (!editCarNumber || !editDriver) return;

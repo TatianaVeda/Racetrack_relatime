@@ -145,12 +145,13 @@ function assignCarsToDrivers(raceId, assignments) {
     return { error: `Race ${raceId} not found.` };
   }
   if (!session.cars) {session.cars = [];}
-  if (session.cars.length >= 8) {
+   for (const { carNumber, driver } of assignments) { 
+    if (session.cars.length >= 8) {
     return { error: 'Cannot add more than 8 cars.' };
   }
   //updated assignments = [ { carNumber, driverName }, ... ]
   //assignments.forEach(({ carNumber, driver }) => {
-    for (const { carNumber, driver } of assignments) {   
+     
     if (!carNumber || !driver) {
       console.warn('Skipping invalid assignment: missing carNumber', { carNumber, driver });
       return;
@@ -165,9 +166,7 @@ function assignCarsToDrivers(raceId, assignments) {
     if (!car) {
       //if no add car to the session
       car = { number: carNumber, driver: '' };
-    session.cars.push(car);
-     // assign the driver
-     car.driver = driver;
+    session.cars.push({ number: carNumber, driver });
     }
   }
   saveRaceSessions(); 
