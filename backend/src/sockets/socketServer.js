@@ -53,14 +53,23 @@ export function initSocket(server) {
       });
 
       socket.on("deleteRace", ({ id }) => {
-        raceData = raceData.filter((race) => race.id !== id);
+        const deleted = deleteRaceSession(id);
+        if (!deleted) {
+          socket.emit("errorMsg", `Race ${id} not found`);
+          return;
+        }
+        //raceData = raceData.filter((race) => race.id !== id);
         ioInstance.emit("raceDeleted", { id });
       });
 
-      socket.on("editRace", ({ id, updated }) => {
+      socket.on("editRace", ({ id, updatedData }) => {
         console.log("Received editRace event with data:", id, updated);
-
-        id = Number(id);
+        const updated = editRaceSession(id, updatedData);
+      if (updated.error) {
+        socket.emit("errorMsg", updated.error);
+        return;
+      }
+        /*id = Number(id);
         console.log("Current raceData before edit:", raceData);
 
         const raceIndex = raceData.findIndex((race) => race.id === id);
@@ -71,22 +80,26 @@ export function initSocket(server) {
           return;
         }
 
-       /*  updatedData.drivers = updatedData.drivers.map(driver =>
+         updatedData.drivers = updatedData.drivers.map(driver =>
           typeof driver === "string" ? { name: driver } : driver
-        );
+        );*/
  
         raceData[raceIndex] = { ...raceData[raceIndex], ...updatedData };
-        ioInstance.emit("raceUpdated", raceData[raceIndex]);*/
         ioInstance.emit("raceUpdated", updated);
 
-        console.log("Race successfully updated:", raceData[raceIndex]);
+        console.log("Race successfully updated:", updatedData);
       });
     
       socket.on("assignCars", ({ raceId, assignments }) => {
+        const updated = assignCarsToDrivers(raceId, assignments);
+    if (updated.error) {
+      socket.emit("errorMsg", updated.error);
+      return;
+    }
         raceData = raceData.map((race) =>
-          race.id === raceId ? { ...race, assignments } : race
+        race.id === raceId ? { ...race, assignments } : race
         );
-        ioInstance.emit("raceUpdated", { raceId, assignments });
+        ioInstance.emit("raceUpdated", updated);
       });
 
       socket.on("updateFlagMode", (mode) => {
