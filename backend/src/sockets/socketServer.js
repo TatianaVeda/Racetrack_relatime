@@ -2,6 +2,7 @@
 
 import { Server } from 'socket.io';
 import { loadRaceSessions, getAllRaceSessions } from '../models/raceSessions.js';
+import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from '../utils/timers.js';
 
 let ioInstance = null;
 let raceData = [];
@@ -70,10 +71,17 @@ export function initSocket(server) {
         ioInstance.emit("raceUpdated", { raceId, assignments });
       });
 
-      socket.on("updateFlagMode", (mode) => {
-        flagMode = mode;
-        ioInstance.emit("raceModeUpdate", { mode });
-      });
+      socket.on("raceModeUpdate", (data) => {
+          console.log("WebSocket received raceModeUpdate event:", data);
+          ioInstance.emit("raceModeUpdate", { mode: data.mode });
+      
+          if (data.mode === "Finish") {
+              console.log("Race has finished. Stopping all timers.");
+              stopRaceTimer(ioInstance);
+              stopLapTimer(ioInstance);
+              ioInstance.emit("raceCompleted", { message: "Race has been completed" });
+          }
+      });                     
 
       socket.on("updateCurrentRace", (race) => {
         currentRace = race;
@@ -83,6 +91,46 @@ export function initSocket(server) {
       socket.on("activateNextRace", (race) => {
         nextRace = race;
         ioInstance.emit("nextRaceActivated", race);
+      });
+
+      socket.on('stop-timer', (socket) => {
+        console.log("Received stop-timer event");
+        stopRaceTimer(io);
+        stopLapTimer(io);
+      });
+    
+      socket.on('start-timer', (raceDuration) => {
+        const ioInstance = getSocketInstance();
+        if (!ioInstance) {
+            console.error("WebSocket instance (io) is NULL when starting timer.");
+            return;
+        }
+        startRaceTimer(ioInstance, raceDuration);
+      });    
+    
+      socket.on('start-lap-timer', () => {
+        console.log('Lap timer started');
+    
+        const ioInstance = getSocketInstance();
+        if (!ioInstance) {
+            console.error("WebSocket instance (io) is NULL when starting lap timer.");
+            return;
+        }
+    
+        startLapTimer(ioInstance);
+      });
+    
+      socket.on('lap-completed', () => {
+        console.log('Lap completed, stopping timer...');
+    
+        const ioInstance = getSocketInstance();
+        if (!ioInstance) {
+            console.error("WebSocket instance (io) is NULL when stopping lap timer.");
+            return;
+        }
+    
+        stopLapTimer(ioInstance);
+        startLapTimer(ioInstance);
       });
 
       socket.on("disconnect", () => {
@@ -100,8 +148,9 @@ export function initSocket(server) {
 
 export function getSocketInstance() {
   if (!ioInstance) {
-    console.error("WebSocket instance is not initialized.");
-    return null;
+      console.error("WebSocket instance is not initialized.");
+      return null;
   }
+  console.log("WebSocket instance is available.");
   return ioInstance;
 }

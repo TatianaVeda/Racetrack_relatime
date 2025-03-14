@@ -18,6 +18,24 @@ function useRaceUpdates() {
     const storedNextRace = localStorage.getItem("nextRace");
     return storedNextRace ? JSON.parse(storedNextRace) : null;
   });
+
+  const handleRaceModeUpdate = (data) => {
+    console.log("WebSocket received raceModeUpdate event:", data);
+
+    if (!data || !data.mode) {
+      console.error("Invalid flag mode received:", data);
+      return;
+    }
+
+    setFlagMode((prevMode) => {
+      console.log(`Updating flag mode from ${prevMode} to ${data.mode}`);
+      return data.mode;
+    });
+
+    if (data.mode === "Finish") {
+      console.log("Race is finished! Updating UI...");
+    }
+  };
   
   useEffect(() => {
     if (!socket.connected) {
@@ -50,21 +68,22 @@ function useRaceUpdates() {
       });
     });            
     
-    socket.on("raceModeUpdate", ({ mode }) => {
-      if (!mode) {
-        console.error("Received undefined flag mode");
-        return;
+    socket.on("raceModeUpdate", (data) => {
+      console.log("Received raceModeUpdate event:", data);
+      if (!data || !data.mode) {
+          console.error("Invalid flag mode received:", data);
+          return;
       }
-    
-      console.log("Updating Flag Mode:", mode);
+  
       setFlagMode((prevMode) => {
-        if (prevMode !== mode) {
-          console.log("Flag Mode Updated in State:", mode);
-          return mode;
-        }
-        return prevMode;
+          console.log(`Updating flag mode from ${prevMode} to ${data.mode}`);
+          return data.mode;
       });
-    });    
+  
+      if (data.mode === "Finish") {
+          console.log("Race is finished! Updating UI...");
+      }
+    });      
 
     socket.on("raceDeleted", ({ id }) => {
       setRaces((prev) => prev.filter((race) => race.id !== id));
@@ -81,7 +100,7 @@ function useRaceUpdates() {
       socket.off('raceUpdated');
       socket.off('raceDeleted');
       socket.off('raceUpdated');
-      socket.off('raceModeUpdate');
+      socket.off('raceModeUpdate', handleRaceModeUpdate);
       socket.off('currentRaceUpdated');
       socket.off('nextRaceActivated');
       socket.disconnect();
@@ -101,14 +120,25 @@ function useRaceUpdates() {
   const editRace = (id, updatedData) => {
     console.log("Sending editRace event:", { id, updatedData });
     socket.emit("editRace", { id, updatedData });
-  };  
-
-  const updateFlagMode = (mode) => {
-    console.log("Sending updateFlagMode event:", mode);
-    socket.emit("updateFlagMode", mode);
   };
 
-  return { races, flagMode, currentRace, nextRace, addRace, deleteRace, editRace, updateFlagMode };
+  let lastMode = null;  // Track the last sent mode
+
+  const updateRaceMode = (mode) => {
+    if (lastMode === mode) {
+        console.warn(`Skipping redundant mode update: ${mode}`);
+        return;
+    }
+
+    if (process.env.NODE_ENV === "development") {
+      console.log("Emitting raceModeUpdate event:", mode);
+    }  
+  
+    socket.emit("raceModeUpdate", { mode });
+    lastMode = mode;
+  };
+
+  return { races, flagMode, setFlagMode, currentRace, nextRace, addRace, deleteRace, editRace, updateRaceMode };
 }
 
 export default useRaceUpdates;

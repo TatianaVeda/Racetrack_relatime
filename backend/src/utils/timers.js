@@ -10,6 +10,11 @@ let isLapRunning = false;
 let lapTimes = []; // Store completed lap times
 
 export const startRaceTimer = (io, raceDuration) => {
+  if (!io) {
+    console.error("WebSocket instance is NULL in startRaceTimer");
+    return;
+  }
+
   if (!isRaceRunning) {
     raceTimer = raceDuration;
     isRaceRunning = true;
@@ -17,24 +22,33 @@ export const startRaceTimer = (io, raceDuration) => {
 
     raceTimerInterval = setInterval(() => {
       if (raceTimer > 0) {
-        raceTimer--;
-        broadcastTimerUpdate(io, 'race', raceTimer, isRaceRunning);
+          raceTimer--;
+          broadcastTimerUpdate(io, 'race', raceTimer, isRaceRunning);
       } else {
-        clearInterval(raceTimerInterval);
-        isRaceRunning = false;
-        io.emit('race-finished');
+          clearInterval(raceTimerInterval);
+          isRaceRunning = false;
+          io.emit('race-finished');
       }
-    }, 1000);
+    }, 1000);    
   }
 };
 
 export const stopRaceTimer = (io) => {
-    if (isRaceRunning) {
-        clearInterval(raceTimerInterval);
-        isRaceRunning = false;
-        io.emit('race-stopped');
-        console.log("Race timer stopped at backend");
-    }
+  if (isRaceRunning) {
+      clearInterval(raceTimerInterval);
+      isRaceRunning = false;
+      console.log("🛑 Race timer stopped.");
+      io.emit("race-stopped");
+  }
+};
+
+export const stopLapTimer = (io) => {
+  if (isLapRunning) {
+      clearInterval(lapTimerInterval);
+      isLapRunning = false;
+      console.log("🛑 Lap timer stopped.");
+      io.emit("lap-stopped");
+  }
 };
 
 export function getTimer() {
@@ -55,21 +69,12 @@ export const startLapTimer = (io) => {
   }
 };
 
-export const stopLapTimer = (io) => {
-  if (isLapRunning) {
-    clearInterval(lapTimerInterval);
-    isLapRunning = false;
-
-    lapTimes.push(lapTimer);
-    console.log(`Lap completed: ${lapTimer} seconds`);
-    io.emit('lap-finished', lapTimer);
-
-    lapTimer = 0;
-    broadcastTimerUpdate(io, 'lap', lapTimer, isLapRunning);
-  }
-};
-
 export const broadcastTimerUpdate = (io, type, time, isRunning) => {
-    console.log(`Emitting ${type} timer update: ${time} (Running: ${isRunning})`);
-    io.emit('timer-update', { type, time, isRunning });
+  // Emit event to UI every second (this should remain)
+  io.emit('timer-update', { type, time, isRunning });
+
+  // Log only every 10 seconds or last 10 seconds
+  if (time % 10 === 0 || time <= 10) {
+      console.log(`🔄 Emitting ${type} timer update: ${time} (Running: ${isRunning})`);
+  }
 };

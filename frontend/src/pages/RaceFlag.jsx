@@ -9,11 +9,16 @@ const RaceFlag = () => {
   const [mode, setMode] = useState('Safe'); // current race mode
    
     useEffect(() => {
-      // Listen for server updates
-      socket.on('raceModeUpdate', (data) => { //'RaceControl', 'RaceStatus'
-        console.log('Race mode updated:', data.mode);
-        setMode(data.mode); //update mode     changeRaceMode 
-      });
+      socket.on("raceModeUpdate", (data) => {
+        if (!data || !data.mode) {
+            console.error("Invalid flag mode received:", data);
+            return;
+        }
+    
+        console.log("Race mode updated:", data.mode);
+        setFlagMode(data.mode);
+      });    
+      
       return () => socket.off('raceModeUpdate'); // Component unmounted: unsubscribing from raceModeUpdate
     }, []); 
     

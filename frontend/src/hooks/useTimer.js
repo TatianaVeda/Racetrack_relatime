@@ -39,9 +39,10 @@ const useTimer = () => {
     };
 
     const handleStopTimer = () => {
-      setIsRaceRunning(false);
-      setRaceTime(0);
-    };
+      setRunning(false);
+      clearInterval(timerInterval);
+      console.log("Race timer stopped.");
+    }
 
     socket.on('timer-update', handleTimerUpdate);
     socket.on('lap-finished', handleLapFinished);
