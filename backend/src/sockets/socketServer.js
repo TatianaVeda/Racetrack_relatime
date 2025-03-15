@@ -45,12 +45,12 @@ export function initSocket(server) {
         nextRace
       });    
 
-      socket.on("addRace", (newRace) => {
+   /*    socket.on("addRace", (newRace) => {
         const newSession = addRaceSession(newRace.sessionName);
         newRace.id = Date.now();
         raceData.push(newRace);
         ioInstance.emit("raceAdded", newSession);
-      });
+      }); */
 
       socket.on("deleteRace", ({ id }) => {
         const deleted = deleteRaceSession(id);
@@ -63,18 +63,17 @@ export function initSocket(server) {
       });
 
       socket.on("editRace", ({ id, updatedData }) => {
-        console.log("Received editRace event with data:", id, updated);
         const updated = editRaceSession(id, updatedData);
       if (updated.error) {
         socket.emit("errorMsg", updated.error);
-        return;
-      }
+        return;}
+        console.log("Received editRace event with data:", id, updated);
+      
         /*id = Number(id);
         console.log("Current raceData before edit:", raceData);
 
         const raceIndex = raceData.findIndex((race) => race.id === id);
         console.log("Searching for ID:", id, "Found Index:", raceIndex);
-
         if (raceIndex === -1) {
           console.error("Error: Race ID not found");
           return;
@@ -84,7 +83,7 @@ export function initSocket(server) {
           typeof driver === "string" ? { name: driver } : driver
         );*/
  
-        raceData[raceIndex] = { ...raceData[raceIndex], ...updatedData };
+        raceData[raceIndex] = { ...raceData[raceIndex], ...updatedData }; 
         ioInstance.emit("raceUpdated", updated);
 
         console.log("Race successfully updated:", updatedData);
@@ -92,13 +91,15 @@ export function initSocket(server) {
     
       socket.on("assignCars", ({ raceId, assignments }) => {
         const updated = assignCarsToDrivers(raceId, assignments);
-    if (updated.error) {
-      socket.emit("errorMsg", updated.error);
-      return;
-    }
-        raceData = raceData.map((race) =>
+         if (updated.error) {
+            socket.emit("errorMsg", updated.error);
+            return;
+          }
+        raceData = raceData.map((race) => {
+          if (race.id  === raceId) {
         race.id === raceId ? { ...race, assignments } : race
-        );
+          }
+      });
         ioInstance.emit("raceUpdated", updated);
       });
 

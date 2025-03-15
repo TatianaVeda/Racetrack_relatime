@@ -65,6 +65,10 @@ function useRaceUpdates() {
     });
  
     socket.on('raceUpdated', (updated) => { 
+      if (!updated || !updated.id) {
+        console.warn("raceUpdated received null or invalid object", updated);
+        return;
+      }
       console.log("Received raceUpdated event:", updated);
       setRaces(prev => 
         prev.map((race) => (race.id === updated.id ? updated : race))

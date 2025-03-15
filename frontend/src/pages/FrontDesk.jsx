@@ -49,7 +49,10 @@ const FrontDesk = () => {
     });
     
       socket.on('raceUpdated', updated => {
-        if (!updated || !updated.id) return;
+        if (!updated || !updated.id) {
+          console.warn("raceUpdated received null or invalid object", updated);
+          return;
+        }
         console.log("Race updated:", updated);
         setRaces(prev =>
            prev.map(r => r.id === updated.id ? updated : r));
@@ -294,11 +297,11 @@ const FrontDesk = () => {
       placeholder="Car Number"
       maxLength={25}
       value={editCarNumber}
-      /* onChange={(e) => setEditCarNumber(e.target.value)} */
-      onChange={(e) =>setAssignments((prev) => ({...prev,
+      onChange={(e) => setEditCarNumber(e.target.value)}
+      /* onChange={(e) =>setAssignments((prev) => ({...prev,
                             [carNumber]: e.target.value,
                           }))
-                        }
+                        } */
       />
       <input
        type="text"

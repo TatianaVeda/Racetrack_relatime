@@ -22,6 +22,7 @@ import {
   getAllRaceSessions,
   assignCarsToDrivers,
   deleteRaceSession,
+  addRaceSession,
   editRaceSession,
   loadRaceSessions,
   setCurrentRace,
@@ -99,7 +100,7 @@ console.log('Backend DEV_MODE:', devMode);
 }
 })
     };*/
-//app.use(express.static(path.join(__dirname, '../frontend/public')));(__dirname, '../frontend/src/pages')
+//const frontendPath = path.resolve(__dirname, '../../frontend/public');   //(__dirname, '../frontend/src/pages')
 const frontendPath = path.resolve(__dirname, '../../frontend/build');// path.join(__dirname, '../frontend/build');
 app.use(express.static(frontendPath));
 app.get('*', (req, res) => {
@@ -129,9 +130,9 @@ server.listen(PORT, () => {
 
 
 // send messages, events by Socket.IO
-/* io.on('connection', (socket) => {
+io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
-}); */
+}); 
  
   io.on("addRace", (data) => {
     const newSession = addRaceSession(data?.sessionName || '');
@@ -142,8 +143,8 @@ server.listen(PORT, () => {
       assigments: [ { carNumber, driver }],  
       status: 'pending',
     };
-    //races.push(newRace);
-    //io.emit("raceAdded", newSession); 
+    races.push(newRace);
+    io.emit("raceAdded", newSession); 
   });  
    /*io.on("createRace", () => {
     const newRace = {
@@ -190,7 +191,7 @@ server.listen(PORT, () => {
   });
 
    io.on('updateNeeded', () => {
-    io.emit('raceUpdated', { races: getAllRaceSessions() });
+    //io.emit('raceUpdated', { races: getAllRaceSessions() });
   }); 
 
   io.on('changeRaceMode', (mode) => {

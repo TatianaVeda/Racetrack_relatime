@@ -114,7 +114,7 @@ function deleteRaceSession(raceId) {
   return deleted;
 }
 
-function editRaceSession(raceId, updates) {
+function editRaceSession(raceId, updated) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reload race sessions from file
   const session = raceSessions.find((session) => session.id === Number(raceId)); // find the session by ID
   if (!session) return  { error: `Race session ${raceId} not found` };
@@ -122,17 +122,17 @@ function editRaceSession(raceId, updates) {
   if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
     return { error: `Race session ${raceId} cannot be edited as it is ${session.status}.` };
     }
-   //const { sessionName, status } = updates;
-    if (typeof updates.sessionName === 'string') {
-      session.sessionName = updates.sessionName;
+    const { sessionName, status } = updated;
+    if (typeof updated.sessionName === 'string') {
+      session.sessionName = updated.sessionName;
     }
-    if (typeof updates.status === 'string') {
-      session.status = updates.status;
+    if (typeof updated.status === 'string') {
+      session.status = updated.status;
     } 
   //another option instead of Object.assign
-   Object.assign(session, updates); // merge updates into the session
+   Object.assign(session, updated); // merge updates into the session
    saveRaceSessions();
-   //emitEvent('raceUpdated', session);
+   emitEvent('raceUpdated', session);
    return session;
   }
 
@@ -171,7 +171,7 @@ function assignCarsToDrivers(raceId, assignments) {
   }
   saveRaceSessions(); 
   console.log('Updated race session:', JSON.stringify(session, null, 2));
-  //emitEvent('raceUpdated', session);
+  emitEvent('raceUpdated', session);
   return session;
 }
 
@@ -192,7 +192,7 @@ function assignCarsToDrivers(raceId, assignments) {
   };
 
   saveRaceSessions(); 
-  //emitEvent('currentRaceUpdated', currentRace);
+  emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
 }
 

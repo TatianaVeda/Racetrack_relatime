@@ -15,7 +15,6 @@ const RaceControl = () => {
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     const [timer, useTimer] = useState(600); //();
     const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
-    console.log("Races data:", races);
     //const [currentRace, setCurrenttRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
@@ -39,11 +38,12 @@ const RaceControl = () => {
       .catch((error) => console.error('Error fetching race data:', error));
    }, []);    */
   
- /*  if (!socket.connected) {
-    socket.connect();
-  };  */
-
     useEffect(() => {
+      
+      if (!socket.connected) {
+        socket.connect();
+        }; 
+            
       console.log("flagMode changed:", flagMode);
       if (flagMode === 'Finish') {
         setRaceEnded(true);
@@ -79,6 +79,7 @@ const RaceControl = () => {
       socket.off('nextRaceActivated');
     };
    }, [ setCurrentMode, setNextRace ]); 
+   console.log("Races data:", races);
    
     //define flag color depending on mode
    const getFlagStyle = (mode) => {
@@ -109,11 +110,11 @@ const RaceControl = () => {
     };
     
   const startRace = () => {
-      //socket.emit('timerUpdate');
+      socket.emit('timerUpdate');
       socket.emit('raceUpdated');
       setRaceInProgress(true);
       console.log("Race started!");
-      //socket.emit('startTimer', 600);
+      socket.emit('startTimer', 600);
       const raceDuration = 600; // 10 minutes (600 seconds)
       socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
       socket.emit('start-lap-timer'); // Start the lap timer
