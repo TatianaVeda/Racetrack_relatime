@@ -10,7 +10,6 @@ import socket from '../config/socket.js';
 //const [races, setRaces] = useState([]);
 // and socket.on("initialRaceData", data => setRaces(data.races))
 
-
 function useRaceUpdates() { 
   const [races, setRaces] = useState(()=> {
     try {
@@ -46,22 +45,22 @@ function useRaceUpdates() {
   }   //return stored ? JSON.parse(stored) : null;
   });
   
-  useEffect(() => { 
+useEffect(() => { 
     console.log("Initial races value:", races);
-
+   
     if (!socket.connected) {
       socket.connect();
-    }; 
+    } 
     socket.on("initialRaceData", (data) => {
       console.log("Received initial race data:", data);
-  
-      setRaces(data.races || []);
-      setFlagMode(data.flagMode || null);
-      setCurrentRace(data.currentRace || null);
-      setNextRace(data.nextRace || null);
+    setRaces(data.races || []);
+    setFlagMode(data.flagMode || null);
+    setCurrentRace(data.currentRace || null);
+    setNextRace(data.nextRace || null);
     });
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
+      localStorage.setItem("races", JSON.stringify(race));
     });
  
     socket.on('raceUpdated', (updated) => { 
@@ -79,8 +78,7 @@ function useRaceUpdates() {
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
     }); 
  
-    //socket.on('updateMode', (mode) => {
-    //getFlagStyle(flagMode); // update flag mode
+    // update flag mode
     // subscribe on race mode updating
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode); // update flag mode
@@ -89,13 +87,14 @@ function useRaceUpdates() {
          
     socket.on('currentRaceUpdated', (race) => {
       setCurrentRace(race);
+      localStorage.setItem("currentRace", JSON.stringify(currentRace));
     });
 
     socket.on('nextRaceActivated', (race) => {
       setNextRace(race);
-      localStorage.setItem("nextRace", JSON.stringify(race));
+      localStorage.setItem("nextRace", JSON.stringify(nextRace));
     });    
-
+ 
     return () => { // cleanup on unmount
       socket.off("initialRaceData");
       socket.off('raceAdded');
@@ -107,10 +106,13 @@ function useRaceUpdates() {
       socket.disconnect();
     };
   }, []);
-  /* 
-  console.log("Current races value:", races);
-  return { races, flagMode, currentRace, nextRace};
+  
+console.log("Current races value:", races);
+return { races, flagMode, currentRace, nextRace};
+}
+export default useRaceUpdates;  
 
+  /* 
     const addRace = (newRace) => {
     console.log("Sending addRace event:", newRace);
     socket.emit('addRace', newRace);
@@ -131,21 +133,6 @@ function useRaceUpdates() {
    // socket.emit("updateFlagMode", mode);
   };
    */
-  useEffect(() => {
-    localStorage.setItem("races", JSON.stringify(races));
-  }, [races]);
-
-  useEffect(() => {
-    localStorage.setItem("currentRace", JSON.stringify(currentRace));
-  }, [currentRace]);
-
-  useEffect(() => {
-    localStorage.setItem("nextRace", JSON.stringify(nextRace));
-  }, [nextRace]);
-
-  return { races, setRaces, flagMode, setFlagMode, currentRace, setCurrentRace, nextRace, setNextRace };
-}
-export default useRaceUpdates; 
  
   /*useEffect(() => { 
     const createRace = () => {
@@ -161,7 +148,6 @@ export default useRaceUpdates;
     socket.emit("deleteRace", { id });
   };
 });
-
   return { 
     races,
     flagMode,

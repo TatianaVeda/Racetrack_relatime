@@ -35,9 +35,9 @@ const Leaderboard = () => {
       setCars(sortedCars);
     }); 
 
-      /* socket.on('timerUpdate', (time) => {
+      socket.on('timerUpdate', (time) => {
       setRemainingTime(time); 
-    });*/ 
+    });
 
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode);
@@ -46,7 +46,7 @@ const Leaderboard = () => {
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
       socket.off('leaderboardUpdate');
-      //socket.off('timerUpdate');
+      socket.off('timerUpdate');
       socket.off('raceModeUpdate');
     };
   }, []);
@@ -98,7 +98,7 @@ const Leaderboard = () => {
           </tr>
         </thead>        
         <tbody>
-          {cars.map((car, index) => (
+          {race.cars?.map((car, index) => (
             <tr key={index}>
               <td>{index + 1}</td>
               <td>{car.number}</td>

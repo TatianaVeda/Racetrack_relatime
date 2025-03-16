@@ -13,7 +13,7 @@ import {  addRaceSession,
 
 let ioInstance = null;
 let raceData = [];
-//let flagMode = null;
+let flagMode = null;
 let currentRace = null;
 let nextRace = null;
 
@@ -21,7 +21,7 @@ export function initSocket(server) {
   if (!ioInstance) {
     ioInstance = new Server(server, {
       cors: {
-      //origin: 'http://localhost:3000',//|| process.env.REACT_APP_URL, 
+      //origin: 'http://localhost:3000'|| process.env.REACT_APP_URL, 
       origin: ["http://localhost:3000", "*"],//process.env.NODE_ENV === 'production' ? process.env.APP_URL : 'http://localhost:3000',
       methods: ['GET', 'PUT', 'POST', 'DELETE'],
       credentials: true,
@@ -40,7 +40,7 @@ export function initSocket(server) {
 
       socket.emit("initialRaceData", {
         races: raceData,
-        //flagMode,
+        flagMode,
         currentRace,
         nextRace
       });    
@@ -103,10 +103,10 @@ export function initSocket(server) {
         ioInstance.emit("raceUpdated", updated);
       });
 
-      socket.on("updateFlagMode", (mode) => {
+    /*   socket.on("updateFlagMode", (mode) => {
         flagMode = mode;
         ioInstance.emit("raceModeUpdate", { mode });
-      });
+      }); */
 
       socket.on("updateCurrentRace", (race) => {
         currentRace = race;

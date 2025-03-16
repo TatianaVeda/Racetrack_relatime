@@ -18,6 +18,22 @@
       {
         "number": 54343,
         "driver": "fghrt"
+      },
+      {
+        "number": 2,
+        "driver": "ertr"
+      },
+      {
+        "number": 1,
+        "driver": "цукк"
+      },
+      {
+        "number": 1213,
+        "driver": "цувпарпо"
+      },
+      {
+        "number": 1234,
+        "driver": "цупркп"
       }
     ],
     "status": "pending"
@@ -25,7 +41,12 @@
   {
     "id": 11,
     "sessionName": "23456789",
-    "cars": [],
+    "cars": [
+      {
+        "number": 567890,
+        "driver": "4dfghjkl"
+      }
+    ],
     "status": "pending"
   },
   {
@@ -54,24 +75,6 @@
   {
     "id": 15,
     "sessionName": "qwer",
-    "cars": [],
-    "status": "pending"
-  },
-  {
-    "id": 7,
-    "sessionName": "",
-    "cars": [],
-    "status": "pending"
-  },
-  {
-    "id": 8,
-    "sessionName": "",
-    "cars": [],
-    "status": "pending"
-  },
-  {
-    "id": 9,
-    "sessionName": "",
     "cars": [],
     "status": "pending"
   }

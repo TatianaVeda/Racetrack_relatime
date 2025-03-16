@@ -26,7 +26,7 @@ function attachSocketIO(io) {
     console.warn("WebSocket instance already attached.");
   } */
 }
-/* 
+
 function emitEvent(eventName, data) {
   const io = getSocketInstance();
   if (io) {
@@ -35,10 +35,10 @@ function emitEvent(eventName, data) {
   } else {
     console.warn("Socket instance is not available");
   } 
-} */
+} 
 
 setTimeout(() => {
-  //emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
+  emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
 }, 5000);
 
 /* function validateUniqueDriverNames(driver) { // validate unique driver names
@@ -97,7 +97,7 @@ function addRaceSession(sessionName) {
   };
 
   raceSessions.push(newSession); // add the new session to the array
-  //emitEvent('raceAdded', newSession);
+  emitEvent('raceAdded', newSession);
   saveRaceSessions();
   return newSession;
 }  
@@ -110,7 +110,7 @@ function deleteRaceSession(raceId) {
   const [deleted] = raceSessions.splice(index, 1);
   saveRaceSessions();
 
-  //emitEvent('raceDeleted', { id: deleted.id });  
+  emitEvent('raceDeleted', { id: deleted.id });  
   return deleted;
 }
 
@@ -203,7 +203,7 @@ function updateRaceMode(mode) {
   if (!validModes.includes(mode)) return { error: 'Invalid race mode.' }; // if the mode is not valid
 
   currentRace.mode = mode; 
-  //emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
+  emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
   return currentRace; 
 }
 
@@ -221,7 +221,7 @@ function markRaceAsCompleted() {
   currentRace[raceIndex].endTime = new Date().toISOString(); // log the end time
   currentRace[raceIndex].status = 'completed'; // mark the race as completed
   }
-  //emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
+  emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
   const completedRace = currentRace.id; // save the completed race
   saveRaceSessions(); 
   //emitEvent('raceCompleted', completedRace);
@@ -255,7 +255,7 @@ function markRaceAsCompleted() {
     isRunning: true,
   };
   nextRace.status = 'active';
-  //emitEvent('nextRaceActivated', nextRace);//currentRace
+  emitEvent('nextRaceActivated', nextRace);//currentRace
   return nextRace;//currentRace
 }
   // the functions for use in other modules
