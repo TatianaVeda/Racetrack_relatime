@@ -13,14 +13,14 @@ import socket from '../config/socket.js';
 function useRaceUpdates() { 
   const [races, setRaces] = useState(()=> {
     try {
-    const stored = localStorage.getItem("races");
-    if (!stored) return [];
-    const parsed = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (error) {
-    console.error("Error parsing 'races' from localStorage:", error);
-    return [];
-  }   // return stored ? JSON.parse(stored) : [];
+      const stored = localStorage.getItem("races");
+      if (!stored) return [];
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      console.error("Error parsing 'races' from localStorage:", error);
+      return [];
+    }   // return stored ? JSON.parse(stored) : [];
   });
   const [flagMode, setFlagMode] = useState (null); // (null)
   const [currentRace, setCurrentRace] = useState(() => {
@@ -44,8 +44,8 @@ function useRaceUpdates() {
     return null;
   }   //return stored ? JSON.parse(stored) : null;
   });
-  
-useEffect(() => { 
+
+  useEffect(() => { 
     console.log("Initial races value:", races);
    
     if (!socket.connected) {
@@ -53,10 +53,10 @@ useEffect(() => {
     } 
     socket.on("initialRaceData", (data) => {
       console.log("Received initial race data:", data);
-    setRaces(data.races || []);
-    setFlagMode(data.flagMode || null);
-    setCurrentRace(data.currentRace || null);
-    setNextRace(data.nextRace || null);
+      setRaces(data.races || []);
+      setFlagMode(data.flagMode || null);
+      setCurrentRace(data.currentRace || null);
+      setNextRace(data.nextRace || null);
     });
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
@@ -72,6 +72,7 @@ useEffect(() => {
       setRaces(prev => 
         prev.map((race) => (race.id === updated.id ? updated : race))
       );
+      console.log("Race updated:", updated);
     });
 
     socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
@@ -107,8 +108,8 @@ useEffect(() => {
     };
   }, []);
   
-console.log("Current races value:", races);
-return { races, flagMode, currentRace, nextRace};
+  console.log("Current races value:", races);
+  return { races, flagMode, currentRace, nextRace };
 }
 export default useRaceUpdates;  
 

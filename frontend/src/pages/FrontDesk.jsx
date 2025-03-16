@@ -3,19 +3,17 @@ import socket from '../config/socket.js';
 import React, { useState, useEffect } from 'react';
 //import axios from 'axios';
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
-//import useRaceUpdates from '../hooks/useRaceUpdates.js';
+import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
 //console.log('API URL:', process.env.REACT_APP_API_URL);
 //console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-  const [races, setRaces] = useState([]); // storing race data
+  const { races, flagMode, currentRace, nextRace } = useRaceUpdates(); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
   //const [drivers, setDrivers] = useState(''); // storing input for drivers
   //const {races, flagMode, currentRace, nextRace, addRace, deleteRace, editRace, raceModeUpdate, currentRaceUpdated, nextRaceActivated } = useRaceUpdates(); // getting races from hook
   //const [editCarIndex, setEditCarIndex] = useState(null);
-  const [currentRace, setCurrentRace] = useState(null);
-  const [nextRace,  setNextRace] = useState(null);
   const [editingRaceId, setEditingRaceId] = useState(null);
   const [editSessionName, setEditSessionName] = useState('');
   const [editCarNumber, setEditCarNumber] = useState('');  
@@ -32,8 +30,8 @@ const FrontDesk = () => {
   };
  
     //sockets subscriptions, real-time races updating 
-   useEffect(() => {
-     if (!socket.connected) {
+  useEffect(() => {
+    if (!socket.connected) {
       socket.connect();
     }  
     console.log("Initial races value:", races);
@@ -47,41 +45,10 @@ const FrontDesk = () => {
      setRaces(prev => [...prev, newSession]); // update state with new race
      console.log("Race added:", newSession);  
     });
-    
-      socket.on('raceUpdated', updated => {
-        if (!updated || !updated.id) {
-          console.warn("raceUpdated received null or invalid object", updated);
-          return;
-        }
-        console.log("Race updated:", updated);
-        setRaces(prev =>
-           prev.map(r => r.id === updated.id ? updated : r));
-           console.log("Race updated:", updated);
-      });
-      
-      socket.on('raceDeleted', ({ id }) => {
-        setRaces((prev) => prev.filter((race) => race.id !== id));
-        console.log("Race deleted, id:", id);
-      });
-      socket.on("currentRaceUpdated", (race) => {
-        setCurrentRace(race);
-        console.log("currentRaceUpdated:", race);
-      });
 
-      //socket.on('currentRaceUpdated', (currentRace) => {
-        //race((prev) => [...prev, race]); // update state with new race
-        // });   
-          
-      socket.on("nextRaceActivated", (race) => {
-        setNextRace(race);
-        console.log("nextRaceActivated:", race);
-      });
-    
     return () => {
       socket.off("initialRaceData");
       socket.off('raceAdded');
-      socket.off('raceUpdated');
-      socket.off('raceDeleted');
       socket.off("currentRaceUpdated");
       socket.off("nextRaceActivated");
       socket.disconnect();
