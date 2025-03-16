@@ -188,7 +188,7 @@ io.on('connection', (socket) => {
 
   io.on("startRace", () => {
     console.log("Received startRace event");
-    //io.emit("raceStarted", { message: "Race has started!" });
+    io.emit("raceStarted", { message: "Race has started!" });
   });
 
    io.on('updateNeeded', () => {
@@ -196,17 +196,15 @@ io.on('connection', (socket) => {
   }); 
 
   io.on('changeRaceMode', (mode) => {
-    const result = updateRaceMode(mode); 
+    //const result = updateRaceMode(mode); 
     if (currentRace) {
-      currentRace.mode = mode; 
-      if (result.error) {
-        io.emit('error', { message: result.error });
-      } else {
+      currentRace.mode = mode;} 
       console.log(`Changing RaceMode from client, to: ${mode}`);
-      //io.emit("raceModeUpdate", { mode });  //raceModeUpdate         
+      io.emit("raceModeUpdate", { mode });  //raceModeUpdate         
+       if (result.error) {
+        io.emit('error', { message: result.error });
       }
-    }
-  });
+    });
       
  
      //handleChangeMode

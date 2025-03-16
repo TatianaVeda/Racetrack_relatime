@@ -45,12 +45,12 @@ export function initSocket(server) {
         nextRace
       });    
 
-   /*    socket.on("addRace", (newRace) => {
+       socket.on("addRace", (newRace) => {
         const newSession = addRaceSession(newRace.sessionName);
         newRace.id = Date.now();
         raceData.push(newRace);
         ioInstance.emit("raceAdded", newSession);
-      }); */
+      }); 
 
       socket.on("deleteRace", ({ id }) => {
         const deleted = deleteRaceSession(id);

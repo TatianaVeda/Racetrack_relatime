@@ -43,16 +43,13 @@ const FrontDesk = () => {
       //setCurrentRace(data.currentRace || null);
       setNextRace(data.nextRace || null);
     });
-    socket.on('raceAdded', (newSession) => {
+    /* socket.on('raceAdded', (newSession) => {
      setRaces(prev => [...prev, newSession]); // update state with new race
      console.log("Race added:", newSession);  
-    });
+    }); */
     
       socket.on('raceUpdated', updated => {
-        if (!updated || !updated.id) {
-          console.warn("raceUpdated received null or invalid object", updated);
-          return;
-        }
+        if (!updated || !updated.id) return;
         console.log("Race updated:", updated);
         setRaces(prev =>
            prev.map(r => r.id === updated.id ? updated : r));
@@ -87,6 +84,7 @@ const FrontDesk = () => {
       socket.disconnect();
       };
     }, []);
+  
 
   // adding a new race
   const handleAddRace = () => {
@@ -297,11 +295,11 @@ const FrontDesk = () => {
       placeholder="Car Number"
       maxLength={25}
       value={editCarNumber}
-      onChange={(e) => setEditCarNumber(e.target.value)}
+      onChange={(e) => setEditCarNumber(e.target.value)} 
       /* onChange={(e) =>setAssignments((prev) => ({...prev,
                             [carNumber]: e.target.value,
                           }))
-                        } */
+                        }*/
       />
       <input
        type="text"

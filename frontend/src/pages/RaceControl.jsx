@@ -109,6 +109,7 @@ const RaceControl = () => {
     
   const startRace = () => {
       //socket.emit('timerUpdate');
+      socket.emit("startRace");
       socket.emit('raceUpdated');
       setRaceInProgress(true);
       console.log("Race started!");

@@ -97,7 +97,7 @@ function addRaceSession(sessionName) {
   };
 
   raceSessions.push(newSession); // add the new session to the array
-  emitEvent('raceAdded', newSession);
+  //emitEvent('raceAdded', newSession);
   saveRaceSessions();
   return newSession;
 }  

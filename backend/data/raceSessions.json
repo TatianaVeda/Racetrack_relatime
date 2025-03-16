@@ -1,80 +1,37 @@
 [
   {
-    "id": 5,
-    "sessionName": "sdfgh",
+    "id": 1,
+    "sessionName": "",
     "cars": [
-      {
-        "number": 65,
-        "driver": "hgfd"
-      },
-      {
-        "number": 123,
-        "driver": "hgf"
-      },
-      {
-        "number": 345,
-        "driver": "right "
-      },
-      {
-        "number": 54343,
-        "driver": "fghrt"
-      },
-      {
-        "number": 2,
-        "driver": "ertr"
-      },
-      {
-        "number": 1,
-        "driver": "цукк"
-      },
-      {
-        "number": 1213,
-        "driver": "цувпарпо"
-      },
       {
         "number": 1234,
-        "driver": "цупркп"
+        "driver": "цукеро"
+      },
+      {
+        "number": 2345,
+        "driver": "вапр"
       }
     ],
     "status": "pending"
   },
   {
-    "id": 11,
-    "sessionName": "23456789",
+    "id": 2,
+    "sessionName": "",
     "cars": [
-      {
-        "number": 567890,
-        "driver": "4dfghjkl"
-      }
-    ],
-    "status": "pending"
-  },
-  {
-    "id": 14,
-    "sessionName": "3456",
-    "cars": [
-      {
-        "number": 1,
-        "driver": "wee"
-      },
-      {
-        "number": 12,
-        "driver": "ddf"
-      },
-      {
-        "number": 678,
-        "driver": "rghhhj"
-      },
       {
         "number": 1234,
-        "driver": "4566"
+        "driver": "вапр"
+      },
+      {
+        "number": 3456,
+        "driver": "вапрт"
       }
     ],
     "status": "pending"
   },
   {
-    "id": 15,
-    "sessionName": "qwer",
+    "id": 3,
+    "sessionName": "",
     "cars": [],
     "status": "pending"
   }
