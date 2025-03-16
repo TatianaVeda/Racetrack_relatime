@@ -27,7 +27,7 @@
     "build-client": "cd ../frontend && npm run build",
     "server": "node backend/src/index.js",
     "dev-server": "nodemon src/index.js"
-   },
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

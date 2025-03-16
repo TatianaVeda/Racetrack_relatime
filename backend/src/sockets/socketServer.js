@@ -29,7 +29,7 @@ export function initSocket(server) {
     });
 
     raceData = getAllRaceSessions();
-    console.log("Loaded races into WebSocket memory:", raceData);
+    //console.log("Loaded races into WebSocket memory:", raceData);
 
     ioInstance.on("connection", (socket) => {
       console.log(`Socket connected🔌: ${socket.id}`);
@@ -57,7 +57,7 @@ export function initSocket(server) {
         ioInstance.emit("raceDeleted", { id });
       });
 
-      socket.on("editRace", ({ id, updated }) => {
+      socket.on("editRace", ({ id, updatedData }) => {
         console.log("Received editRace event with data:", id, updatedData);
 
         id = Number(id);
@@ -104,6 +104,36 @@ export function initSocket(server) {
         ioInstance.emit("nextRaceActivated", race);
       });
 
+      socket.on("startRace", () => {
+        console.log("Attempting to start race. Checking currentRace...");
+    
+        if (!currentRace && raceData.length > 0) {
+            currentRace = raceData[0];  // Set first race if none is active
+            console.log("No current race was set. Defaulting to:", currentRace);
+        }
+    
+        if (!currentRace) {
+            console.error("Error: No race available to start!");
+            return;
+        }
+    
+        console.log("Race started, emitting currentRaceUpdated:", currentRace);
+        ioInstance.emit("currentRaceUpdated", currentRace);
+      });        
+
+      ioInstance.on("connection", (socket) => {
+        console.log(`New WebSocket connection: ${socket.id}`);
+    
+        if (!currentRace && raceData.length > 0) {
+            currentRace = raceData[0];  // Set the first race as default
+            console.log("No currentRace set, defaulting to:", currentRace);
+        }
+    
+        // Emit the current race to all clients
+        console.log("Sending currentRaceUpdated event:", currentRace);
+        ioInstance.emit("currentRaceUpdated", currentRace); 
+      });    
+    
       socket.on("disconnect", () => {
         console.log(`WebSocket disconnected: ${socket.id}`);
       });

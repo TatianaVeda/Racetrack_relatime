@@ -1,21 +1,16 @@
-//FrontDesk.jsx
+//frontend/src/pages/FrontDesk.jsx
 import socket from '../config/socket.js';
 import React, { useState, useEffect } from 'react';
-//import axios from 'axios';
-import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
-//import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
-//console.log('API URL:', process.env.REACT_APP_API_URL);
-//console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
+import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
+import useRaceUpdates from '../hooks/useRaceUpdates.js';
+
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-  const [races, setRaces] = useState([]); // storing race data
+  const { races, flagMode, currentRace, nextRace } = useRaceUpdates(); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
-  //const [drivers, setDrivers] = useState(''); // storing input for drivers
-  //const {races, flagMode, currentRace, nextRace, addRace, deleteRace, editRace, raceModeUpdate, currentRaceUpdated, nextRaceActivated } = useRaceUpdates(); // getting races from hook
-  //const [editCarIndex, setEditCarIndex] = useState(null);
-  const [currentRace, setCurrentRace] = useState(null);
-  const [nextRace,  setNextRace] = useState(null);
+  const [setCurrentRace] = useState(null);
+  const [ setNextRace] = useState(null);
   const [editingRaceId, setEditingRaceId] = useState(null);
   const [editSessionName, setEditSessionName] = useState('');
   const [editCarNumber, setEditCarNumber] = useState('');  
@@ -43,10 +38,10 @@ const FrontDesk = () => {
       //setCurrentRace(data.currentRace || null);
       setNextRace(data.nextRace || null);
     });
-    socket.on('raceAdded', (newSession) => {
-     setRaces(prev => [...prev, newSession]); // update state with new race
-     console.log("Race added:", newSession);  
-    });
+    // socket.on('raceAdded', (newSession) => {
+    //  setRaces(prev => [...prev, newSession]); // update state with new race
+    //  console.log("Race added:", newSession);  
+    // });
     
       socket.on('raceUpdated', updated => {
         setRaces(prev =>
