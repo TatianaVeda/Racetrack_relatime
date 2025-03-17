@@ -103,10 +103,10 @@ export function initSocket(server) {
         ioInstance.emit("raceUpdated", updated);
       });
 
-    /*   socket.on("updateFlagMode", (mode) => {
+       socket.on("updateFlagMode", (mode) => {
         flagMode = mode;
         ioInstance.emit("raceModeUpdate", { mode });
-      }); */
+      }); 
 
       socket.on("updateCurrentRace", (race) => {
         currentRace = race;
