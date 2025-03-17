@@ -37,6 +37,8 @@ const FrontDesk = () => {
       socket.connect();
     }  
     console.log("Initial races value:", races);
+    socket.emit("requestRaces");
+
     socket.on("initialRaceData", (data) => {
       console.log("Received initial race data:", data);
       setRaces(data.races || []);
@@ -264,10 +266,18 @@ const FrontDesk = () => {
                             <div style={{ marginTop: '10px' }}>
                               <input
                                 type="number"
+                                min="0"
                                 placeholder="Car Number"
                                 maxLength={25}
                                 value={editCarNumber}
-                                onChange={(e) => setEditCarNumber(e.target.value)}
+                                onChange={(e) => {
+                                   const val = parseInt(e.target.value, 10);
+                                     if (val < 0) {
+                                        // ignore
+                                     return;
+                                    }
+                                    setEditCarNumber(e.target.value);
+                                }}
                               />
                               <input
                                 type="text"

@@ -28,7 +28,7 @@ export function initSocket(server) {
      },
     });
 
-    raceData = getAllRaceSessions();
+    
     console.log("Loaded races into WebSocket memory:", raceData);
 
     ioInstance.on("connection", (socket) => {
@@ -37,13 +37,17 @@ export function initSocket(server) {
       socket.on('connect_error', (err) => {
         console.error(`❌ Connection error Socket: ${err.message}`);
       });
+      
+      socket.on("requestRaces", () => {
+      raceData = getAllRaceSessions();
 
       socket.emit("initialRaceData", {
         races: raceData,
         flagMode,
         currentRace,
         nextRace
-      });    
+        });
+      });     
 
        socket.on("addRace", (newRace) => {
         const newSession = addRaceSession(newRace.sessionName);

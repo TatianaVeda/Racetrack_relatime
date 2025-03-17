@@ -35,37 +35,15 @@
     "status": "pending"
   },
   {
-    "id": 2,
-    "sessionName": "",
-    "cars": [
-      {
-        "number": 1234,
-        "driver": "вапр"
-      },
-      {
-        "number": 3456,
-        "driver": "вапрт"
-      },
-      {
-        "number": 2345,
-        "driver": "34567"
-      }
-    ],
+    "id": 10,
+    "sessionName": "ttttttt",
+    "cars": [],
     "status": "pending"
   },
   {
     "id": 3,
     "sessionName": "",
-    "cars": [
-      {
-        "number": 1234,
-        "driver": "3456"
-      },
-      {
-        "number": 23456,
-        "driver": "4567"
-      }
-    ],
+    "cars": [],
     "status": "pending"
   },
   {
@@ -76,24 +54,6 @@
   },
   {
     "id": 5,
-    "sessionName": "",
-    "cars": [],
-    "status": "pending"
-  },
-  {
-    "id": 6,
-    "sessionName": "",
-    "cars": [],
-    "status": "pending"
-  },
-  {
-    "id": 7,
-    "sessionName": "",
-    "cars": [],
-    "status": "pending"
-  },
-  {
-    "id": 8,
     "sessionName": "",
     "cars": [],
     "status": "pending"

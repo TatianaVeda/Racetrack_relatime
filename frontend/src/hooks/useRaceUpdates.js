@@ -50,7 +50,10 @@ useEffect(() => {
    
     if (!socket.connected) {
       socket.connect();
-    } 
+    }
+    console.log("Requesting races from server...");
+    socket.emit("requestRaces");
+
     socket.on("initialRaceData", (data) => {
       console.log("Received initial race data:", data);
     setRaces(data.races || []);
@@ -59,7 +62,7 @@ useEffect(() => {
     setNextRace(data.nextRace || null);
     });
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
-      setRaces(prev => [...prev, race]); // add the new
+      setRaces(prev => [...prev, newSession]); // add the new
       localStorage.setItem("races", JSON.stringify(race));
     });
  
