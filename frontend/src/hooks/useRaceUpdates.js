@@ -62,7 +62,7 @@ useEffect(() => {
     setNextRace(data.nextRace || null);
     });
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
-      setRaces(prev => [...prev, newSession]); // add the new
+      setRaces(prev => [...prev, race]); // add the new
       localStorage.setItem("races", JSON.stringify(race));
     });
  
@@ -75,10 +75,12 @@ useEffect(() => {
       setRaces(prev => 
         prev.map((race) => (race.id === updated.id ? updated : race))
       );
+      console.log("Race updated:", updated);
     });
 
     socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
+      console.log("Race deleted, id:", id);
     }); 
  
     // update flag mode

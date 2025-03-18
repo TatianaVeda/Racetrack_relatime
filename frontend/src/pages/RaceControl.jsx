@@ -37,8 +37,8 @@ const RaceControl = () => {
     console.log("flagMode changed:", flagMode);
       if (flagMode === 'Finish') {
         setRaceEnded(true);
-        socket.emit('stop-timer');
-        //console.log("emitting Stop Timer")
+        //socket.emit('stop-timer');
+        console.log("emitting Stop Timer")
       } else {
         // if raceMode changed  
         setRaceEnded(false);
@@ -58,10 +58,15 @@ const RaceControl = () => {
       socket.connect();
       }; 
 
-     socket.on('raceModeUpdate', (data) => {
-      console.log('Race mode updated:', data.mode);    
+    socket.on('raceModeUpdate', (data) => {
+      console.log('Race mode updated:', data.mode);
+      //flagMode(data.mode);    
       setCurrentMode(data.mode);   
-      });        
+      });  
+      
+    socket.on('currentRaceUpdated', (currentRace) => {
+        //race((prev) => [...prev, race]); // update state with new race
+         });        
   
     socket.on('nextRaceActivated', (race) => {
       setNextRace(race);
@@ -71,13 +76,13 @@ const RaceControl = () => {
   
   return () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
+      socket.off('currentRaceUpdated'); 
       socket.off('nextRaceActivated');
-      socket.on("leaderboardUpdated");
+      socket.off("leaderboardUpdated");
       socket.off("raceCompleted");
     };
    }, [ setCurrentMode, setNextRace ]); 
-   console.log("Races data:", races);
-   
+      
     //define flag color depending on mode
    const getFlagStyle = (mode) => {
     switch (mode) {
@@ -99,7 +104,7 @@ const RaceControl = () => {
    const updateRaceMode = (mode) => {
     socket.emit('changeRaceMode', mode); 
       //socket.emit('raceModeUpdate', mode);  //send new mode to the server
-        console.log(`Race mode changed to: ${mode}`); 
+      console.log(`Race mode changed to: ${mode}`); 
     }; 
 
     const handleFinishRace = (mode) => {
@@ -156,8 +161,8 @@ const RaceControl = () => {
             <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
             <strong>Race Timer: {formattedRaceTime}</strong>
             <br></br>
-          {/* current race info */}
-          { currentRace && currentRace > 0 ? (
+          {/* current race info *//*  */}
+          { currentRace && currentRace > 0 ? (   
                 <div>
                     <h3>Current Race Participants:</h3>
                     <ul>
@@ -172,9 +177,9 @@ const RaceControl = () => {
                   )}
             {/*</div> */}
             {(!raceInProgress && !raceEnded) && (
-                <button onClick={() => {
-                startRace(); 
-                         }}>Start Race</button>      
+              <button onClick={() => {
+                startRace();
+                  }}>Start Race</button>      
              /*  <button onClick={startRace}>Start Race</button> */
             )}         
             
@@ -192,19 +197,23 @@ const RaceControl = () => {
        { currentMode === 'Finish' &&  /* nextRace &&  */  raceEnded && (  
           <div>
           <p>The race is finished.</p> 
-            <button onClick={() => {handleFinishRace(mode); 
-                         }}>Finish Race</button>
-            {nextRace && (
+            <button onClick={() => { 
+              handleFinishRace(mode); 
+                }}>Finish Race</button>
+
+            { nextRace && (
             <div>
                 <h3>Next Race Participants:</h3>
                  <ul>
-                    {nextRace.cars?.map((car, index) => (
+                    {nextRace.cars.map((car, index) => (
                       <li key={index}>{car.number} - {car.driver}</li>
                     ))}
                   </ul>
                 </div>                
               )}                            
-            <button onClick={() => {startNextRace}}>Start Next Race</button>
+            <button onClick={() => {
+              startNextRace();
+                }}>Start Next Race</button>
             </div> 
           )} 
       </div>     

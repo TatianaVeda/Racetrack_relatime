@@ -13,7 +13,8 @@ const Leaderboard = () => {
   const { raceTime, formattedRaceTime } = useTimer();
   const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
-  const [flagMode, setFlagMode] = useState([]);
+  //onst [flagMode, setFlagMode] = useState([]);
+  const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
   //const [remainingTime, setRemainingTime] = useState(0);
   
   useEffect(() => {
@@ -22,7 +23,7 @@ const Leaderboard = () => {
 
       const transformedCars = data.laps.map((lap) => ({
         car: lap.car,
-        driver: lap.driver,
+        name: lap.driver,
         currentLap: lap.currentLap,
         fastestLapTime: lap.fastestLap,
         //remainingTime: calculateRemainingTime(lap),  // using helper function 
@@ -98,7 +99,7 @@ const Leaderboard = () => {
           </tr>
         </thead>        
         <tbody>
-          {race.cars?.map((car, index) => (
+          {currentRace.cars.map((car, index) => (
             <tr key={index}>
               <td>{index + 1}</td>
               <td>{car.number}</td>

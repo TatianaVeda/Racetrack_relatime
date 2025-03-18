@@ -15,7 +15,7 @@ const useTimer = () => {
   const [isLapRunning, setIsLapRunning] = useState(false);
   const [lapTimes, setLapTimes] = useState([]);
   const [error, setError] = useState(null);
-  const [formattedRaceTime] = useState('00:00');
+  //const [formattedRaceTime] = useState('00:00');
 
   useEffect(() => {
     const handleTimerUpdate = ({ type, time, isRunning }) => {

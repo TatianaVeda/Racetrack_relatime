@@ -1,8 +1,8 @@
 // backend/src/models/leaderboard.js
-/* import {
+import {
   attachSocketIO
  } from '../models/raceSessions.js';
- */
+
 let leaderboard = []; /* {
     laps: [], // array of lap entries
 }; */
