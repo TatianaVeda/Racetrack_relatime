@@ -14,7 +14,7 @@ const RaceControl = () => {
     const  setNextRace = useState(null);
     //const [flagMode, setFlagMode] = useState();
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
-    const [timer, useTimer] = useState(600); //();
+    const [timer] = useState(600); //();
     const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
     //const [currentRace, setCurrenttRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
@@ -37,7 +37,7 @@ const RaceControl = () => {
     console.log("flagMode changed:", flagMode);
       if (flagMode === 'Finish') {
         setRaceEnded(true);
-        //socket.emit('stop-timer');
+        socket.emit('stop-timer');
         console.log("emitting Stop Timer")
       } else {
         // if raceMode changed  
@@ -54,9 +54,9 @@ const RaceControl = () => {
   useEffect(() => {       
     // Listen for race mode updates from the server
 
-    if (!socket.connected) {
+   /*  if (!socket.connected) {
       socket.connect();
-      }; 
+      };  */
 
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
@@ -106,15 +106,15 @@ const RaceControl = () => {
       //socket.emit('raceModeUpdate', mode);  //send new mode to the server
       console.log(`Race mode changed to: ${mode}`); 
     }; 
-
+/* 
     const handleFinishRace = (mode) => {
       currentMode === 'Finish'
       socket.emit('raceFinished', mode);
-    };
+    }; */
     
   const startRace = () => {
       //socket.emit('timerUpdate');
-      socket.emit("startRace");
+      //socket.emit("startRace");
       socket.emit('raceUpdated');
       setRaceInProgress(true);
       console.log("Race started!");
@@ -166,7 +166,7 @@ const RaceControl = () => {
                 <div>
                     <h3>Current Race Participants:</h3>
                     <ul>
-                        {currentRace.cars?.map((car, index) => (
+                        {currentRace.cars.map((car, index) => (
                             <li key={index}>
                               Car #{car.number} — Driver: {car.driver}</li>
                         ))}

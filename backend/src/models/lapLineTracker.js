@@ -10,15 +10,15 @@ const __dirname = path.dirname(__filename);
 const lapsFilePath = path.resolve(__dirname, '../../data/raceSessions.json');
 const laps = []; // store lap times
 
-let ioInstance = null;
+ let ioInstance = null;
  
 function attachSocketIO(io) {
     ioInstance  = io;
 } 
 
-/* function emitEvent(eventName, data) {
+function emitEvent(eventName, data) {
     if (ioInstance) ioInstance.emit(eventName, data);
-} */
+} 
 
 function loadLaps() {
     if (fs.existsSync(lapsFilePath)) {

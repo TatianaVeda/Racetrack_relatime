@@ -61,7 +61,7 @@ function resetLeaderboard() {
 }
   /* 
 function addLap(driver, car, lapTime) {
-  const entry = leaderboard.laps.find((lap) => lap.driver === driver && lap.car === car);
+  const entry = leaderboard.laps.find((lap) =>lap.car === car && lap.driver === driver  );
     
     if (entry) {
       entry.lapTimes.push(lapTime);
@@ -69,8 +69,8 @@ function addLap(driver, car, lapTime) {
       entry.currentLap += 1;
     } else {
       leaderboard.laps.push({
-        driver,
         car,
+        driver,
         lapTimes: [lapTime],
         fastestLap: lapTime,
         currentLap: 1,
@@ -84,8 +84,8 @@ function addLap(driver, car, lapTime) {
    */
 
 
- function updateLeaderboard(driver, car, lapTime) {
-    console.log(`Updating Leaderboard:`, { driver, car, lapTime });
+ function updateLeaderboard(car, driver, lapTime) {
+    console.log(`Updating Leaderboard:`, { car, driver, lapTime });
     
     if (!Array.isArray(leaderboard)) {
       console.error("Leaderboard is not an array. Resetting...");
@@ -96,7 +96,7 @@ function addLap(driver, car, lapTime) {
     const now = Date.now();
     const DUPLICATE_LAP_INTERVAL = 5000;
   
-    let entry = leaderboard.find(lap => lap.driver === driver && lap.car === car);
+    let entry = leaderboard.find(lap => lap.car === car && lap.driver === driver  );
   
     if (entry) {   
       console.log(`🔄 Updating existing entry for ${driver} in ${car}`);   
@@ -113,8 +113,8 @@ function addLap(driver, car, lapTime) {
         console.log(`➕ Adding NEW driver ${driver} with ${car} to the leaderboard.`);
           
       entry = {
-          driver,
           car,
+          driver,
           lapTimes: [lapTime],
           fastestLap: lapTime,
           currentLap: 1,
@@ -142,8 +142,8 @@ function addLap(driver, car, lapTime) {
     console.log(`🎯 Filtered Leaderboard:`, JSON.stringify(filtered, null, 2));
     return filtered;
    /*  return leaderboard.laps.map((entry) => ({ // map the leaderboard entries
-      driver: entry.driver,
       car: entry.car,
+      driver: entry.driver,
       fastestLap: entry.fastestLap,
       currentLap: entry.currentLap,
     })); */

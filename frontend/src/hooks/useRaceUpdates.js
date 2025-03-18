@@ -87,7 +87,7 @@ useEffect(() => {
     // subscribe on race mode updating
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode); // update flag mode
-      console.log('Race mode updated:', mode);  
+      //console.log('Race mode updated:', mode);  
     });
          
     socket.on('currentRaceUpdated', (race) => {

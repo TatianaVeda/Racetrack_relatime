@@ -54,8 +54,8 @@ const LapLineTracker = () => { //isLapRunning
 
         socket.emit('lapCompleted', {
             raceId: currentRace.id,
-            driver,
             car: carNumber,
+            driver,
             lapTime: Date.now() //timestamp
         });
 
