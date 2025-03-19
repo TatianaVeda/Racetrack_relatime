@@ -1,4 +1,4 @@
-// Ffrontend/src/components/RaceList.js
+// frontend/src/components/RaceList.js
 
 import React from 'react';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';

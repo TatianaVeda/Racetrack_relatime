@@ -50,7 +50,10 @@ function useRaceUpdates() {
    
     if (!socket.connected) {
       socket.connect();
-    } 
+    }
+    console.log("Requesting races from server...");
+    socket.emit("requestRaces");
+
     socket.on("initialRaceData", (data) => {
       console.log("Received initial race data:", data);
       setRaces(data.races || []);
@@ -77,13 +80,14 @@ function useRaceUpdates() {
 
     socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
+      console.log("Race deleted, id:", id);
     }); 
  
     // update flag mode
     // subscribe on race mode updating
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode); // update flag mode
-      console.log('Race mode updated:', mode);  
+      //console.log('Race mode updated:', mode);  
     });
          
     socket.on('currentRaceUpdated', (race) => {

@@ -11,10 +11,10 @@ const __filename = fileURLToPath(import.meta.url);//Converts the import.meta.url
 const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
 
-import { getSocketInstance, initSocket } from '../sockets/socketServer.js';
+import { initSocket, getSocketInstance } from '../sockets/socketServer.js';
 export let raceSessions = []; // Array to store race sessions
 let currentRace = null;
-let ioInstance = null; 
+//let ioInstance = null; 
 
 function attachSocketIO(io) {
   initSocket(io);
@@ -97,7 +97,7 @@ function addRaceSession(sessionName) {
   };
 
   raceSessions.push(newSession); // add the new session to the array
-  emitEvent('raceAdded', newSession);
+  //emitEvent('raceAdded', newSession);
   saveRaceSessions();
   return newSession;
 }  
