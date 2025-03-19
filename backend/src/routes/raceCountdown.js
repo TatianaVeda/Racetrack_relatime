@@ -1,10 +1,10 @@
 import express from 'express';
 const router = express.Router();
-import timer from '../utils/timer.js';
+import { getTimer } from '../utils/timers.js';
 
 router.get('/race-countdown', (req, res) => {
-  const currentTime = timer.getTimer();
-  res.json({ timer: currentTime });
+  const currentTime = getTimer();
+  res.json({ raceTimer: currentTime });
 });
 
 export default router;
