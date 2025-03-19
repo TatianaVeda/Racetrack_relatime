@@ -12,10 +12,10 @@ import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 const RaceControl = () => {
     const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
     const  setNextRace = useState(null);
-    //const [flagMode, setFlagMode] = useState();
+    const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     const [timer] = useState(600); //();
-    const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
+    const { races, currentRace, nextRace } = useRaceUpdates();
     //const [currentRace, setCurrenttRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
@@ -60,7 +60,7 @@ const RaceControl = () => {
 
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
-      //flagMode(data.mode);    
+      setFlagMode(data.mode);    
       setCurrentMode(data.mode);   
       });  
       
@@ -194,7 +194,7 @@ const RaceControl = () => {
             <button onClick={() => updateRaceMode('Finish')}>Finish</button>
             </div>
         )} 
-       { currentMode === 'Finish' &&  /* nextRace &&  */  raceEnded && (  
+       { currentMode === 'Finish' &&  nextRace &&   raceEnded && (  
           <div>
           <p>The race is finished.</p> 
             <button onClick={() => { 

@@ -13,8 +13,8 @@ const Leaderboard = () => {
   const { raceTime, formattedRaceTime } = useTimer();
   const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
-  //onst [flagMode, setFlagMode] = useState([]);
-  const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
+  сonst [flagMode, setFlagMode] = useState([]);
+ // const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
   //const [remainingTime, setRemainingTime] = useState(0);
   
   useEffect(() => {

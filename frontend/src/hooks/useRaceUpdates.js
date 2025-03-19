@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import socket from '../config/socket.js';
-//import { io } from 'socket.io-client';
-//import axios from 'axios';
 //const socket = io(process.env.REACT_APP_WS_URL);
 
 // if safe only server storage as a true 
@@ -22,8 +20,8 @@ function useRaceUpdates() {
       return [];
     }   // return stored ? JSON.parse(stored) : [];
   });
-  const [flagMode, setFlagMode] = useState (null); // (null)
-  const [currentRace, setCurrentRace] = useState(() => {
+  const [flagMode, setFlagMode] = useState (null); // useState([]);
+  const [currentRace, setCurrentRace] = useState(() => { 
     try { 
     const stored = localStorage.getItem("currentRace");
     if (!stored) return null;
@@ -50,17 +48,20 @@ function useRaceUpdates() {
    
     if (!socket.connected) {
       socket.connect();
-    }
+    } 
     console.log("Requesting races from server...");
     socket.emit("requestRaces");
 
-    socket.on("initialRaceData", (data) => {
+    
+    const handleInitialRaceData = (data) => {
       console.log("Received initial race data:", data);
-      setRaces(data.races || []);
-      setFlagMode(data.flagMode || null);
-      setCurrentRace(data.currentRace || null);
-      setNextRace(data.nextRace || null);
-    });
+    setRaces(data.races || []);
+    //setFlagMode(data.flagMode || null);
+    setCurrentRace(data.currentRace || null);
+    setNextRace(data.nextRace || null);
+    };
+    socket.on("initialRaceData",  handleInitialRaceData);
+
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
       localStorage.setItem("races", JSON.stringify(race));
@@ -95,20 +96,22 @@ function useRaceUpdates() {
       localStorage.setItem("currentRace", JSON.stringify(currentRace));
     });
 
-    socket.on('nextRaceActivated', (race) => {
+    const handleNextRaceActivated = (race) => {
       setNextRace(race);
       localStorage.setItem("nextRace", JSON.stringify(nextRace));
-    });    
+    };
+    socket.on('nextRaceActivated', handleNextRaceActivated);
+
  
     return () => { // cleanup on unmount
-      socket.off("initialRaceData");
+      socket.off('initialRaceData', handleInitialRaceData);
       socket.off('raceAdded');
       socket.off('raceUpdated');
       socket.off('raceDeleted');
       socket.off('raceModeUpdate');
       socket.off('currentRaceUpdated');
-      socket.off('nextRaceActivated');
-      socket.disconnect();
+      socket.off('nextRaceActivated', handleNextRaceActivated);
+      //socket.disconnect();
     };
   }, []);
   
