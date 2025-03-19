@@ -6,38 +6,39 @@ import React, { useEffect, useState } from 'react';
 //import { io } from 'socket.io-client';
 import socket from '../config/socket.js';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
-import useTimer from '../hooks/useTimer';
+import useTimer from '../hooks/useTimer.js';
 import '../index.css';
 //const socket = io(process.env.REACT_APP_API_URL);//connect to server
 const Leaderboard = () => {
-  const { raceTime, formattedRaceTime, isRaceRunning } = useTimer();
+  const { raceTime, formattedRaceTime } = useTimer();
   const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
-  const [flagMode, setFlagMode] = useState([]);
-  const [remainingTime, setRemainingTime] = useState(0);
+  сonst [flagMode, setFlagMode] = useState([]);
+ // const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
+  //const [remainingTime, setRemainingTime] = useState(0);
   
   useEffect(() => {
     // listening for leaderboard updates
      socket.on('leaderboardUpdate', (data) => {
 
-      const transformedDrivers = data.laps.map((lap) => ({
-        name: lap.driver,
+      const transformedCars = data.laps.map((lap) => ({
         car: lap.car,
+        name: lap.driver,
         currentLap: lap.currentLap,
         fastestLapTime: lap.fastestLap,
         //remainingTime: calculateRemainingTime(lap),  // using helper function 
       }));
 
-      const sortedDrivers = transformedDrivers.sort(
+      const sortedCars = transformedCars.sort(
         (a,b) => a.fastestLapTime - b.fastestLapTime
       );
 
-      setDrivers(sortedDrivers);
+      setCars(sortedCars);
     }); 
 
       socket.on('timerUpdate', (time) => {
-      setRemainingTime(time);
-    }); 
+      setRemainingTime(time); 
+    });
 
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode);
@@ -54,7 +55,7 @@ const Leaderboard = () => {
 
     //define flag color depending on mode
   const getFlagStyle = (mode) => {
-    switch (flagMode) {
+    switch (mode) {
      case 'Safe':
        return { backgroundColor: 'green' };
      case 'Hazard':
@@ -69,7 +70,7 @@ const Leaderboard = () => {
        return {};
      }
    }; 
-
+   console.log("Race Timer:", raceTime, formattedRaceTime);
   return (
     <div>
       <h1>Leaderboard</h1>
@@ -83,27 +84,28 @@ const Leaderboard = () => {
 
       {/* Display the Race Timer */ }
       <div className="timer">
-        <strong>Race Timer: </strong>
-        {remainingTime > 0 ? `${remainingTime}s` : 'No Active Races'}
+      <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
+        <strong>Race Timer: {formattedRaceTime} </strong>
+      {/*   {remainingTime > 0 ? `${remainingTime}s` : 'No Active Races'} */}
       </div>
       <table className="table">
         <thead>
           <tr>
             <th>Position</th>
-            <th>Driver</th>
             <th>Car</th>
+            <th>Driver</th>
             <th>Current lap</th>
             <th>Fastest lap time (s)</th>
           </tr>
         </thead>        
         <tbody>
-          {drivers.map((driver, index) => (
+          {currentRace.cars.map((car, index) => (
             <tr key={index}>
               <td>{index + 1}</td>
-              <td>{driver.name}</td>
-              <td>{driver.car}</td>
-              <td>{driver.currentLap}</td>
-              <td>{driver.fastestLapTime.toFixed(2)}s</td> {/*  fastest lap time for each driver, rounded to 2 decimal places */}
+              <td>{car.number}</td>
+              <td>{car.driver}</td>
+              <td>{car.currentLap}</td>
+              <td>{car.fastestLapTime.toFixed(2)}s</td> {/*  fastest lap time for each driver, rounded to 2 decimal places */}
             </tr>
           ))}
         </tbody>

@@ -4,8 +4,9 @@ import socket from '../config/socket.js';
 import React, { useEffect, useState } from 'react';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
-const LapLineTracker = () => {
-    const { currentRace, races } = useRaceUpdates();
+const LapLineTracker = () => { //isLapRunning
+
+  const { currentRace, races } = useRaceUpdates();
     const [laps, setLaps] = useState({}); //stored laps per car 
     const [isLapRunning, setIsLapRunning] = useState(false);
 
@@ -55,8 +56,8 @@ const LapLineTracker = () => {
 
         socket.emit('lapCompleted', {
             raceId: currentRace.id,
-            driver,
             car: carNumber,
+            driver,
             lapTime: Date.now() //timestamp
         });
 
@@ -102,4 +103,12 @@ const LapLineTracker = () => {
     );
 };
 
-export default LapLineTracker;
+  /* return (
+    <div>
+      <h2>Lap Line Tracker</h2>
+      <button onClick={() => socket.emit('lap-completed')} disabled={!isLapRunning}>Record Lap</button>
+    </div>
+  );
+}; */
+  export default LapLineTracker;
+  

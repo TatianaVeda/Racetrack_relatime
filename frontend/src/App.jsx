@@ -15,11 +15,15 @@ import useRaceUpdates from "./hooks/useRaceUpdates.js";
 
 function App() {
   const { races } = useRaceUpdates();
+  
+  /* if (!Array.isArray(races)) {
+    return <div>Loading...</div>;
+  } */
   return (
     <Router>
        <div>
         {races.map((race) => (
-          <div key={race.id}></div>
+          <div key={race.id}></div> //{...race.sessionName}
         ))       
         }
       <Routes>

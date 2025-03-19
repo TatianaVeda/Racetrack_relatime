@@ -11,10 +11,10 @@ const __filename = fileURLToPath(import.meta.url);//Converts the import.meta.url
 const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
 
-import { getSocketInstance, initSocket } from '../sockets/socketServer.js';
+import { initSocket, getSocketInstance } from '../sockets/socketServer.js';
 export let raceSessions = []; // Array to store race sessions
 let currentRace = null;
-let ioInstance = null; 
+//let ioInstance = null; 
 
 function attachSocketIO(io) {
   initSocket(io);
@@ -26,7 +26,7 @@ function attachSocketIO(io) {
     console.warn("WebSocket instance already attached.");
   } */
 }
-/* 
+
 function emitEvent(eventName, data) {
   const io = getSocketInstance();
   if (io) {
@@ -35,10 +35,10 @@ function emitEvent(eventName, data) {
   } else {
     console.warn("Socket instance is not available");
   } 
-} */
+} 
 
 setTimeout(() => {
-  //emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
+  emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
 }, 5000);
 
 /* function validateUniqueDriverNames(driver) { // validate unique driver names
@@ -110,11 +110,11 @@ function deleteRaceSession(raceId) {
   const [deleted] = raceSessions.splice(index, 1);
   saveRaceSessions();
 
-  //emitEvent('raceDeleted', { id: deleted.id });  
+  emitEvent('raceDeleted', { id: deleted.id });  
   return deleted;
 }
 
-function editRaceSession(raceId, updates) {
+function editRaceSession(raceId, updated) {
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); // reload race sessions from file
   const session = raceSessions.find((session) => session.id === Number(raceId)); // find the session by ID
   if (!session) return  { error: `Race session ${raceId} not found` };
@@ -122,17 +122,17 @@ function editRaceSession(raceId, updates) {
   if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
     return { error: `Race session ${raceId} cannot be edited as it is ${session.status}.` };
     }
-   //const { sessionName, status } = updates;
-    if (typeof updates.sessionName === 'string') {
-      session.sessionName = updates.sessionName;
+    const { sessionName, status } = updated;
+    if (typeof updated.sessionName === 'string') {
+      session.sessionName = updated.sessionName;
     }
-    if (typeof updates.status === 'string') {
-      session.status = updates.status;
+    if (typeof updated.status === 'string') {
+      session.status = updated.status;
     } 
   //another option instead of Object.assign
-   Object.assign(session, updates); // merge updates into the session
+   Object.assign(session, updated); // merge updates into the session
    saveRaceSessions();
-   //emitEvent('raceUpdated', session);
+   emitEvent('raceUpdated', session);
    return session;
   }
 
@@ -145,12 +145,13 @@ function assignCarsToDrivers(raceId, assignments) {
     return { error: `Race ${raceId} not found.` };
   }
   if (!session.cars) {session.cars = [];}
-  if (session.cars.length >= 8) {
+   for (const { carNumber, driver } of assignments) { 
+    if (session.cars.length >= 8) {
     return { error: 'Cannot add more than 8 cars.' };
   }
   //updated assignments = [ { carNumber, driverName }, ... ]
   //assignments.forEach(({ carNumber, driver }) => {
-    for (const { carNumber, driver } of assignments) {   
+     
     if (!carNumber || !driver) {
       console.warn('Skipping invalid assignment: missing carNumber', { carNumber, driver });
       return;
@@ -165,14 +166,12 @@ function assignCarsToDrivers(raceId, assignments) {
     if (!car) {
       //if no add car to the session
       car = { number: carNumber, driver: '' };
-    session.cars.push(car);
-     // assign the driver
-     car.driver = driver;
+    session.cars.push({ number: carNumber, driver });
     }
   }
   saveRaceSessions(); 
   console.log('Updated race session:', JSON.stringify(session, null, 2));
-  //emitEvent('raceUpdated', session);
+  emitEvent('raceUpdated', session);
   return session;
 }
 
@@ -193,7 +192,7 @@ function assignCarsToDrivers(raceId, assignments) {
   };
 
   saveRaceSessions(); 
-  //emitEvent('currentRaceUpdated', currentRace);
+  emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
 }
 
@@ -204,7 +203,7 @@ function updateRaceMode(mode) {
   if (!validModes.includes(mode)) return { error: 'Invalid race mode.' }; // if the mode is not valid
 
   currentRace.mode = mode; 
-  //emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
+  emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
   return currentRace; 
 }
 
@@ -222,7 +221,7 @@ function markRaceAsCompleted() {
   currentRace[raceIndex].endTime = new Date().toISOString(); // log the end time
   currentRace[raceIndex].status = 'completed'; // mark the race as completed
   }
-  //emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
+  emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
   const completedRace = currentRace.id; // save the completed race
   saveRaceSessions(); 
   //emitEvent('raceCompleted', completedRace);
@@ -256,7 +255,7 @@ function markRaceAsCompleted() {
     isRunning: true,
   };
   nextRace.status = 'active';
-  //emitEvent('nextRaceActivated', nextRace);//currentRace
+  emitEvent('nextRaceActivated', nextRace);//currentRace
   return nextRace;//currentRace
 }
   // the functions for use in other modules
