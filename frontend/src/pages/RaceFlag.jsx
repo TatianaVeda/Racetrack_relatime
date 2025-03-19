@@ -2,7 +2,7 @@
 import socket from '../config/socket.js';
 import React, { useEffect, useState } from 'react';
 //import useRaceUpdates from '../hooks/useRaceUpdates.js';
-import '../index.css'
+//import '../index.css'
 const RaceFlag = () => {
 const [mode, setMode] = useState('Safe'); // current race mode
 //define flag color depending on mode
