@@ -214,13 +214,13 @@ io.on('connection', (socket) => {
     console.log(`Starting timer for ${duration} seconds`);
     io.emit('timerUpdate', { remainingTime: duration });
      }); */
-   function handleLapCompleted(data) {
-    console.log("lapCompleted event received!", data);
-    lapCompleted(io, data.raceId, data.car, data.driver, data.lapTime);
-     }
-     socket.emit("lapCompleted", { status: "received" });
-     socket.on("lapCompleted", handleLapCompleted);
-     socket.off("lapCompleted", handleLapCompleted); 
+  //  function handleLapCompleted(data) {
+  //   console.log("lapCompleted event received!", data);
+  //   lapCompleted(io, data.raceId, data.car, data.driver, data.lapTime);
+  //    }
+  //    socket.emit("lapCompleted", { status: "received" });
+  //    socket.on("lapCompleted", handleLapCompleted);
+  //    socket.off("lapCompleted", handleLapCompleted); 
 
   socket.on("requestLeaderboard", () => {
       console.log("Leaderboard requested...");
@@ -261,10 +261,10 @@ io.on('connection', (socket) => {
     startLapTimer(io);
   });
   
-  socket.on('lapCompleted', (data) => {
-  const { raceId, car, driver, lapTime } = data;
-  lapCompleted(io, raceId, car, driver, lapTime);
-  });
+  // socket.on('lapCompleted', (data) => {
+  // const { raceId, car, driver, lapTime } = data;
+  // lapCompleted(io, raceId, car, driver, lapTime);
+  // });
   socket.on('transitionToNextRace', () => {
     console.log("Transitioning to next race...");
     const nextRace = transitionToNextRace(); // например, в raceSessions.js
