@@ -243,17 +243,17 @@ io.on('connection', (socket) => {
 
   socket.on('stop-timer', (io) => {
     console.log("Received stop-timer event");
-    //stopRaceTimer(io);
-    //stopLapTimer(io);
+    stopRaceTimer(io);
+    stopLapTimer(io);
   });
 
   socket.on('start-timer', (raceDuration) => {
-    //startRaceTimer(io, raceDuration)
+    startRaceTimer(io, raceDuration)
   });
 
   socket.on('start-lap-timer', () => {
     console.log('Lap timer started');
-    //startLapTimer(io);
+    startLapTimer(io);
   });
 
   socket.on('lap-completed', () => {
