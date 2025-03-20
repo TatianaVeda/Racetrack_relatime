@@ -38,7 +38,7 @@ export const stopRaceTimer = (io) => {
     if (isRaceRunning) {
         clearInterval(raceTimerInterval);
         isRaceRunning = false;
-        io.emit('race-stopped');
+        //io.emit('race-stopped');
         console.log("Race timer stopped at backend");
     }
 };
@@ -68,7 +68,7 @@ export const stopLapTimer = (io) => {
 
     lapTimes.push(lapTimer);
     console.log(`Lap completed: ${lapTimer} seconds`);
-    io.emit('lap-finished', lapTimer);
+    //io.emit('lap-finished', lapTimer);
 
     lapTimer = 0;
     broadcastTimerUpdate(io, 'lap', lapTimer, isLapRunning);

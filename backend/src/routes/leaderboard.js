@@ -1,7 +1,7 @@
 //backend/src/routes/leaderboard.js
 
 import express from 'express';
-//import  { resetLeaderboard, addLap, getLeaderboard } from '../models/leaderboard.js';
+import  { resetLeaderboard, addLap, getLeaderboard } from '../models/leaderboard.js';
 
 /* function getLeaderboard() {
   return leaderboard.map((item) => ({

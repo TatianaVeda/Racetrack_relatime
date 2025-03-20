@@ -134,16 +134,7 @@ export function initSocket(server) {
         console.log("Sending currentRaceUpdated event:", currentRace);
         ioInstance.emit("currentRaceUpdated", currentRace);
       });        
-
-      ioInstance.on("connection", (socket) => {
-        console.log(`New WebSocket connection: ${socket.id}`);
-    
-        if (!currentRace && raceData.length > 0) {
-            currentRace = raceData[0];  // Set the first race as default
-            console.log("No currentRace set, defaulting to:", currentRace);
-        }      
-        ioInstance.emit("currentRaceUpdated", currentRace); 
-      });      
+           
       socket.on("disconnect", () => {
         console.log(`WebSocket disconnected: ${socket.id}`);
       });
