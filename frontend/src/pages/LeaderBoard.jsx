@@ -13,7 +13,7 @@ const Leaderboard = () => {
   const { raceTime, formattedRaceTime } = useTimer();
   const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
-  сonst [flagMode, setFlagMode] = useState([]);
+  const [flagMode, setFlagMode] = useState();
  // const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
   //const [remainingTime, setRemainingTime] = useState(0);
   
@@ -21,7 +21,7 @@ const Leaderboard = () => {
     // listening for leaderboard updates
      socket.on('leaderboardUpdate', (data) => {
 
-      const transformedCars = data.laps.map((lap) => ({
+      consttransformedDrivers = data.laps.map((lap) => ({
         car: lap.car,
         name: lap.driver,
         currentLap: lap.currentLap,
@@ -29,11 +29,14 @@ const Leaderboard = () => {
         //remainingTime: calculateRemainingTime(lap),  // using helper function 
       }));
 
-      const sortedCars = transformedCars.sort(
+     /*  const sortedCars = transformedCars.sort(
+        (a,b) => a.fastestLapTime - b.fastestLapTime
+      ); */
+      const sortedDrivers = transformedDrivers.sort(
         (a,b) => a.fastestLapTime - b.fastestLapTime
       );
 
-      setCars(sortedCars);
+      setDrivers(sortedDrivers); //setCars(sortedCars);
     }); 
 
       socket.on('timerUpdate', (time) => {
@@ -99,15 +102,22 @@ const Leaderboard = () => {
           </tr>
         </thead>        
         <tbody>
-          {currentRace.cars.map((car, index) => (
+       {/* {drivers.map((driver, index) => (
             <tr key={index}>
+              <td>{index + 1}</td>
+              <td>{driver.name}</td>
+              <td>{driver.car}</td>
+              <td>{driver.currentLap}</td>
+              <td>{driver.fastestLapTime.toFixed(2)}s</td> 
+           {currentRace.cars.map((car) => (
+            <tr key={car.number}>
               <td>{index + 1}</td>
               <td>{car.number}</td>
               <td>{car.driver}</td>
-              <td>{car.currentLap}</td>
-              <td>{car.fastestLapTime.toFixed(2)}s</td> {/*  fastest lap time for each driver, rounded to 2 decimal places */}
+              <td>{car.lapTime}</td>
+              <td>{car.fastestLapTime.toFixed(2)}s</td> {  fastest lap time for each driver, rounded to 2 decimal places } 
             </tr>
-          ))}
+          ))}*/}
         </tbody>
       </table>
     </div>

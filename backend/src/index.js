@@ -245,6 +245,8 @@ io.on('connection', (socket) => {
     console.log("Received stop-timer event");
     stopRaceTimer(io);
     stopLapTimer(io);
+    stopRaceTimer(io);
+    stopLapTimer(io);
   });
 
   socket.on('start-timer', (raceDuration) => {
@@ -285,8 +287,6 @@ io.on('connection', (socket) => {
     io.emit("raceCompleted", { message: "Race is finished!" });
   });
 
-
- 
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });

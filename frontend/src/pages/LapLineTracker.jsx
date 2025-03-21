@@ -9,7 +9,7 @@ const LapLineTracker = () => { //isLapRunning
     const [isLapRunning, setIsLapRunning] = useState(false);
 
     useEffect(() => {
-        socket.on('leaderboardUpdated', (data) => {
+        socket.on('leaderboardUpdate', (data) => {
             console.log('Leaderboard Updated:', data);
             const lapData = {};
             data.forEach((entry) => {
@@ -34,7 +34,7 @@ const LapLineTracker = () => { //isLapRunning
       });
 
         return () => {
-            socket.off('leaderboardUpdated');
+            socket.off('leaderboardUpdate');
             socket.off("lapTimerStarted");
             socket.off("lapTimerStopped");
             socket.off("raceFinished");
