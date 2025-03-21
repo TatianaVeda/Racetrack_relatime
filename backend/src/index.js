@@ -212,13 +212,23 @@ io.on('connection', (socket) => {
     console.log(`Starting timer for ${duration} seconds`);
     io.emit('timerUpdate', { remainingTime: duration });
      }); */
-   function handleLapCompleted(data) {
+  function handleLapCompleted(data) {
     console.log("lapCompleted event received!", data);
     lapCompleted(io, data.raceId, data.car, data.driver, data.lapTime);
      }
      socket.emit("lapCompleted", { status: "received" });
      socket.on("lapCompleted", handleLapCompleted);
      socket.off("lapCompleted", handleLapCompleted); 
+     
+  socket.on('lap-completed', () => {
+      stopLapTimer(io);
+      startLapTimer(io);
+    });
+    
+  socket.on('lapCompleted', (data) => {
+    const { raceId, car, driver, lapTime } = data;
+    lapCompleted(io, raceId, car, driver, lapTime);
+    });
 
   socket.on("requestLeaderboard", () => {
       console.log("Leaderboard requested...");
@@ -241,12 +251,12 @@ io.on('connection', (socket) => {
 
   socket.on('stop-timer', (io) => {
     console.log("Received stop-timer event");
-    //stopRaceTimer(io);
-    //stopLapTimer(io);
+    stopRaceTimer(io);
+    stopLapTimer(io);
   });
 
   socket.on('start-timer', (raceDuration) => {
-    //startRaceTimer(io, raceDuration)
+    startRaceTimer(io, raceDuration)
   });
 
   socket.on('start-lap-timer', () => {
@@ -254,15 +264,7 @@ io.on('connection', (socket) => {
     //startLapTimer(io);
   });
 
-  socket.on('lap-completed', () => {
-    stopLapTimer(io);
-    startLapTimer(io);
-  });
-  
-  socket.on('lapCompleted', (data) => {
-  const { raceId, car, driver, lapTime } = data;
-  lapCompleted(io, raceId, car, driver, lapTime);
-  });
+
   socket.on('transitionToNextRace', () => {
     console.log("Transitioning to next race...");
     const nextRace = transitionToNextRace(); // например, в raceSessions.js
@@ -283,8 +285,6 @@ io.on('connection', (socket) => {
     io.emit("raceCompleted", { message: "Race is finished!" });
   });
 
-
- 
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });
