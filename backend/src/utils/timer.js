@@ -10,35 +10,35 @@ let lapTimerInterval = null;
 let isLapRunning = false;
 let lapTimes = []; // Store completed lap times
 
-function attachSocketIO(io) {
-    initSocket(io);
+function attachSocketIO(ioInstance) {
+    initSocket(ioInstance);
     console.log("WebSocket attached to Race Sessions via initSocket");
    }
    
-export const startRaceTimer = (io, raceDuration) => {
+export const startRaceTimer = (ioInstance, raceDuration) => {
   if (!isRaceRunning) {
     raceTimer = raceDuration;
     isRaceRunning = true;
-    broadcastTimerUpdate(io, 'race', raceTimer, isRaceRunning);
+    broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRaceRunning);
 
     raceTimerInterval = setInterval(() => {
       if (raceTimer > 0) {
         raceTimer--;
-        broadcastTimerUpdate(io, 'race', raceTimer, isRaceRunning);
+        broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRaceRunning);
       } else {
         clearInterval(raceTimerInterval);
         isRaceRunning = false;
-        io.emit('race-finished');
+        ioInstance.emit('race-finished');
       }
     }, 1000);
   }
 };
 
-export const stopRaceTimer = (io) => {
+export const stopRaceTimer = (ioInstance) => {
     if (isRaceRunning) {
         clearInterval(raceTimerInterval);
         isRaceRunning = false;
-        io.emit('race-stopped');
+        ioInstance.emit('race-stopped');
         console.log("Race timer stopped at backend");
     }
 };
@@ -48,36 +48,36 @@ export function getTimer() {
 }
 
 
-export const startLapTimer = (io) => {
+export const startLapTimer = (ioInstance) => {
   if (!isLapRunning && isRaceRunning) {
     lapTimer = 0;
     isLapRunning = true;
-    broadcastTimerUpdate(io, 'lap', lapTimer, isLapRunning);
+    broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);
 
     lapTimerInterval = setInterval(() => {
       lapTimer++;
-      broadcastTimerUpdate(io, 'lap', lapTimer, isLapRunning);
+      broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);
     }, 1000);
   }
 };
 
-export const stopLapTimer = (io) => {
+export const stopLapTimer = (ioInstance) => {
   if (isLapRunning) {
     clearInterval(lapTimerInterval);
     isLapRunning = false;
 
     lapTimes.push(lapTimer);
     console.log(`Lap completed: ${lapTimer} seconds`);
-    io.emit('lap-finished', lapTimer);
+    ioInstance.emit('lap-finished', lapTimer);
 
     lapTimer = 0;
-    broadcastTimerUpdate(io, 'lap', lapTimer, isLapRunning);
+    broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);
   }
 };
 
-export const broadcastTimerUpdate = (io, type, time, isRunning) => {
+export const broadcastTimerUpdate = (ioInstance, type, time, isRunning) => {
     console.log(`Emitting ${type} timer update: ${time} (Running: ${isRunning})`);
-    io.emit('timer-update', { type, time, isRunning });
+    ioInstance.emit('timer-update', { type, time, isRunning });
 };
 /*race timer logic - start, stop, reset, update timer */
 /* 
@@ -85,8 +85,8 @@ let timer = 0;
 let interval = null;
 let ioInstance = null; 
 
-function attachSocketIO(io) {
-    ioInstance = io;
+function attachSocketIO(ioInstance) {
+    ioInstance = ioInstance;
   }
 
 function startTimer(duration, onUpdate, onFinish) {

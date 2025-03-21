@@ -1,31 +1,18 @@
 //frontend/src/pages/FrontDesk.jsx
 import socket from '../config/socket.js';
 import React, { useState, useEffect } from 'react';
-<<<<<<< HEAD
-=======
-//import axios from 'axios';
-import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
-import useRaceUpdates from '../hooks/useRaceUpdates.js';
->>>>>>> flag
 
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-<<<<<<< HEAD
-  const { races, flagMode, currentRace, nextRace } = useRaceUpdates(); // storing race data
-  const [sessionName, setSessionName] = useState(''); // storing input for session name
-  const [setCurrentRace] = useState(null);
-  const [ setNextRace] = useState(null);
-=======
   //const [races, setRaces] = useState([]); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
   const {races, currentRace, nextRace } = useRaceUpdates(); // getting races from hook
   //const [editCarIndex, setEditCarIndex] = useState(null);
   //const [currentRace, setCurrentRace] = useState(null);
  // const [nextRace,  setNextRace] = useState(null);
->>>>>>> flag
   const [editingRaceId, setEditingRaceId] = useState(null);
   const [editSessionName, setEditSessionName] = useState('');
   const [editCarNumber, setEditCarNumber] = useState('');  
@@ -54,19 +41,11 @@ const FrontDesk = () => {
       setRaces(data.races || []);
       setCurrentRace(data.currentRace || null);
       setNextRace(data.nextRace || null);
-<<<<<<< HEAD
-    });
-    // socket.on('raceAdded', (newSession) => {
-    //  setRaces(prev => [...prev, newSession]); // update state with new race
-    //  console.log("Race added:", newSession);  
-    // });
-=======
     }); */
     /*  socket.on('raceAdded', (newSession) => {
      setRaces(prev => [...prev, newSession]); // update state with new race
      console.log("Race added:", newSession);  
     }); 
->>>>>>> flag
     
       socket.on('raceUpdated', updated => {
         if (!updated || !updated.id) return;
