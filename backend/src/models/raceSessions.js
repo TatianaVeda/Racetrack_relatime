@@ -6,7 +6,6 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
 
-
 const __filename = fileURLToPath(import.meta.url);//Converts the import.meta.url to a file path
 const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
@@ -69,7 +68,7 @@ function loadRaceSessions() {
       console.error('Error parsing raceSessions.json:', err.message);
       return [];
     }
-  } 
+} 
 
 function saveRaceSessions() {
   try {
@@ -121,20 +120,20 @@ function editRaceSession(raceId, updated) {
 
   if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
     return { error: `Race session ${raceId} cannot be edited as it is ${session.status}.` };
-    }
-    const { sessionName, status } = updated;
-    if (typeof updated.sessionName === 'string') {
-      session.sessionName = updated.sessionName;
-    }
-    if (typeof updated.status === 'string') {
-      session.status = updated.status;
-    } 
-  //another option instead of Object.assign
-   Object.assign(session, updated); // merge updates into the session
-   saveRaceSessions();
-   emitEvent('raceUpdated', session);
-   return session;
   }
+  const { sessionName, status } = updated;
+  if (typeof updated.sessionName === 'string') {
+    session.sessionName = updated.sessionName;
+  }
+  if (typeof updated.status === 'string') {
+    session.status = updated.status;
+  } 
+  //another option instead of Object.assign
+  Object.assign(session, updated); // merge updates into the session
+  saveRaceSessions();
+  emitEvent('raceUpdated', session);
+  return session;
+}
 
 // add/edit cars to race (bulk-assign)
 function assignCarsToDrivers(raceId, assignments) {
@@ -145,13 +144,12 @@ function assignCarsToDrivers(raceId, assignments) {
     return { error: `Race ${raceId} not found.` };
   }
   if (!session.cars) {session.cars = [];}
-   for (const { carNumber, driver } of assignments) { 
+  for (const { carNumber, driver } of assignments) { 
     if (session.cars.length >= 8) {
-    return { error: 'Cannot add more than 8 cars.' };
-  }
+      return { error: 'Cannot add more than 8 cars.' };
+    }
   //updated assignments = [ { carNumber, driverName }, ... ]
   //assignments.forEach(({ carNumber, driver }) => {
-     
     if (!carNumber || !driver) {
       console.warn('Skipping invalid assignment: missing carNumber', { carNumber, driver });
       return;
@@ -175,7 +173,7 @@ function assignCarsToDrivers(raceId, assignments) {
   return session;
 }
 
- function setCurrentRace(raceId, mode = 'Safe') {
+function setCurrentRace(raceId, mode = 'Safe') {
   const session = raceSessions.find((session) => Number(session.id) === Number(raceId));
   if (!session) return null;
 
@@ -236,17 +234,18 @@ function markRaceAsCompleted() {
     return { error: 'Duplicate driver names are not allowed.' };
   } */
 
-    function getNextRace() { 
-      raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
-      const nextRace = raceSessions.find((session) => session.status === 'pending');
-      return nextRace || null;
-      //if (!nextRace) return null;
-    } 
-   function transitionToNextRace() {
-    const nextRace = getNextRace();
-    if (!nextRace) return null;
+function getNextRace() { 
+  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
+  const nextRace = raceSessions.find((session) => session.status === 'pending');
+  return nextRace || null;
+  //if (!nextRace) return null;
+} 
 
-    currentRace = {
+function transitionToNextRace() {
+  const nextRace = getNextRace();
+  if (!nextRace) return null;
+
+  currentRace = {
     ...nextRace,
     mode: 'Safe',
     timer: 600,
@@ -259,8 +258,7 @@ function markRaceAsCompleted() {
   return nextRace;//currentRace
 }
   // the functions for use in other modules
-  
-  export  {
+export  {
   loadRaceSessions,
   saveRaceSessions,
   addRaceSession, 

@@ -30,7 +30,7 @@ const AccessKeyPrompt = ({ endpoint = '', onAccessGranted }) => {
     localStorage.setItem("accessKey", accessKey);
     console.log("Access Key Stored in localStorage:", localStorage.getItem("accessKey"));
     onAccessGranted(accessKey);
-      }; 
+  }; 
     
     /* console.log('Submitted Key:', accessKey);
     console.log('API URL:', `${apiUrl}${endpoint}`);

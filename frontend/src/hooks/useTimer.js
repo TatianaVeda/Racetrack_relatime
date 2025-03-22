@@ -48,6 +48,7 @@ const useTimer = () => {
       setIsRaceRunning(false);
       setRaceTime(0);
     };
+    
     socket.on('timer-update', handleTimerUpdate);
     socket.on('lap-finished', handleLapFinished);
     socket.on('timer-finished', handleTimerFinished);
@@ -77,13 +78,14 @@ const useTimer = () => {
     };
   }, []);
 
-const formatTime = (seconds) => {
-  const minutes = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-};
+  const formatTime = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
 
-console.log("Formatted time") 
+  console.log("Formatted time") 
+
   return {
   raceTime: 0, 
   formattedRaceTime: formatTime(raceTime),
@@ -94,5 +96,6 @@ console.log("Formatted time")
   error,
   };
 };
+
 export default useTimer;
 

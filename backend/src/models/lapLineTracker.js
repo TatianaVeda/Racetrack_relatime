@@ -10,8 +10,8 @@ const __dirname = path.dirname(__filename);
 const lapsFilePath = path.resolve(__dirname, '../../data/raceSessions.json');
 const laps = []; // store lap times
 
- let ioInstance = null;
- 
+let ioInstance = null;
+
 function attachSocketIO(io) {
     ioInstance  = io;
 } 
@@ -108,7 +108,7 @@ function getLapsForRace(raceId) {
     return laps.filter((lap) => lap.raceId === raceId);
 }
 
- function resetLapsForRace(raceId) {
+function resetLapsForRace(raceId) {
     loadLaps();
     const initialLength = laps.length;
 
@@ -119,9 +119,10 @@ function getLapsForRace(raceId) {
     resetLeaderboard();
     return { message: `Removed ${initialLength - laps.length} laps for race ID ${raceId}.` };
 }
+
 export {
     addLap,
     getLapsForRace,
     resetLapsForRace,
     attachSocketIO
-  };
+};

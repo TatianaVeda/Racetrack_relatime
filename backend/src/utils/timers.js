@@ -11,9 +11,9 @@ let isLapRunning = false;
 let lapTimes = []; // Store completed lap times
 
 function attachSocketIO(io) {
-    initSocket(io);
-    console.log("WebSocket attached to Race Sessions via initSocket");
-   }
+  initSocket(io);
+  console.log("WebSocket attached to Race Sessions via initSocket");
+}
    
 export const startRaceTimer = (io, raceDuration) => {
   if (!isRaceRunning) {
@@ -35,18 +35,17 @@ export const startRaceTimer = (io, raceDuration) => {
 };
 
 export const stopRaceTimer = (io) => {
-    if (isRaceRunning) {
-        clearInterval(raceTimerInterval);
-        isRaceRunning = false;
-        //io.emit('race-stopped');
-        console.log("Race timer stopped at backend");
-    }
+  if (isRaceRunning) {
+      clearInterval(raceTimerInterval);
+      isRaceRunning = false;
+      //io.emit('race-stopped');
+      console.log("Race timer stopped at backend");
+  }
 };
 
 export function getTimer() {
   return raceTimer; // return the current timer value
 }
-
 
 export const startLapTimer = (io) => {
   if (!isLapRunning && isRaceRunning) {
@@ -76,8 +75,8 @@ export const stopLapTimer = (io) => {
 };
 
 export const broadcastTimerUpdate = (io, type, time, isRunning) => {
-    console.log(`Emitting ${type} timer update: ${time} (Running: ${isRunning})`);
-    io.emit('timer-update', { type, time, isRunning });
+  console.log(`Emitting ${type} timer update: ${time} (Running: ${isRunning})`);
+  io.emit('timer-update', { type, time, isRunning });
 };
 /*race timer logic - start, stop, reset, update timer */
 /* 

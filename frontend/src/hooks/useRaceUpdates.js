@@ -20,6 +20,7 @@ function useRaceUpdates() {
       return [];
     }   // return stored ? JSON.parse(stored) : [];
   });
+
   const [flagMode, setFlagMode] = useState (null); // useState([]);
   const [currentRace, setCurrentRace] = useState(() => { 
     try { 
@@ -32,15 +33,16 @@ function useRaceUpdates() {
     }
     //return stored ? JSON.parse(stored) : null;
   });
+
   const [nextRace, setNextRace] = useState(() => {
     try {
     const stored = localStorage.getItem("nextRace");
     if (!stored) return null;
     return JSON.parse(stored);
-  } catch (error) {
+    } catch (error) {
     console.error("Error parsing 'nextRace' from localStorage:", error);
     return null;
-  }   //return stored ? JSON.parse(stored) : null;
+    }   //return stored ? JSON.parse(stored) : null;
   });
 
   useEffect(() => { 
@@ -55,10 +57,10 @@ function useRaceUpdates() {
     
     const handleInitialRaceData = (data) => {
       console.log("Received initial race data:", data);
-    setRaces(data.races || []);
-    //setFlagMode(data.flagMode || null);
-    setCurrentRace(data.currentRace || null);
-    setNextRace(data.nextRace || null);
+      setRaces(data.races || []);
+      //setFlagMode(data.flagMode || null);
+      setCurrentRace(data.currentRace || null);
+      setNextRace(data.nextRace || null);
     };
     socket.on("initialRaceData",  handleInitialRaceData);
 
@@ -102,7 +104,6 @@ function useRaceUpdates() {
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
 
- 
     return () => { // cleanup on unmount
       socket.off('initialRaceData', handleInitialRaceData);
       socket.off('raceAdded');
