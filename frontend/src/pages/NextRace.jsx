@@ -24,11 +24,11 @@ const NextRace = () => {
       socket.off('nextRaceActivated');
       socket.off('raceModeUpdate');
       };
-    }, []);  
+    }, []); 
+
     if (!nextRace) {
     return <p>No next race yet</p>;
-  }
-  
+    }
   
   return  (
      <div>
@@ -90,7 +90,7 @@ const NextRace = () => {
   );
 };
 
-  export default NextRace;
+export default NextRace;
    
    /* // If race finished, displays message about proceed to the paddock 
   

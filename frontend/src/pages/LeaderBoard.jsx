@@ -14,7 +14,7 @@ const Leaderboard = () => {
   const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
   const [flagMode, setFlagMode] = useState();
- // const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
+  //const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
   //const [remainingTime, setRemainingTime] = useState(0);
   
   useEffect(() => {
@@ -39,13 +39,13 @@ const Leaderboard = () => {
       setDrivers(sortedDrivers); //setCars(sortedCars);
     }); 
 
-      socket.on('timerUpdate', (time) => {
+    socket.on('timerUpdate', (time) => {
       setRemainingTime(time); 
     });
 
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode);
-       });
+    });
 
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
@@ -55,8 +55,7 @@ const Leaderboard = () => {
     };
   }, []);
 
-
-    //define flag color depending on mode
+  //define flag color depending on mode
   const getFlagStyle = (mode) => {
     switch (mode) {
      case 'Safe':
@@ -72,17 +71,19 @@ const Leaderboard = () => {
      default:
        return {};
      }
-   }; 
-   console.log("Race Timer:", raceTime, formattedRaceTime);
+  }; 
+
+  console.log("Race Timer:", raceTime, formattedRaceTime);
+
   return (
     <div>
       <h1>Leaderboard</h1>
       
-       <div style={{ 
-          width: '50px', 
-          height: '30px',
-           ...getFlagStyle(flagMode), 
-        }}></div>{/* Display the Flag */ }
+      <div style={{ 
+        width: '50px', 
+        height: '30px',
+          ...getFlagStyle(flagMode), 
+      }}></div>{/* Display the Flag */ }
       <p>Current Race Mode: {flagMode}</p>  
 
       {/* Display the Race Timer */ }

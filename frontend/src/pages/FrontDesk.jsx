@@ -81,7 +81,6 @@ const FrontDesk = () => {
       socket.disconnect();
       };
     }, []);
-  
 
   // adding a new race
   const handleAddRace = () => {
@@ -107,7 +106,7 @@ const FrontDesk = () => {
     }; 
 
    // Editing races (only for unactive sessions)
-   const handleEditRace = (race) => {
+  const handleEditRace = (race) => {
     if (currentRace && race.id === currentRace.id) {
       alert("Cannot edit an active race.");
       return; //edit forbidden if race activated
@@ -312,5 +311,5 @@ const FrontDesk = () => {
               </div>
             );
           }          
-          export default FrontDesk;
+export default FrontDesk;
 

@@ -7,7 +7,7 @@ const RaceFlag = () => {
 const [mode, setMode] = useState('Safe'); // current race mode
 //define flag color depending on mode
     //const getFlagStyle = () => {
-     useEffect(() => {
+    useEffect(() => {
       // Listen for server updates
       socket.on('raceModeUpdate', (data) => { //'RaceControl', 'RaceStatus'
         console.log('Race mode updated:', data.mode);
@@ -17,7 +17,7 @@ const [mode, setMode] = useState('Safe'); // current race mode
     }, []);    
      
     //define flag color depending on mode
-     const getFlagStyle = () =>  { 
+    const getFlagStyle = () =>  { 
       switch (mode) {
       case 'Safe':
         return { backgroundColor: 'green' };

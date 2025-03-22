@@ -113,24 +113,24 @@ const RaceControl = () => {
     }; */
     
   const startRace = () => {
-      //socket.emit('timerUpdate');
-      //socket.emit("startRace");
-      socket.emit('raceUpdated');
-      setRaceInProgress(true);
-      console.log("Race started!");
-      //socket.emit('startTimer', 600);
-      const raceDuration = 600; // 10 minutes (600 seconds)
-      socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
-      socket.emit('start-lap-timer'); // Start the lap timer
-    };
+    //socket.emit('timerUpdate');
+    //socket.emit("startRace");
+    socket.emit('raceUpdated');
+    setRaceInProgress(true);
+    console.log("Race started!");
+    //socket.emit('startTimer', 600);
+    const raceDuration = 600; // 10 minutes (600 seconds)
+    socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
+    socket.emit('start-lap-timer'); // Start the lap timer
+  };
 
   const startNextRace = () => {
-      socket.emit('transitionToNextRace');
-      console.log("Next race is ready to go");
-      setRaceInProgress(true);
-      setRaceEnded(false);
-      updateRaceMode('Danger');
-      socket.emit('startTimer', 600);
+    socket.emit('transitionToNextRace');
+    console.log("Next race is ready to go");
+    setRaceInProgress(true);
+    setRaceEnded(false);
+    updateRaceMode('Danger');
+    socket.emit('startTimer', 600);
   }; 
   
   return (
