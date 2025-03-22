@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getLeaderboard, updateLeaderboard, resetLeaderboard } from './leaderboard.js'; 
-import  { loadRaceSessions, getAllRaceSessions} from './raceSessions.js';  
+import  { loadRaceSessions, getAllRaceSessions, raceSessions} from './raceSessions.js';  
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,7 +51,7 @@ function addLap(raceId, car, driver, lapTime) {
     loadRaceSessions();
     loadLaps();
     console.log('Validating driver and car:', { car, driver  });
-    console.log('Race drivers:', race.cars);
+    
     
     if (!raceId || !driver || !car || lapTime == null) {
         return { error: 'All fields (raceId, driver, car, lapTime) are required.' };
@@ -69,7 +69,7 @@ function addLap(raceId, car, driver, lapTime) {
     console.log("Found race:", race);
     console.log('Validating driver and car:', { car, driver });
     console.log('Race drivers:', race.cars);
-
+    
   /*   const driverInRace = race.drivers.find((d) => d.name === driver && d.car === car);
     if (!driverInRace) {
         return { error: `Driver ${driver} with car ${car} is not part of race ${raceId}.` };

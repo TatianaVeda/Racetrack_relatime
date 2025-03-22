@@ -179,7 +179,7 @@ io.on('connection', (socket) => {
 
    //bulk-assign
    socket.on('assignCars', ({ raceId, assignments }) => {
-    //assignments = [{carNumber, driver}, ...]
+   assignments = assignments.map(({ carNumber, driver }) => ({ carNumber, driver }));
    const updated = assignCarsToDrivers(raceId, assignments);
    car = { number: carNumber, driver: '' }; 
    if (updated.error) {
