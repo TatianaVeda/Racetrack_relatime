@@ -3,7 +3,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-//import { getLeaderboard, updateLeaderboard, resetLeaderboard } from './leaderboard.js'; 
+import { raceSessions, loadRaceSessions } from './raceSessions.js';
+import { getLeaderboard, resetLeaderboard } from './leaderboard.js'; 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -12,8 +13,8 @@ const laps = []; // store lap times
 
  let ioInstance = null;
  
-function attachSocketIO(io) {
-    ioInstance  = io;
+function attachSocketIO(ioInstance) {
+    ioInstance  = ioInstance;
 } 
 
 function emitEvent(eventName, data) {
@@ -46,59 +47,28 @@ function saveLaps() {
 }
 
 function addLap(raceId, car, driver, lapTime) {
-    loadRaceSessions();
-    loadLaps();
-    console.log('Validating driver and car:', { car, driver  });
-    console.log('Race drivers:', race.cars);
-    
-    if (!raceId || !driver || !car || lapTime == null) {
-        return { error: 'All fields (raceId, driver, car, lapTime) are required.' };
-    }
+    let raceData = loadRaceSessions(); // Load the latest race data
+    const race = raceData.find(r => r.id === raceId);
 
-    if (typeof lapTime !== 'number' || lapTime <= 0) {
-        return { error: 'Lap time must be a positive number.' };
-    }
-
-    const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
     if (!race) {
         console.error(`No race found with ID: ${raceId}`);
-        return { error: `Invalid race ID: ${raceId}` };
+        return null;
     }
-    console.log("Found race:", race);
-    console.log('Validating driver and car:', { car, driver });
-    console.log('Race drivers:', race.cars);
 
-  /*   const driverInRace = race.drivers.find((d) => d.name === driver && d.car === car);
-    if (!driverInRace) {
-        return { error: `Driver ${driver} with car ${car} is not part of race ${raceId}.` };
-    } */
-
-    const now = Date.now();
-    const DUPLICATE_LAP_INTERVAL = 5000;
-    const lastLap = laps  // find last recorded lap for this driver and car
-        .filter(lap => lap.raceId === raceId && lap.car === car && lap.driver === driver)
-        .sort((a, b) => b.timestamp - a.timestamp)[0];   
-    if (lastLap && (now - lastLap.timestamp) < DUPLICATE_LAP_INTERVAL) { // check if the last lap was too recent
-        console.warn(`Duplicate lap detected. Ignoring lap for ${car} and ${driver}.`);
-        return { error: `Duplicate lap detected for race ${raceId}, driver ${driver}, car ${car}.` };
+    if (race.status !== "started") {
+        console.error(`Race ${raceId} is not started yet. Ignoring lap.`);
+        return { error: true, raceId };
     }
+
+    if (!race.laps) {
+        race.laps = [];
+    }
+
     const lapEntry = { raceId, car, driver, lapTime };
-    laps.push(lapEntry);
-    saveLaps();
-    console.log("Saved lap data:", laps);
+    race.laps.push(lapEntry);
 
-    updateLeaderboard( car, driver, lapTime); 
-    emitEvent("leaderboardUpdated", getLeaderboard());
-    console.log("Leaderboard after update:", getLeaderboard());
-    const ONE_HOUR = 60 * 60 * 1000; //clean up old laps older than 1 hour
-    const cutoffTime = Date.now() - ONE_HOUR;
-    laps.splice(0, laps.length, ...laps.filter(lap => lap.timestamp > cutoffTime));
-    saveLaps();
-
-    updateLeaderboard(car, driver, lapTime); 
-
-    emitEvent("leaderboardUpdated", getLeaderboard());
-    console.log("Leaderboard after update:", getLeaderboard());
+    // Save the updated race data
+    fs.writeFileSync(raceSessionsFile, JSON.stringify(raceData, null, 2));
 
     return lapEntry;
 }

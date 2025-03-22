@@ -3,9 +3,8 @@
 adding, editing, deleting, retrieving sessions */
 
 import fs from 'fs'; 
-import { fileURLToPath } from 'url';
+import { fileURLToPath } from "url";
 import path from 'path';
-
 
 const __filename = fileURLToPath(import.meta.url);//Converts the import.meta.url to a file path
 const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
@@ -16,11 +15,11 @@ export let raceSessions = []; // Array to store race sessions
 let currentRace = null;
 //let ioInstance = null; 
 
-function attachSocketIO(io) {
-  initSocket(io);
+function attachSocketIO(ioInstance) {
+  initSocket(ioInstance);
   console.log("WebSocket attached to Race Sessions via initSocket");
 /*   if (!ioInstance) {
-    ioInstance = io;
+    ioInstance = ioInstance;
     console.log("WebSocket attached to Race Sessions");
   } else {
     console.warn("WebSocket instance already attached.");
@@ -28,9 +27,9 @@ function attachSocketIO(io) {
 }
 
 function emitEvent(eventName, data) {
-  const io = getSocketInstance();
-  if (io) {
-    io.emit(eventName, data);
+  const ioInstance = getSocketInstance();
+  if (ioInstance) {
+    ioInstance.emit(eventName, data);
     console.log(`WebSocket Event Emitted: ${eventName}`, data);
   } else {
     console.warn("Socket instance is not available");
@@ -48,40 +47,50 @@ setTimeout(() => {
     throw new Error('Driver names must be unique within a race session.');
   }
 } */
+
 function loadRaceSessions() {
-  if (!fs.existsSync(raceSessionsFile)) {
-    console.warn('raceSessions.json not found, returning empty array.');
-    return [];
-  }    
     try {
-      const data = fs.readFileSync(raceSessionsFile, 'utf-8');
-      const sessions = JSON.parse(data);
-        /* sessions.forEach((session) => {
-        if (typeof session.id !== 'number') {
-          console.error(`Non-numeric ID found: ${session.id}`);
+        if (!fs.existsSync(raceSessionsFile)) {
+            console.warn(`Race sessions file not found: ${raceSessionsFile}`);
+            return [];
         }
-      }); */
-      return sessions.map((session) => ({
-        ...session,
-        id: Number(session.id),
-      }));
+
+        const data = fs.readFileSync(raceSessionsFile, "utf8");
+        const sessions = JSON.parse(data);
+
+        if (!Array.isArray(sessions)) {
+            console.error("Error: Race sessions file did not return an array!");
+            return [];
+        }
+
+        console.log(`Loaded ${sessions.length} race sessions.`);
+        return sessions;
     } catch (err) {
-      console.error('Error parsing raceSessions.json:', err.message);
-      return [];
+        console.error("Error loading race sessions:", err);
+        return [];
     }
-  } 
+}
 
 function saveRaceSessions() {
   try {
-    fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
-    console.log('RaceSessions saved successfully.');
+      fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
+      console.log("Race sessions saved.");
   } catch (err) {
-    console.error('Error saving raceSessions.json:', err.message);
+      console.error("Error saving race sessions:", err);
   }
 }
-//raceSessions.splice(0, raceSessions.length, ...loadRaceSessions()); 
+
 function getAllRaceSessions() {
-  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
+  const loadedRaces = loadRaceSessions();
+  if (!Array.isArray(loadedRaces)) {
+      console.error("loadRaceSessions() did not return an array!");
+      return [];
+  }
+  
+  if (loadedRaces.length > 0) {
+      raceSessions.splice(0, raceSessions.length, ...loadedRaces);
+  }
+
   return raceSessions;
 }
 
@@ -180,7 +189,7 @@ function assignCarsToDrivers(raceId, assignments) {
   if (!session) return null;
 
   console.log('Setting current race:', raceId, 'Initial Status:', session.status);
-  session.status = 'active';
+  session.status = 'started';
 
   currentRace = { 
     ...session,
@@ -205,6 +214,15 @@ function updateRaceMode(mode) {
   currentRace.mode = mode; 
   emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
   return currentRace; 
+}
+
+function updateRaceStatus(raceId, status) {
+  let races = getRaceData();
+  let raceIndex = races.findIndex(r => r.id === raceId);
+  if (raceIndex === -1) return;
+  
+  races[raceIndex].status = status;
+  fs.writeFileSync(raceSessionsFile, JSON.stringify(races, null, 2)); // Save update
 }
 
 function getCurrentRace() {
@@ -254,11 +272,35 @@ function markRaceAsCompleted() {
     endTime: null,
     isRunning: true,
   };
-  nextRace.status = 'active';
+  nextRace.status = 'started';
   emitEvent('nextRaceActivated', nextRace);//currentRace
   return nextRace;//currentRace
 }
-  // the functions for use in other modules
+
+function getRaceData() {
+  try {
+      console.log("Reading race data from:", raceSessionsFile);
+      const data = fs.readFileSync(raceSessionsFile, "utf-8");
+      return JSON.parse(data);
+  } catch (error) {
+      console.error("Error reading race data:", error);
+      return [];
+  }
+}
+
+function getRaceById(raceId) {
+  let raceSessions = getRaceData(); // Ensure this function is working
+  return raceSessions.find(race => race.id === raceId) || null;
+}
+
+function saveRaceData(raceData) {
+  try {
+      fs.writeFileSync(raceSessionsFile, JSON.stringify(raceData, null, 2));
+      console.log("Race data saved.");
+  } catch (error) {
+      console.error("Error saving race data:", error);
+  }
+}
   
   export  {
   loadRaceSessions,
@@ -270,10 +312,14 @@ function markRaceAsCompleted() {
   setCurrentRace,
   updateRaceMode,
   getCurrentRace,
+  updateRaceStatus,
   markRaceAsCompleted,
   getNextRace,
   transitionToNextRace,
   assignCarsToDrivers,
   attachSocketIO,
+  getRaceData,
+  saveRaceData,
+  getRaceById
 };
 

@@ -1,5 +1,5 @@
 // RaceFlag.jsx
-import socket from '../config/socket.js';
+import { socket } from '../config/socket.js';
 import React, { useEffect, useState } from 'react';
 //import useRaceUpdates from '../hooks/useRaceUpdates.js';
 //import '../index.css'

@@ -1,5 +1,5 @@
 //frontend/src/pages/FrontDesk.jsx
-import socket from '../config/socket.js';
+import { socket } from '../config/socket.js';
 import React, { useState, useEffect } from 'react';
 
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';

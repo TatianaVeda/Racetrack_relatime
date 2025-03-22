@@ -1,11 +1,6 @@
 // backend/src/models/leaderboard.js
-import {
-  attachSocketIO
- } from '../models/raceSessions.js';
 
-let leaderboard = []; /* {
-    laps: [], // array of lap entries
-}; */
+let leaderboard = [];
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
@@ -16,8 +11,11 @@ const __dirname = path.dirname(__filename); //Extracts the directory name (equiv
 const leaderboardFile = path.resolve(__dirname, '../../data/raceSessions.json'); //Resolves the correct path to raceSessions.json.
 
  let ioInstance = null;
-function attachSocketIO(io) {
-    ioInstance = io;
+function attachSocketIO(ioInstance) {
+  if (!ioInstance) {
+    ioInstance = ioInstance;
+    console.log("socket attached to leaderboard.");
+  }
 }   
 function emitEvent(eventName, data) {
     if (ioInstance) ioInstance.emit(eventName, data);
@@ -37,7 +35,7 @@ function loadLeaderboard() {
   console.log(`💾 Saving Leaderboard:`, JSON.stringify(leaderboard, null, 2));
   try {
       fs.writeFileSync(leaderboardFile, JSON.stringify(leaderboard, null, 2));
-      console.log(`✅ Leaderboard saved successfully!`);
+      console.log(`Leaderboard saved successfully!`);
     } catch (err) {
       console.error("Error saving leaderboard.json:", err.message);
   }
@@ -52,7 +50,7 @@ function resetLeaderboard() {
     leaderboard = [];
     try {
       fs.writeFileSync(leaderboardFile, JSON.stringify([], null, 2)); // 🔥 Clear leaderboard.json
-      console.log("✅ Leaderboard reset and saved to file.");
+      console.log("Leaderboard reset and saved to file.");
     } catch (err) {
       console.error("❌ Error resetting leaderboard.json:", err.message);
     }
@@ -83,47 +81,45 @@ function addLap(driver, car, lapTime) {
   }
    */
 
-
- function updateLeaderboard(car, driver, lapTime) {
+  function updateLeaderboard(car, driver, lapTime) { 
     console.log(`Updating Leaderboard:`, { car, driver, lapTime });
-    
+
     if (!Array.isArray(leaderboard)) {
-      console.error("Leaderboard is not an array. Resetting...");
-      leaderboard = [];
+        console.error("Leaderboard is not an array. Resetting...");
+        leaderboard = [];
     }
+
     console.log(`📌 Current Leaderboard (Before Update):`, JSON.stringify(leaderboard, null, 2));
-  
+
     const now = Date.now();
     const DUPLICATE_LAP_INTERVAL = 5000;
-  
-    let entry = leaderboard.find(lap => lap.car === car && lap.driver === driver  );
-  
-    if (entry) {   
-      console.log(`🔄 Updating existing entry for ${driver} in ${car}`);   
-      if (entry.lastLapTimestamp && (now - entry.lastLapTimestamp) < DUPLICATE_LAP_INTERVAL) { // check if this lap is a duplicate
-        console.warn(`Duplicate lap detected within 5 seconds. Ignoring.`);
-          return;
-      }
-        
-        entry.lastLapTimestamp = now;
-        entry.lapTimes.push(lapTime);
-        entry.fastestLap = Math.min(entry.fastestLap, lapTime);
-        entry.currentLap += 1;
-    } else {
+
+    let entry = leaderboard.find(lap => lap.car === car && lap.driver === driver);
+
+    if (!entry) {  
         console.log(`➕ Adding NEW driver ${driver} with ${car} to the leaderboard.`);
-          
-      entry = {
-          car,
-          driver,
-          lapTimes: [lapTime],
-          fastestLap: lapTime,
-          currentLap: 1,
-          lastLapTimestamp: now,
+        entry = {
+            car,
+            driver,
+            lapTimes: [],
+            fastestLap: lapTime,
+            currentLap: 1,
+            lastLapTimestamp: now,
         };
-      leaderboard.push(entry);
+        leaderboard.push(entry);
     }
-  
-    console.log(`✅ Leaderboard (After Update):`, JSON.stringify(leaderboard, null, 2));
+
+    if (entry.lastLapTimestamp && (now - entry.lastLapTimestamp) < DUPLICATE_LAP_INTERVAL) { 
+        console.warn(`Duplicate lap detected within 5 seconds. Ignoring.`);
+        return;
+    }
+
+    entry.lapTimes.push(lapTime);
+    entry.fastestLap = Math.min(entry.fastestLap, lapTime);
+    entry.currentLap += 1;
+    entry.lastLapTimestamp = now;
+
+    console.log(`Leaderboard (After Update):`, JSON.stringify(leaderboard, null, 2));
     saveLeaderboard();
     emitEvent('leaderboardUpdated', getLeaderboard());
   }

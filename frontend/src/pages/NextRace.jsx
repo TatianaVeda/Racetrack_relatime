@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 //import { io } from 'socket.io-client';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
-import socket from '../config/socket.js';
+import { socket } from '../config/socket.js';
 //const socket = io(process.env.REACT_APP_API_URL); // Replace with your backend URL
 
 const NextRace = () => {

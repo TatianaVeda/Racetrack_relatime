@@ -1,53 +1,44 @@
-// Leaderboard.jsx 
 // has to have information about cars, drivers, current lap, fastest lap, fastest time. 
 // Cars should be sorted in the current leading order (fastest lap time). 
 
 import React, { useEffect, useState } from 'react';
-//import { io } from 'socket.io-client';
-import socket from '../config/socket.js';
-import useRaceUpdates from '../hooks/useRaceUpdates.js';
 import useTimer from '../hooks/useTimer.js';
 import '../index.css';
-//const socket = io(process.env.REACT_APP_API_URL);//connect to server
+import { socket } from '../config/socket.js';
+
 const Leaderboard = () => {
   const { raceTime, formattedRaceTime } = useTimer();
-  const [assigments, setAssigments] = useState([]);
-  const [drivers, setDrivers] = useState([]);
-  сonst [flagMode, setFlagMode] = useState([]);
- // const { races, flagMode, currentRace, nextRace } = useRaceUpdates();
-  //const [remainingTime, setRemainingTime] = useState(0);
-  
-  useEffect(() => {
-    // listening for leaderboard updates
-     socket.on('leaderboardUpdate', (data) => {
 
-      const transformedCars = data.laps.map((lap) => ({
-        car: lap.car,
+  const [drivers, setDrivers] = useState([]);
+  const [flagMode, setFlagMode] = useState([]);
+
+  useEffect(() => {
+    
+    // listening for leaderboard updates
+    socket.on('leaderboardUpdate', (data) => {
+
+      const transformedDrivers = data.laps.map((lap) => ({
         name: lap.driver,
+        car: lap.car,
         currentLap: lap.currentLap,
         fastestLapTime: lap.fastestLap,
         //remainingTime: calculateRemainingTime(lap),  // using helper function 
       }));
 
-      const sortedCars = transformedCars.sort(
+      const sortedDrivers = transformedDrivers.sort(
         (a,b) => a.fastestLapTime - b.fastestLapTime
       );
 
-      setCars(sortedCars);
-    }); 
-
-      socket.on('timerUpdate', (time) => {
-      setRemainingTime(time); 
+      setDrivers(sortedDrivers);
     });
 
     socket.on('raceModeUpdate', (data) => {
       setFlagMode(data.mode);
-       });
+    });
 
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
       socket.off('leaderboardUpdate');
-      socket.off('timerUpdate');
       socket.off('raceModeUpdate');
     };
   }, []);
@@ -69,46 +60,47 @@ const Leaderboard = () => {
      default:
        return {};
      }
-   }; 
-   console.log("Race Timer:", raceTime, formattedRaceTime);
+   };
+
+  console.log("Race Timer:", raceTime, formattedRaceTime);
+
   return (
     <div>
       <h1>Leaderboard</h1>
-      
+
        <div style={{ 
           width: '50px', 
-          height: '30px',
-           ...getFlagStyle(flagMode), 
+          height: '30px', 
+          ...getFlagStyle(flagMode) 
         }}></div>{/* Display the Flag */ }
       <p>Current Race Mode: {flagMode}</p>  
 
       {/* Display the Race Timer */ }
       <div className="timer">
-      <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
-        <strong>Race Timer: {formattedRaceTime} </strong>
-      {/*   {remainingTime > 0 ? `${remainingTime}s` : 'No Active Races'} */}
+        <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
+        <strong>Race Timer: {formattedRaceTime}</strong>
       </div>
       <table className="table">
         <thead>
           <tr>
             <th>Position</th>
-            <th>Car</th>
             <th>Driver</th>
+            <th>Car</th>
             <th>Current lap</th>
-            <th>Fastest lap time (s)</th>
+            <th>Fastest lap time (s)</th> 
           </tr>
         </thead>        
-        <tbody>
-          {currentRace.cars.map((car, index) => (
+        {/* <tbody>
+          {drivers.map((driver, index) => (
             <tr key={index}>
               <td>{index + 1}</td>
-              <td>{car.number}</td>
-              <td>{car.driver}</td>
-              <td>{car.currentLap}</td>
-              <td>{car.fastestLapTime.toFixed(2)}s</td> {/*  fastest lap time for each driver, rounded to 2 decimal places */}
+              <td>{driver.name}</td>
+              <td>{driver.car}</td>
+              <td>{driver.currentLap}</td>
+              <td>{driver.fastestLapTime.toFixed(2)}s</td>
             </tr>
           ))}
-        </tbody>
+        </tbody> */}
       </table>
     </div>
   );

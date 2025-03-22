@@ -3,8 +3,8 @@
 let currentRace = null;
 let ioInstance = null; 
 
-function attachSocketIO(io) {
-  ioInstance = io;
+function attachSocketIO(ioInstance) {
+  ioInstance = ioInstance;
 }
 
 function emitEvent(eventName, data) {
