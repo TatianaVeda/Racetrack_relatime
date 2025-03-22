@@ -106,11 +106,11 @@ const RaceControl = () => {
       //socket.emit('raceModeUpdate', mode);  //send new mode to the server
       console.log(`Race mode changed to: ${mode}`); 
     }; 
-/* 
+
     const handleFinishRace = (mode) => {
       currentMode === 'Finish'
       socket.emit('raceFinished', mode);
-    }; */
+    }; 
     
   const startRace = () => {
       //socket.emit('timerUpdate');

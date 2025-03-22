@@ -15,6 +15,8 @@ console.log("Resolved .env path:", path.resolve(__dirname, '../.env'));
 import { createServer } from 'http';
 //import { Server } from 'socket.io';
 import { initSocket } from './sockets/socketServer.js';
+import { lapCompleted } from './sockets/raceControl.js';
+import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './utils/timer.js';
 import cors from 'cors';
 
 import {
@@ -205,8 +207,7 @@ io.on('connection', (socket) => {
         io.emit('error', { message: result.error });
       } */
     });
-      
- 
+       
      //handleChangeMode
      /*  io.on('startTimer', (duration) => {
     console.log(`Starting timer for ${duration} seconds`);
@@ -217,7 +218,7 @@ io.on('connection', (socket) => {
     lapCompleted(io, data.raceId, data.car, data.driver, data.lapTime);
      }
      socket.emit("lapCompleted", { status: "received" });
-     socket.on("lapCompleted", handleLapCompleted);
+     //socket.on("lapCompleted", handleLapCompleted);
      socket.off("lapCompleted", handleLapCompleted); 
      
   socket.on('lap-completed', () => {
@@ -261,7 +262,7 @@ io.on('connection', (socket) => {
 
   socket.on('start-lap-timer', () => {
     console.log('Lap timer started');
-    //startLapTimer(io);
+    startLapTimer(io);
   });
 
 

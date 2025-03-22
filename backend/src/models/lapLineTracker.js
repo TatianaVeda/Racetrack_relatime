@@ -3,7 +3,9 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-//import { getLeaderboard, updateLeaderboard, resetLeaderboard } from './leaderboard.js'; 
+import { getLeaderboard, updateLeaderboard, resetLeaderboard } from './leaderboard.js'; 
+import  { loadRaceSessions, getAllRaceSessions} from './raceSessions.js';  
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
