@@ -106,11 +106,11 @@ const RaceControl = () => {
       //socket.emit('raceModeUpdate', mode);  //send new mode to the server
       console.log(`Race mode changed to: ${mode}`); 
     }; 
-/* 
+
     const handleFinishRace = (mode) => {
       currentMode === 'Finish'
       socket.emit('raceFinished', mode);
-    }; */
+    }; 
     
   const startRace = () => {
     //socket.emit('timerUpdate');
@@ -122,6 +122,8 @@ const RaceControl = () => {
     const raceDuration = 600; // 10 minutes (600 seconds)
     socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
     socket.emit('start-lap-timer'); // Start the lap timer
+    
+    console.log("DEBUG Current Race:", currentRace);
   };
 
   const startNextRace = () => {
@@ -148,10 +150,10 @@ const RaceControl = () => {
                   {races.map((race) => (
                   <p key={race.id}>{race.sessionName}</p>
                   ))}                 
-                </div>
-              ) : (
+              </div>
+            ) : (
             <p>No races available</p>
-           )} 
+            )} 
                 <div style={{ 
                     width: '100px', 
                     height: '50px', 
@@ -162,7 +164,7 @@ const RaceControl = () => {
             <strong>Race Timer: {formattedRaceTime}</strong>
             <br></br>
           {/* current race info *//*  */}
-          { currentRace && currentRace > 0 ? (   
+          { currentRace ? (   
                 <div>
                     <h3>Current Race Participants:</h3>
                     <ul>
@@ -177,11 +179,11 @@ const RaceControl = () => {
                   )}
             {/*</div> */}
             {(!raceInProgress && !raceEnded) && (
-              <button onClick={() => {
-                startRace();
-                  }}>Start Race</button>      
-             /*  <button onClick={startRace}>Start Race</button> */
-            )}         
+              <button onClick={startRace}>
+                Start Race: {races.length > 0 ? races[0].sessionName : "No Race Available"}
+              </button>
+            )}
+
             
            {/*  {currentMode !== 'Finish'  && ( */}
            {(raceInProgress && !raceEnded) && ( 

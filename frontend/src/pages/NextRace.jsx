@@ -1,23 +1,22 @@
 //NextRace.jsx
 import React, { useEffect, useState } from 'react';
-//import { io } from 'socket.io-client';
-import useRaceUpdates from '../hooks/useRaceUpdates.js';
 import socket from '../config/socket.js';
-//const socket = io(process.env.REACT_APP_API_URL); // Replace with your backend URL
+import useRaceUpdates from '../hooks/useRaceUpdates.js';
+
 
 const NextRace = () => {
  // const [nextRace, setNextRace] = useState(null);
   //flagMode,const [flagMode, setFlagMode] = useState(null);
-   const {  nextRace } = useRaceUpdates(); 
+   const { currentRace, nextRace, races, flagMode  } = useRaceUpdates(); 
 
 
    useEffect(() => {
    // Listen for next race updates
     socket.on('nextRaceActivated', (nextRace) => {
-      //getNextRace(nextRace);
+      getNextRace(nextRace);
     });
     socket.on('raceModeUpdate', (data) => {
-     // setFlagMode(data.mode);
+     setFlagMode(data.mode);
     }); 
     
     return () => {
@@ -37,8 +36,8 @@ const NextRace = () => {
         <div>
           <p><strong>Date:</strong> {new Date(nextRace.date).toLocaleString()}</p>
           <ul>
-      {nextRace.cars.map((car, index) => (
-        <li key={index}>
+      {nextRace.cars.map((car) => (
+        <li key={car.number}>
           {car.driver}{' '}
           {car.number && car.driver}
            ? `- ${car.number} - ${car.driver}`
@@ -68,8 +67,8 @@ const NextRace = () => {
               </tr>
             </thead>
             <tbody>
-            {nextRace.cars?.map((car, index) => (
-                <tr key={index}>
+            {nextRace.cars?.map((car) => (
+                <tr key={car.number}>
                   <td> Car #{car.number}</td>
                   <td> Driver: {car.driver || 'N/A'}</td>
                 </tr>
@@ -78,13 +77,13 @@ const NextRace = () => {
           </table> 
           </section>
                 
-  {/*   { flagMode === 'Finish'  && ( */}
+   { flagMode === 'Finish' && (
       <>
         <p style={{ color: 'blue' }}>
         Race session finished. Please proceed to the paddock.
         </p>
       </>
-     {/* ) */}
+     )}
      </div> 
     </div>
   );
@@ -92,7 +91,7 @@ const NextRace = () => {
 
 export default NextRace;
    
-   /* // If race finished, displays message about proceed to the paddock 
+   {/* /* // If race finished, displays message about proceed to the paddock 
   
     <div>
       <h1>Next Race</h1>
@@ -113,4 +112,4 @@ export default NextRace;
       ) : (
         <p>Information about next race is loading...</p>
       )}
-    </div> */
+    </div> */}

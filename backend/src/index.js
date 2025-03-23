@@ -15,6 +15,8 @@ console.log("Resolved .env path:", path.resolve(__dirname, '../.env'));
 import { createServer } from 'http';
 //import { Server } from 'socket.io';
 import { initSocket } from './sockets/socketServer.js';
+import { lapCompleted } from './sockets/raceControl.js';
+import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './utils/timers.js';
 import cors from 'cors';
 
 import {
@@ -60,7 +62,6 @@ import { accessControl } from './middleware/accessControl.js';
 import { leaderboardRoutes } from './routes/leaderboard.js';
 import {lapLineTrackerRoutes} from './routes/lapLineTracker.js';
 //import { updateRaceMode, getNextRace } from './models/raceSessions.js';
-import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './utils/timers.js';
 
 const devMode = process.env.DEV_MODE === 'true'; 
 /* if (!process.env.REACT_APP_FRONT_DESK_KEY || !process.env.REACT_APP_RACE_CONTROL_KEY || !process.env.LAP_LINE_TRACKER_KEY) {
@@ -174,11 +175,11 @@ io.on('connection', (socket) => {
     });*/
 
    //bulk-assign
-  socket.on('assignCars', ({ raceId, assignments }) => {
-    //assignments = [{carNumber, driver}, ...]
-    const updated = assignCarsToDrivers(raceId, assignments);
-    car = { number: carNumber, driver: '' }; 
-    if (updated.error) {
+   socket.on('assignCars', ({ raceId, assignments }) => {
+   assignments = assignments.map(({ carNumber, driver }) => ({ carNumber, driver }));
+   const updated = assignCarsToDrivers(raceId, assignments);
+   car = { number: carNumber, driver: '' }; 
+   if (updated.error) {
       socket.emit('errorMsg', updated.error);
     }
      //io.emit("raceUpdated", session);
@@ -210,13 +211,23 @@ io.on('connection', (socket) => {
     console.log(`Starting timer for ${duration} seconds`);
     io.emit('timerUpdate', { remainingTime: duration });
      }); */
-  //  function handleLapCompleted(data) {
-  //   console.log("lapCompleted event received!", data);
-  //   lapCompleted(io, data.raceId, data.car, data.driver, data.lapTime);
-  //    }
-  //    socket.emit("lapCompleted", { status: "received" });
-  //    socket.on("lapCompleted", handleLapCompleted);
-  //    socket.off("lapCompleted", handleLapCompleted); 
+  function handleLapCompleted(data) {
+    console.log("lapCompleted event received!", data);
+    lapCompleted(io, data.raceId, data.car, data.driver, data.lapTime);
+     }
+     socket.emit("lapCompleted", { status: "received" });
+     //socket.on("lapCompleted", handleLapCompleted);
+     socket.off("lapCompleted", handleLapCompleted); 
+     
+  socket.on('lap-completed', () => {
+      stopLapTimer(io);
+      startLapTimer(io);
+    });
+    
+  socket.on('lapCompleted', (data) => {
+    const { raceId, car, driver, lapTime } = data;
+    lapCompleted(io, raceId, car, driver, lapTime);
+    });
 
   socket.on("requestLeaderboard", () => {
     console.log("Leaderboard requested...");
@@ -241,8 +252,6 @@ io.on('connection', (socket) => {
     console.log("Received stop-timer event");
     stopRaceTimer(io);
     stopLapTimer(io);
-    stopRaceTimer(io);
-    stopLapTimer(io);
   });
 
   socket.on('start-timer', (raceDuration) => {
@@ -258,11 +267,8 @@ io.on('connection', (socket) => {
     stopLapTimer(io);
     startLapTimer(io);
   });
-  
-  // socket.on('lapCompleted', (data) => {
-  // const { raceId, car, driver, lapTime } = data;
-  // lapCompleted(io, raceId, car, driver, lapTime);
-  // });
+
+
   socket.on('transitionToNextRace', () => {
     console.log("Transitioning to next race...");
     const nextRace = transitionToNextRace(); // например, в raceSessions.js
