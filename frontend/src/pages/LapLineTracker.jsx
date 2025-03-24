@@ -1,6 +1,7 @@
 import socket from '../config/socket.js';
 import React, { useEffect, useState } from 'react';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
+import useTimer from '../hooks/useTimer.js';
 
 console.log("🏁 LapLineTracker loaded");
 

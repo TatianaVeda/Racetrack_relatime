@@ -15,6 +15,8 @@ console.log("Resolved .env path:", path.resolve(__dirname, '../.env'));
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import { initSocket, getSocketInstance } from './sockets/socketServer.js';
+import { lapCompleted } from './sockets/raceControl.js';
+import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './utils/timer.js';
 import cors from 'cors';
 
 import {
@@ -182,7 +184,7 @@ ioInstance.on('connection', (socket) => {
 
    //bulk-assign
    socket.on('assignCars', ({ raceId, assignments }) => {
-    //assignments = [{carNumber, driver}, ...]
+   assignments = assignments.map(({ carNumber, driver }) => ({ carNumber, driver }));
    const updated = assignCarsToDrivers(raceId, assignments);
    car = { number: carNumber, driver: '' }; 
    if (updated.error) {
@@ -210,20 +212,29 @@ ioInstance.on('connection', (socket) => {
         ioInstance.emit('error', { message: result.error });
       } */
     });
-      
- 
+       
      //handleChangeMode
      /*  ioInstance.on('startTimer', (duration) => {
     console.log(`Starting timer for ${duration} seconds`);
     ioInstance.emit('timerUpdate', { remainingTime: duration });
      }); */
-   function handleLapCompleted(data) {
+  function handleLapCompleted(data) {
     console.log("lapCompleted event received!", data);
     lapCompleted(ioInstance, data.raceId, data.car, data.driver, data.lapTime);
      }
      socket.emit("lapCompleted", { status: "received" });
-     socket.on("lapCompleted", handleLapCompleted);
+     //socket.on("lapCompleted", handleLapCompleted);
      socket.off("lapCompleted", handleLapCompleted); 
+     
+  socket.on('lap-completed', () => {
+      stopLapTimer(io);
+      startLapTimer(io);
+    });
+    
+  socket.on('lapCompleted', (data) => {
+    const { raceId, car, driver, lapTime } = data;
+    lapCompleted(io, raceId, car, driver, lapTime);
+    });
 
   socket.on("requestLeaderboard", () => {
       console.log("Leaderboard requested...");
@@ -242,12 +253,12 @@ ioInstance.on('connection', (socket) => {
 
   socket.on('stop-timer', (ioInstance) => {
     console.log("Received stop-timer event");
-    //stopRaceTimer(ioInstance);
-    //stopLapTimer(ioInstance);
+    stopRaceTimer(io);
+    stopLapTimer(io);
   });
 
   socket.on('start-timer', (raceDuration) => {
-    //startRaceTimer(ioInstance, raceDuration)
+    startRaceTimer(io, raceDuration)
   });
 
   socket.on('start-lap-timer', () => {
@@ -284,8 +295,6 @@ ioInstance.on('connection', (socket) => {
     ioInstance.emit("raceCompleted", { message: "Race is finished!" });
   });
 
-
- 
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
   });

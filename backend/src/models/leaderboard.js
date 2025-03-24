@@ -17,6 +17,10 @@ function attachSocketIO(ioInstance) {
     console.log("socket attached to leaderboard.");
   }
 }   
+/*  let ioInstance = null;
+function attachSocketIO(io) {
+    ioInstance = io;
+}  */  
 function emitEvent(eventName, data) {
     if (ioInstance) ioInstance.emit(eventName, data);
     else console.error("ioInstance is null! Event not emitted.");
@@ -57,7 +61,7 @@ function resetLeaderboard() {
     emitEvent("leaderboardUpdated", leaderboard);
     console.log("Leaderboard Reset:", leaderboard);
 }
-  /* 
+  
 function addLap(driver, car, lapTime) {
   const entry = leaderboard.laps.find((lap) =>lap.car === car && lap.driver === driver  );
     
@@ -79,9 +83,10 @@ function addLap(driver, car, lapTime) {
 
   return entry;
   }
-   */
+   
 
-  function updateLeaderboard(car, driver, lapTime) { 
+
+ function updateLeaderboard(car, driver, lapTime) {
     console.log(`Updating Leaderboard:`, { car, driver, lapTime });
 
     if (!Array.isArray(leaderboard)) {
