@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import useTimer from '../hooks/useTimer.js';
 import '../index.css';
-import { socket } from '../config/socket.js';
+import socket from '../config/socket.js';
 
 const Leaderboard = () => {
   const { raceTime, formattedRaceTime } = useTimer();

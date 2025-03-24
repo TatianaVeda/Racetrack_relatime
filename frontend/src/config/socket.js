@@ -16,4 +16,4 @@ socket.on('connect_error', (err) => {
 
 window.socket = socket;
 
-export default socket;
+export default socket; 

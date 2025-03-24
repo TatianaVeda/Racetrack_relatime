@@ -1,5 +1,5 @@
 //RaceControl.jsx
-import { socket } from '../config/socket.js';
+import socket from '../config/socket.js';
 import React, { useState, useEffect } from 'react';
 import useTimer from '../hooks/useTimer.js';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
