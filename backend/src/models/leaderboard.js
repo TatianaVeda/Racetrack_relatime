@@ -18,7 +18,7 @@ function attachSocketIO(ioInstance) {
   }
 }   
 /*  let ioInstance = null;
-function attachSocketIO(io) {
+function attachSocketIO(ioInstance) {
     ioInstance = io;
 }  */  
 function emitEvent(eventName, data) {
@@ -36,7 +36,7 @@ function loadLeaderboard() {
   }
 }
  function saveLeaderboard() {
-  console.log(`💾 Saving Leaderboard:`, JSON.stringify(leaderboard, null, 2));
+  console.log(`Saving Leaderboard:`, JSON.stringify(leaderboard, null, 2));
   try {
       fs.writeFileSync(leaderboardFile, JSON.stringify(leaderboard, null, 2));
       console.log(`Leaderboard saved successfully!`);
@@ -56,7 +56,7 @@ function resetLeaderboard() {
       fs.writeFileSync(leaderboardFile, JSON.stringify([], null, 2)); // 🔥 Clear leaderboard.json
       console.log("Leaderboard reset and saved to file.");
     } catch (err) {
-      console.error("❌ Error resetting leaderboard.json:", err.message);
+      console.error("Error resetting leaderboard.json:", err.message);
     }
     emitEvent("leaderboardUpdated", leaderboard);
     console.log("Leaderboard Reset:", leaderboard);
@@ -94,7 +94,7 @@ function addLap(driver, car, lapTime) {
         leaderboard = [];
     }
 
-    console.log(`📌 Current Leaderboard (Before Update):`, JSON.stringify(leaderboard, null, 2));
+    console.log(`Current Leaderboard (Before Update):`, JSON.stringify(leaderboard, null, 2));
 
     const now = Date.now();
     const DUPLICATE_LAP_INTERVAL = 5000;
@@ -102,7 +102,7 @@ function addLap(driver, car, lapTime) {
     let entry = leaderboard.find(lap => lap.car === car && lap.driver === driver);
 
     if (!entry) {  
-        console.log(`➕ Adding NEW driver ${driver} with ${car} to the leaderboard.`);
+        console.log(`Adding NEW driver ${driver} with ${car} to the leaderboard.`);
         entry = {
             car,
             driver,
@@ -130,8 +130,8 @@ function addLap(driver, car, lapTime) {
   }
 
   function getLeaderboard() {
-    console.log(`📢 Fetching Leaderboard...`);
-  console.log(`📌 Raw Leaderboard:`, JSON.stringify(leaderboard, null, 2));
+    console.log(`Fetching Leaderboard...`);
+  console.log(`Raw Leaderboard:`, JSON.stringify(leaderboard, null, 2));
   if (!Array.isArray(leaderboard)) {
     console.error("Leaderboard is not an array! Resetting...");
     leaderboard = [];
@@ -140,7 +140,7 @@ function addLap(driver, car, lapTime) {
         .filter(entry => entry.fastestLap !== undefined) // Avoid undefined values
         .sort((a, b) => Number(a.fastestLap) - Number(b.fastestLap)); // Sort by fastest lap time
 
-    console.log(`🎯 Filtered Leaderboard:`, JSON.stringify(filtered, null, 2));
+    console.log(`Filtered Leaderboard:`, JSON.stringify(filtered, null, 2));
     return filtered;
    /*  return leaderboard.laps.map((entry) => ({ // map the leaderboard entries
       car: entry.car,

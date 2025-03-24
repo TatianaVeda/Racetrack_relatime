@@ -62,7 +62,6 @@ app.use(express.urlencoded({ extended: true }));
 //console.log("WebSocket initialized:", ioInstance ? "Ready" : "Not initialized");
 
 import { accessControl } from './middleware/accessControl.js';
-import { lapCompleted } from './sockets/raceControl.js';
 //import frontDeskRoutes from './routes/frontDesk.js';
 //import { createRaceControlRouter} from './routes/raceControl.js';
 //import { attachSocketIO as attachSocketIOLeaderboard } from './src/models/leaderboard.js';
@@ -218,22 +217,10 @@ ioInstance.on('connection', (socket) => {
     console.log(`Starting timer for ${duration} seconds`);
     ioInstance.emit('timerUpdate', { remainingTime: duration });
      }); */
-  function handleLapCompleted(data) {
-    console.log("lapCompleted event received!", data);
-    lapCompleted(ioInstance, data.raceId, data.car, data.driver, data.lapTime);
-     }
-     socket.emit("lapCompleted", { status: "received" });
-     //socket.on("lapCompleted", handleLapCompleted);
-     socket.off("lapCompleted", handleLapCompleted); 
-     
-  socket.on('lap-completed', () => {
-      stopLapTimer(io);
-      startLapTimer(io);
-    });
-    
+
   socket.on('lapCompleted', (data) => {
     const { raceId, car, driver, lapTime } = data;
-    lapCompleted(io, raceId, car, driver, lapTime);
+    lapCompleted(ioInstance, raceId, car, driver, lapTime);
     });
 
   socket.on("requestLeaderboard", () => {
@@ -253,12 +240,12 @@ ioInstance.on('connection', (socket) => {
 
   socket.on('stop-timer', (ioInstance) => {
     console.log("Received stop-timer event");
-    stopRaceTimer(io);
-    stopLapTimer(io);
+    stopRaceTimer(ioInstance);
+    stopLapTimer(ioInstance);
   });
 
   socket.on('start-timer', (raceDuration) => {
-    startRaceTimer(io, raceDuration)
+    startRaceTimer(ioInstance, raceDuration)
   });
 
   socket.on('start-lap-timer', () => {
@@ -266,15 +253,6 @@ ioInstance.on('connection', (socket) => {
     //startLapTimer(ioInstance);
   });
 
-  socket.on('lap-completed', () => {
-    stopLapTimer(ioInstance);
-    startLapTimer(ioInstance);
-  });
-  
-  socket.on('lapCompleted', (data) => {
-  const { raceId, car, driver, lapTime } = data;
-  lapCompleted(ioInstance, raceId, car, driver, lapTime);
-  });
   socket.on('transitionToNextRace', () => {
     console.log("Transitioning to next race...");
     const nextRace = transitionToNextRace(); // например, в raceSessions.js

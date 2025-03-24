@@ -38,7 +38,11 @@ export const stopRaceTimer = (ioInstance) => {
     if (isRaceRunning) {
         clearInterval(raceTimerInterval);
         isRaceRunning = false;
-        ioInstance.emit('race-stopped');
+        if (ioInstance) {
+          ioInstance.emit('race-stopped');
+        } else {
+          console.warn("ioInstance is undefined when trying to emit 'race-stopped'");
+        }        
         console.log("Race timer stopped at backend");
     }
 };
