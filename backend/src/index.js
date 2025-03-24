@@ -175,14 +175,14 @@ io.on('connection', (socket) => {
     });*/
 
    //bulk-assign
-   socket.on('assignCars', ({ raceId, assignments }) => {
-   assignments = assignments.map(({ carNumber, driver }) => ({ carNumber, driver }));
-   const updated = assignCarsToDrivers(raceId, assignments);
-   car = { number: carNumber, driver: '' }; 
-   if (updated.error) {
-      socket.emit('errorMsg', updated.error);
-    }
-     //io.emit("raceUpdated", session);
+  socket.on('assignCars', ({ raceId, assignments }) => {
+    assignments = assignments.map(({ carNumber, driver }) => ({ carNumber, driver }));
+    const updated = assignCarsToDrivers(raceId, assignments);
+    car = { number: carNumber, driver: '' }; 
+    if (updated.error) {
+        socket.emit('errorMsg', updated.error);
+      }
+      //io.emit("raceUpdated", session);
   });
 
   socket.on("startRace", () => {
