@@ -2,25 +2,28 @@
 
 import { getLapsForRace, addLap } from '../models/lapLineTracker.js';
 //import { updateLeaderboard, getLeaderboard } from '../models/leaderboard.js';
+import { updateLeaderboard } from "../models/leaderboard.js";
+import { getRaceById } from '../models/raceSessions.js';
 
-function lapCompleted(io, raceId, car, driver, lapTime) { // handle a completed lap
+function lapCompleted(ioInstance, raceId, car, driver, lapTime) {
     console.log("Processing lapCompleted:", { raceId, driver, car, lapTime });
-    if (!raceId || !driver || !car || !lapTime) { // check for missing fields
-        console.error("Missing required lap details!");
+
+    let race = getRaceById(raceId);
+    if (!race) {
+        console.error("Race not found:", raceId);
         return;
     }
-    const raceLaps = getLapsForRace(raceId); // get laps for race
-    console.log(`Checking for existing laps... Total laps stored: ${raceLaps.length}`);   
-    
-    const lapEntry = addLap(raceId, car, driver, lapTime); 
-    
-    if (lapEntry.error) {
-        console.warn(`${lapEntry.error}`);
+
+    console.log("Current race status:", race.status);  // Debug log
+
+    if (!race || race.status !== "started") {
+        console.error(`Race ${raceId} is not started yet. Ignoring lap.`);
+        ioInstance.emit("errorMsg", { message: `Race ${raceId} has not started yet.` });
         return;
-    }
-    console.log("Updated laps:", raceLaps);
-    updateLeaderboard(driver, car, lapTime);
-    io.emit('leaderboardUpdated', lapEntry);
+    }    
+
+    console.log("Race is started, recording lap...");
+    ioInstance.emit("leaderboardUpdated", { driver, car, lapTime });
 }
 
 export {
