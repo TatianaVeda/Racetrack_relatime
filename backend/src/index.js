@@ -222,7 +222,7 @@ io.on('connection', (socket) => {
   socket.on('lap-completed', () => {
       stopLapTimer(io);
       startLapTimer(io);
-    });
+  });
     
   socket.on('lapCompleted', (data) => {
     const { raceId, car, driver, lapTime } = data;
@@ -248,7 +248,7 @@ io.on('connection', (socket) => {
     io.emit('raceUpdated', { races: getAllRaceSessions() });
   });  
 
-  socket.on('stop-timer', (io) => {
+  socket.on('stop-timer', () => {
     console.log("Received stop-timer event");
     stopRaceTimer(io);
     stopLapTimer(io);
@@ -263,12 +263,6 @@ io.on('connection', (socket) => {
     startLapTimer(io);
   });
 
-  socket.on('lap-completed', () => {
-    stopLapTimer(io);
-    startLapTimer(io);
-  });
-
-
   socket.on('transitionToNextRace', () => {
     console.log("Transitioning to next race...");
     const nextRace = transitionToNextRace(); // например, в raceSessions.js
@@ -279,15 +273,15 @@ io.on('connection', (socket) => {
     }    
   });
   
-/*   socket.on('raceFinished', () => {
+   socket.on('raceFinished', () => {
     markRaceAsCompleted(mode)
     console.log("Race finished!");
     io.emit("raceCompleted", { message: "Race is finished!" });
-  }); */
-  socket.on('finishRace', () => {
-    console.log("Race finished!");
-    io.emit("raceCompleted", { message: "Race is finished!" });
-  });
+  }); 
+  // socket.on('finishRace', () => {
+  //   console.log("Race finished!");
+  //   io.emit("raceCompleted", { message: "Race is finished!" });
+  // });
 
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
