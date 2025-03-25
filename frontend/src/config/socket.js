@@ -3,7 +3,7 @@
 import { io } from "socket.io-client";
 
 const socket = io(process.env.REACT_APP_WS_URL || "ws://localhost:8080",{
-     transports: ["websocket"],
+     //transports: ["websocket"],
      withCredentials: true
     });
 socket.on("connect", () => {

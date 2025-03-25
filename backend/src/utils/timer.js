@@ -57,7 +57,7 @@ export const startLapTimer = (ioInstance) => {
   if (!isLapRunning && isRaceRunning) {
     lapTimer = 0;
     isLapRunning = true;
-    broadcastTimerUpdate(io, 'lap', lapTimer, isLapRunning);
+    broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);
 
     lapTimerInterval = setInterval(() => {
       lapTimer++;

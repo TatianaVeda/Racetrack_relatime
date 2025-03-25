@@ -1,4 +1,4 @@
-//racetrack/backend/src/
+//racetrack/backend/src/index.js
 // ESM modules
 import path from 'path';
 import express from 'express';

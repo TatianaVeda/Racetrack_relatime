@@ -1,6 +1,7 @@
 //backend/src/sockets/socketServer.js
 
 import { Server } from 'socket.io';
+
 import {  addRaceSession, 
   getAllRaceSessions,
   assignCarsToDrivers,
@@ -16,7 +17,7 @@ import {  addRaceSession,
   transitionToNextRace,
   } from '../models/raceSessions.js';
 
-import { lapCompleted } from './raceControl.js';
+//import { lapCompleted } from './raceControl.js';
 import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from '../utils/timer.js';
 
 let ioInstance = null;
@@ -24,7 +25,7 @@ let raceData = [];
 let flagMode = null;
 let currentRace = null;
 let nextRace = null;
-let raceSessions = loadRaceSessions();
+//let raceSessions = loadRaceSessions();
 let isRaceRunning = false;
 
 export function initSocket(server) {
@@ -33,7 +34,8 @@ export function initSocket(server) {
       cors: {
       //origin: 'http://localhost:3000'|| process.env.REACT_APP_URL, 
       origin: ["http://localhost:3000", "*"],//process.env.NODE_ENV === 'production' ? process.env.APP_URL : 'http://localhost:3000',
-      methods: ['GET', 'PUT', 'POST', 'DELETE'],
+      methods: ['GET', 'HEAD','PUT', 'POST', 'DELETE'],
+      allowedHeaders: ['Content-Type', 'x-access-key', 'Authorization'],
       credentials: true,
      },
     });    
@@ -126,19 +128,17 @@ export function initSocket(server) {
         });  
       
     socket.on("assignCars", ({ raceId, assignments }) => {
-        assignments = assignments.map(({ carNumber, driver }) => ({ carNumber, driver }));
+        //assignments = assignments.map(({ carNumber, driver }) => ({ carNumber, driver }));
         const updated = assignCarsToDrivers(raceId, assignments);
-        car = { number: carNumber, driver: '' }; 
          if (updated.error) {
             socket.emit("errorMsg", updated.error);
             return;
           }
-         raceData = raceData.map((race) => {
+         /* raceData = raceData.map((race) => {
           if (race.id  === raceId) {
         race.id === raceId ? { ...race, assignments } : race }
-        });  
+        });   */
         ioInstance.emit("raceUpdated", updated);
-        //ioInstance.emit("raceUpdated", { raceId, assignments });
       });
 /* 
     socket.on("updateFlagMode", (mode) => {
