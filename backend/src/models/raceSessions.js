@@ -14,23 +14,23 @@ const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json')
 import { initSocket, getSocketInstance } from '../sockets/socketServer.js';
 export let raceSessions = []; // Array to store race sessions
 let currentRace = null;
-//let ioInstance = null; 
+let ioInstance = null; 
 
-function attachSocketIO(io) {
-  initSocket(io);
+function attachSocketIO(ioInstance) {
+  initSocket(ioInstance);
   console.log("WebSocket attached to Race Sessions via initSocket");
-/*   if (!ioInstance) {
+  if (!ioInstance) {
     ioInstance = io;
     console.log("WebSocket attached to Race Sessions");
   } else {
     console.warn("WebSocket instance already attached.");
-  } */
+  } 
 }
 
 function emitEvent(eventName, data) {
-  const io = getSocketInstance();
-  if (io) {
-    io.emit(eventName, data);
+  const ioInstance = getSocketInstance();
+  if (ioInstance) {
+    ioInstance.emit(eventName, data);
     console.log(`WebSocket Event Emitted: ${eventName}`, data);
   } else {
     console.warn("Socket instance is not available");
@@ -203,7 +203,7 @@ function updateRaceMode(mode) {
   if (!validModes.includes(mode)) return { error: 'Invalid race mode.' }; // if the mode is not valid
 
   currentRace.mode = mode; 
-  emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
+  //emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
   return currentRace; 
 }
 

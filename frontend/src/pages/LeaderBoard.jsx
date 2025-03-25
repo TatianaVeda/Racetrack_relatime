@@ -19,7 +19,7 @@ const Leaderboard = () => {
   
   useEffect(() => {
     // listening for leaderboard updates
-     socket.on('leaderboardUpdate', (data) => {
+     socket.on('leaderboardUpdated', (data) => {
 
       consttransformedDrivers = data.laps.map((lap) => ({
         car: lap.car,
@@ -49,7 +49,7 @@ const Leaderboard = () => {
 
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
-      socket.off('leaderboardUpdate');
+      socket.off('leaderboardUpdated');
       socket.off('timerUpdate');
       socket.off('raceModeUpdate');
     };

@@ -15,8 +15,8 @@ const __dirname = path.dirname(__filename); //Extracts the directory name (equiv
 
 const leaderboardFile = path.resolve(__dirname, '../../data/raceSessions.json'); //Resolves the correct path to raceSessions.json.
 
-/*  let ioInstance = null;
-function attachSocketIO(io) {
+ let ioInstance = null;
+/* function attachSocketIO(io) {
     ioInstance = io;
 }  */  
 function emitEvent(eventName, data) {

@@ -80,6 +80,7 @@ const RaceControl = () => {
       socket.off('nextRaceActivated');
       socket.off("leaderboardUpdated");
       socket.off("raceCompleted");
+      socket.disconnect();
     };
    }, [ setCurrentMode, setNextRace ]); 
       

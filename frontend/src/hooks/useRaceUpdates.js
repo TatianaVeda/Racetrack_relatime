@@ -23,6 +23,7 @@ function useRaceUpdates() {
   const [flagMode, setFlagMode] = useState (null); // useState([]);
   const [currentRace, setCurrentRace] = useState(() => { 
     try { 
+
     const stored = localStorage.getItem("currentRace");
     if (!stored) return null;
       return JSON.parse(stored);
@@ -68,7 +69,7 @@ useEffect(() => {
     });
  
     socket.on('raceUpdated', (updated) => { 
-      if (!updated || !updated.id) {
+      if (!updated?.id) {
         console.warn("raceUpdated received null or invalid object", updated);
         return;
       }
@@ -93,7 +94,12 @@ useEffect(() => {
          
     socket.on('currentRaceUpdated', (race) => {
       setCurrentRace(race);
+      console.log("Race status updated:", race);
       localStorage.setItem("currentRace", JSON.stringify(currentRace));
+    });
+    socket.on("raceStarted", ({status}) => {
+      console.log("Race started update received");
+      setCurrentRace(prev => prev ? { ...prev, status } : prev);
     });
 
     const handleNextRaceActivated = (race) => {
@@ -110,13 +116,14 @@ useEffect(() => {
       socket.off('raceDeleted');
       socket.off('raceModeUpdate');
       socket.off('currentRaceUpdated');
+      socket.off("raceStarted");  
       socket.off('nextRaceActivated', handleNextRaceActivated);
       //socket.disconnect();
     };
   }, []);
   
 console.log("Current races value:", races);
-return { races, flagMode, currentRace, nextRace};
+return { races, flagMode, currentRace, nextRace, setCurrentRace };
 }
 export default useRaceUpdates;  
 

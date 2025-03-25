@@ -12,7 +12,8 @@ function RaceList() {
       <ul>
         {races.map(race => (
           <li key={race.id}>
-            {race.sessionName} - Status: {race.status} 
+            {race.sessionName} - Status: {race.status}
+            {`Car #${car.number} - ${car.driver}`} 
           </li>
         ))}
       </ul>

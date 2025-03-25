@@ -13,7 +13,7 @@ const FrontDesk = () => {
   const [sessionName, setSessionName] = useState(''); // storing input for session name
   const {races, currentRace, nextRace } = useRaceUpdates(); // getting races from hook
   //const [editCarIndex, setEditCarIndex] = useState(null);
-  //const [currentRace, setCurrentRace] = useState(null);
+  //const [currentRace, setCurrentRace] = useState([]);
  // const [nextRace,  setNextRace] = useState(null);
   const [editingRaceId, setEditingRaceId] = useState(null);
   const [editSessionName, setEditSessionName] = useState('');
@@ -66,12 +66,13 @@ const FrontDesk = () => {
         console.log("currentRaceUpdated:", race);
       });
 
-      socket.on('currentRaceUpdated', (currentRace) => {
+      socket.on('currentRaceUpdated', (race) => {
       race((prev) => [...prev, race]); // update state with new race
-       });    
+      //currentRace((prev) => [...prev, race]);  
+     });    
           
       socket.on("nextRaceActivated", (race) => {
-        setNextRace(race);
+        nextRace(race);
         console.log("nextRaceActivated:", race);
       });*/
     
@@ -259,11 +260,11 @@ const FrontDesk = () => {
                                 type="number"
                                 min="0"
                                 placeholder="Car Number"
-                                maxLength={25}
+                                maxLength={10}
                                 value={editCarNumber}
                                 onChange={(e) => {
                                    const val = parseInt(e.target.value, 10);
-                                     if (val < 0) {
+                                     if (val < 1) {
                                         // ignore
                                      return;
                                     }

@@ -16,8 +16,7 @@ const laps = []; // store lap times
  
 function attachSocketIO(io) {
     ioInstance  = io;
-} 
-
+}
 function emitEvent(eventName, data) {
     if (ioInstance) ioInstance.emit(eventName, data);
 } 
