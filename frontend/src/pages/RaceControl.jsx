@@ -11,11 +11,11 @@ import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 
 const RaceControl = () => {
     const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-    const  setNextRace = useState(null);
-    const [flagMode, setFlagMode] = useState([]);
-    const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
+    const [nextRace, setNextRace] = useState(null);
+    const [flagMode, setFlagMode] = useState("");
+    const [currentMode, setCurrentMode] = useState(""); // Default race mode
     const [timer] = useState(600); //();
-    const { races, currentRace, nextRace } = useRaceUpdates();
+    const { races, currentRace } = useRaceUpdates();
     //const [currentRace, setCurrenttRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
@@ -31,8 +31,7 @@ const RaceControl = () => {
     localStorage.setItem("accessKey", key);
     setAccessKey(key);
   };
-  */
-  
+  */  
     useEffect(() => {    
     console.log("flagMode changed:", flagMode);
       if (flagMode === 'Finish') {
@@ -54,10 +53,6 @@ const RaceControl = () => {
   useEffect(() => {       
     // Listen for race mode updates from the server
 
-   /*  if (!socket.connected) {
-      socket.connect();
-      };  */
-
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
       setFlagMode(data.mode);    
@@ -65,7 +60,7 @@ const RaceControl = () => {
       });  
       
     socket.on('currentRaceUpdated', (currentRace) => {
-        //race((prev) => [...prev, race]); // update state with new race
+       // race((prev) => [...prev, race]); // update state with new race
          });        
   
     socket.on('nextRaceActivated', (race) => {
@@ -80,7 +75,7 @@ const RaceControl = () => {
       socket.off('nextRaceActivated');
       socket.off("leaderboardUpdated");
       socket.off("raceCompleted");
-      socket.disconnect();
+      //socket.disconnect();
     };
    }, [ setCurrentMode, setNextRace ]); 
       
@@ -136,7 +131,7 @@ const RaceControl = () => {
   
   return (
         <div style={{ padding: '20px', margin: '10px', fontFamily: 'Arial, sans-serif' }}>
-       {/*    {!accessKey ? (
+           {/* {!accessKey ? (
                   <AccessKeyPrompt onAccessGranted={handleSetAccessKey} />
                 ) : ( */}
                   
@@ -147,8 +142,19 @@ const RaceControl = () => {
               <div>
                 <h3>Available Races:</h3>
                   {races.map((race) => (
-                  <p key={race.id}>{race.sessionName}</p>
-                  ))}                 
+                  <div key={race.id}>
+                    <h4>{race.sessionName}</h4>
+                   {race.cars && race.cars.length > 0 && (
+                  <ul>
+                     {race.cars.map((car, idx) => (
+                    <li key={idx}>
+                     Car #{car.number} — Driver: {car.driver || 'N/A'}
+                   </li>
+                     ))}
+                     </ul>
+                    )}
+                  </div>
+                  ))}                             
                 </div>
               ) : (
             <p>No races available</p>
@@ -163,28 +169,33 @@ const RaceControl = () => {
             <strong>Race Timer: {formattedRaceTime}</strong>
             <br></br>
           {/* current race info *//*  */}
-          { currentRace && currentRace > 0 ? (   
+          { currentRace ? (   
                 <div>
-                    <h3>Current Race Participants:</h3>
+                    <h3>Current Race: {currentRace.sessionName} Participants:</h3>
+                    {currentRace.cars && currentRace.cars.length > 0 ? (
                     <ul>
-                        {currentRace.cars.map((car, index) => (
-                            <li key={index}>
-                              Car #{car.number} — Driver: {car.driver}</li>
-                        ))}
-                    </ul>
-                    </div>
-                    ) : (
+                    {currentRace.cars.map((car, idx) => ( 
+                      <li key={idx}>
+                        Car #{car.number} — Driver: {car.driver || 'N/A'}
+                        </li>
+                      ))}
+                      </ul>
+                 ) : (
                   <p>No current race available</p>
                   )}
             {/*</div> */}
             {(!raceInProgress && !raceEnded) && (
-              <button onClick={() => {
+              /*<button onClick={() => {
                 startRace();
-                  }}>Start Race</button>      
-             /*  <button onClick={startRace}>Start Race</button> */
+                  }}>Start Race</button> */     
+               <button onClick={startRace}>
+                Start Race: {races.length > 0 ? races[0].sessionName : "No Race Available"}
+               </button> 
             )}         
-            
-           {/*  {currentMode !== 'Finish'  && ( */}
+           </div>
+           ) : null}
+           
+            {/*  {currentMode !== 'Finish'  && (  */}
            {(raceInProgress && !raceEnded) && ( 
             <div>  
             <p>Manage the race modes in real-time:</p>
@@ -195,13 +206,13 @@ const RaceControl = () => {
             <button onClick={() => updateRaceMode('Finish')}>Finish</button>
             </div>
         )} 
-       { currentMode === 'Finish' &&  nextRace &&   raceEnded && (  
+       { currentMode === 'Finish' && raceEnded && (  
           <div>
           <p>The race is finished.</p> 
-            <button onClick={() => { 
+          {/*<button onClick={handleFinishRace}>Finish Race</button>*/}
+             <button onClick={() => { 
               handleFinishRace(mode); 
-                }}>Finish Race</button>
-
+                }}>Finish Race</button> 
             { nextRace && (
             <div>
                 <h3>Next Race Participants:</h3>
@@ -212,9 +223,9 @@ const RaceControl = () => {
                   </ul>
                 </div>                
               )}                            
-            <button onClick={() => {
-              startNextRace();
-                }}>Start Next Race</button>
+            <button onClick={startNextRace}>Start Next Race</button>
+            {/* <button onClick={() => { startNextRace(); }}>
+               Start Next Race </button> */}
             </div> 
           )} 
       </div>     

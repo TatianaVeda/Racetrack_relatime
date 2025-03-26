@@ -52,12 +52,11 @@ useEffect(() => {
     } 
     console.log("Requesting races from server...");
     socket.emit("requestRaces");
-
     
     const handleInitialRaceData = (data) => {
       console.log("Received initial race data:", data);
     setRaces(data.races || []);
-    //setFlagMode(data.flagMode || null);
+    setFlagMode(data.flagMode || null);
     setCurrentRace(data.currentRace || null);
     setNextRace(data.nextRace || null);
     };
@@ -83,6 +82,11 @@ useEffect(() => {
     socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
       console.log("Race deleted, id:", id);
+    });
+    
+    socket.on("raceStarted", ({status}) => {
+      console.log("Race started update received");
+      setCurrentRace(prev => prev ? { ...prev, status } : prev);
     }); 
  
     // update flag mode
@@ -94,14 +98,10 @@ useEffect(() => {
          
     socket.on('currentRaceUpdated', (race) => {
       setCurrentRace(race);
-      console.log("Race status updated:", race);
+      //console.log("Race status updated:", race);
       localStorage.setItem("currentRace", JSON.stringify(currentRace));
     });
-    socket.on("raceStarted", ({status}) => {
-      console.log("Race started update received");
-      setCurrentRace(prev => prev ? { ...prev, status } : prev);
-    });
-
+  
     const handleNextRaceActivated = (race) => {
       setNextRace(race);
       localStorage.setItem("nextRace", JSON.stringify(nextRace));

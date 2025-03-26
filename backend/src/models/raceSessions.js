@@ -6,7 +6,6 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
 
-
 const __filename = fileURLToPath(import.meta.url);//Converts the import.meta.url to a file path
 const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
 const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json'); 
@@ -174,7 +173,6 @@ function assignCarsToDrivers(raceId, assignments) {
   emitEvent('raceUpdated', session);
   return session;
 }
-
  function setCurrentRace(raceId, mode = 'Safe') {
   const session = raceSessions.find((session) => Number(session.id) === Number(raceId));
   if (!session) return null;

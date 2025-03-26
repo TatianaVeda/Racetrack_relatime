@@ -81,9 +81,6 @@ function addLap(driver, car, lapTime) {
 
   return entry;
   }
-   
-
-
  function updateLeaderboard(car, driver, lapTime) {
     console.log(`Updating Leaderboard:`, { car, driver, lapTime });
     
@@ -154,5 +151,6 @@ export {
     attachSocketIO,
     saveLeaderboard,
     updateLeaderboard,
-    loadLeaderboard
+    loadLeaderboard,
+    addLap
     };  

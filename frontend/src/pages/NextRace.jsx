@@ -12,8 +12,8 @@ const NextRace = () => {
 
    useEffect(() => {
    // Listen for next race updates
-    socket.on('nextRaceActivated', (race) => {
-      getNextRace(race);
+    socket.on('nextRaceActivated', (nextRace) => {
+      getNextRace(nextRace);
     });
     socket.on('raceModeUpdate', (data) => {
      setFlagMode(data.mode);
