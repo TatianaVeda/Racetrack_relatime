@@ -119,7 +119,7 @@ const RaceControl = () => {
     setRaceInProgress(true);
     console.log("Race started!");
     //socket.emit('startTimer', 600);
-    const raceDuration = 10; // 10 minutes (600 seconds)
+    const raceDuration = 600; // 10 minutes (600 seconds)
     socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
     socket.emit('start-lap-timer'); // Start the lap timer
     
