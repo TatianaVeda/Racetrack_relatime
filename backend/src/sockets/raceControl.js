@@ -9,7 +9,7 @@ function lapCompleted(ioInstance, raceId, car, driver, lapTime) { // handle a co
         console.error("Missing required lap details!");
         return;
     }
-    if (!race || race.status !== "started") {
+    if (!race || race.status !== "started" ) {
         console.error(`Race ${raceId} is not started yet. Ignoring lap.`);
         ioInstance.emit("errorMsg", { message: `Race ${raceId} has not started yet.` });
         return;

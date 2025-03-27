@@ -12,7 +12,7 @@ import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 const RaceControl = () => {
     const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
     const [nextRace, setNextRace] = useState(null);
-    const [flagMode, setFlagMode] = useState("");
+    const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState(""); // Default race mode
     const [timer] = useState(600); //();
     const { races, currentRace } = useRaceUpdates();
@@ -39,7 +39,6 @@ const RaceControl = () => {
         socket.emit('stop-timer');
         console.log("emitting Stop Timer")
       } else {
-        // if raceMode changed  
         setRaceEnded(false);
       }
     }, [flagMode]); 
@@ -60,7 +59,7 @@ const RaceControl = () => {
       });  
       
     socket.on('currentRaceUpdated', (currentRace) => {
-       // race((prev) => [...prev, race]); // update state with new race
+        race((prev) => [...prev, currentRace]); // update state with new race
          });        
   
     socket.on('nextRaceActivated', (race) => {
@@ -169,6 +168,7 @@ const RaceControl = () => {
             <strong>Race Timer: {formattedRaceTime}</strong>
             <br></br>
           {/* current race info *//*  */}
+          {console.log("Current Race Data:", currentRace)}
           { currentRace ? (   
                 <div>
                     <h3>Current Race: {currentRace.sessionName} Participants:</h3>

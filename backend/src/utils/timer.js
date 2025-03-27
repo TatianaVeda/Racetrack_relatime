@@ -35,17 +35,17 @@ export const startRaceTimer = (ioInstance, raceDuration) => {
 };
 
 export const stopRaceTimer = (ioInstance) => {
-    if (isRaceRunning) {
-        clearInterval(raceTimerInterval);
-        isRaceRunning = false;
-        ioInstance.emit('race-stopped');
-        if (ioInstance) {
-          ioInstance.emit('race-stopped');
-        } else {
-          console.warn("ioInstance is undefined when trying to emit 'race-stopped'");
-        }  
-        console.log("Race timer stopped at backend");
+  if (isRaceRunning) {
+    clearInterval(raceTimerInterval);
+    isRaceRunning = false;
+    raceTimer = 0; // Reset the timer
+    if (ioInstance) {
+      ioInstance.emit('race-timer-update', { type: 'race', time: raceTimer, isRunning: isRaceRunning });
+    } else {
+      console.warn("ioInstance is undefined when trying to emit 'race-timer-update'");
     }
+    console.log("Race timer stopped at backend");
+  }
 };
 
 export function getTimer() {

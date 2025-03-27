@@ -56,19 +56,23 @@ useEffect(() => {
     const handleInitialRaceData = (data) => {
       console.log("Received initial race data:", data);
     setRaces(data.races || []);
-    setFlagMode(data.flagMode || null);
+   // setFlagMode(data.flagMode || null);
     setCurrentRace(data.currentRace || null);
     setNextRace(data.nextRace || null);
     };
     socket.on("initialRaceData",  handleInitialRaceData);
 
+    socket.on("raceStarted", ({status}) => {
+      console.log("Race started update received");
+      setCurrentRace(prev => prev ? { ...prev, status } : prev);
+    }); 
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
       localStorage.setItem("races", JSON.stringify(race));
     });
  
     socket.on('raceUpdated', (updated) => { 
-      if (!updated?.id) {
+      if (!updated || !updated.id) {
         console.warn("raceUpdated received null or invalid object", updated);
         return;
       }
@@ -82,18 +86,12 @@ useEffect(() => {
     socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
       setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
       console.log("Race deleted, id:", id);
-    });
-    
-    socket.on("raceStarted", ({status}) => {
-      console.log("Race started update received");
-      setCurrentRace(prev => prev ? { ...prev, status } : prev);
-    }); 
- 
-    // update flag mode
-    // subscribe on race mode updating
+    });    
+  
+    // update flag mode // subscribe on race mode updating
     socket.on('raceModeUpdate', (data) => {
+      console.log("Race mode updated:", data.mode);
       setFlagMode(data.mode); // update flag mode
-      //console.log('Race mode updated:', mode);  
     });
          
     socket.on('currentRaceUpdated', (race) => {
@@ -108,7 +106,13 @@ useEffect(() => {
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
 
- 
+    socket.on("race-timer-update", (data) => {
+      console.log("Race timer update received:", data);
+      if (!data.running) {
+        setCurrentRace((prev) => (prev ? { ...prev, status: "stopped" } : prev));
+      }
+    });
+
     return () => { // cleanup on unmount
       socket.off('initialRaceData', handleInitialRaceData);
       socket.off('raceAdded');
@@ -118,12 +122,13 @@ useEffect(() => {
       socket.off('currentRaceUpdated');
       socket.off("raceStarted");  
       socket.off('nextRaceActivated', handleNextRaceActivated);
+      socket.off("race-timer-update");
       //socket.disconnect();
     };
   }, []);
   
 console.log("Current races value:", races);
-return { races, flagMode, currentRace, nextRace, setCurrentRace };
+return { races, flagMode, currentRace, nextRace };
 }
 export default useRaceUpdates;  
 
