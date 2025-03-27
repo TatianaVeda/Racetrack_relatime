@@ -114,5 +114,15 @@
       }
     ],
     "status": "pending"
+  },
+  {
+    "car": 2,
+    "driver": "ola",
+    "lapTimes": [
+      1743083048331
+    ],
+    "fastestLap": 1743083048331,
+    "currentLap": 1,
+    "lastLapTimestamp": 1743083048351
   }
 ]

@@ -64,6 +64,11 @@ function useRaceUpdates() {
     };
     socket.on("initialRaceData",  handleInitialRaceData);
 
+    socket.on("raceStarted", ({status}) => {
+      console.log("Race started update received");
+      setCurrentRace(prev => prev ? { ...prev, status } : prev);
+    }); 
+
     socket.on('raceAdded', (race) => {  // listen for raceAdded events
       setRaces(prev => [...prev, race]); // add the new
       localStorage.setItem("races", JSON.stringify(race));

@@ -239,11 +239,6 @@ io.on('connection', (socket) => {
     socket.emit("raceEndedMessage", data);
   });
 
-  socket.on("startRace", () => {
-    console.log("Received startRace event");
-    io.emit("raceStarted", { message: "Race has started!" });
-  });
-
   socket.on('updateNeeded', () => {
     io.emit('raceUpdated', { races: getAllRaceSessions() });
   });  
