@@ -9,13 +9,15 @@ let leaderboard = []; /* {
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import { getSocketInstance } from '../sockets/socketServer.js';
 
 const __filename = fileURLToPath(import.meta.url); //Converts the import.meta.url to a file path.
 const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
 
 const leaderboardFile = path.resolve(__dirname, '../../data/raceSessions.json'); //Resolves the correct path to raceSessions.json.
 
-/*  let ioInstance = null;
+let ioInstance = getSocketInstance();
+/*  
 function attachSocketIO(io) {
     ioInstance = io;
 }  */  
