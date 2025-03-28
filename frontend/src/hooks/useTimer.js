@@ -64,6 +64,7 @@ const useTimer = () => {
 
     socket.on('raceFinished', () => {
       //setTimer(0);  reset timer when race is finished 
+      setRaceTime(0);
       alert('Race completed!');
     });
 

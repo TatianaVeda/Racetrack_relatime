@@ -38,9 +38,10 @@ export const stopRaceTimer = (ioInstance) => {
   if (isRaceRunning) {
     clearInterval(raceTimerInterval);
     isRaceRunning = false;
-    raceTimer = 0; // Reset the timer
+    //raceTimer = 0; // Reset the timer
     if (ioInstance) {
       ioInstance.emit('race-timer-update', { type: 'race', time: raceTimer, isRunning: isRaceRunning });
+      //ioInstance.emit('race-stopped');
     } else {
       console.warn("ioInstance is undefined when trying to emit 'race-timer-update'");
     }
@@ -73,7 +74,7 @@ export const stopLapTimer = (ioInstance) => {
 
     lapTimes.push(lapTimer);
     console.log(`Lap completed: ${lapTimer} seconds`);
-    ioInstance.emit('lap-finished', lapTimer);
+    //ioInstance.emit('lap-finished', lapTimer);
 
     lapTimer = 0;
     broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);

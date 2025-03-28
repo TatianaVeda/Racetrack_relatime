@@ -85,13 +85,18 @@ function getAllRaceSessions() {
 }
 
 function addRaceSession(sessionName) {
+  if (typeof sessionName !== 'string') {
+    console.error('Invalid sessionName provided:', sessionName);
+    return { error: 'Invalid session name.' };
+  }
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());  
- 
+  const maxId = raceSessions.reduce((max, session) => Math.max(max, session.id), 0);
+  const newId = maxId + 1;
+
   const newSession = { // create a new session object
-    id: raceSessions.length + 1, // generate a unique ID
+    id: newId, // generate a unique ID
     sessionName,
     cars: [],
-    //assigments: [ { carNumber, driver }],  
     status: 'pending',
   };
 
@@ -121,15 +126,19 @@ function editRaceSession(raceId, updated) {
   if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
     return { error: `Race session ${raceId} cannot be edited as it is ${session.status}.` };
     }
-    const { sessionName, status } = updated;
-    if (typeof updated.sessionName === 'string') {
-      session.sessionName = updated.sessionName;
-    }
-    if (typeof updated.status === 'string') {
-      session.status = updated.status;
+  const { sessionName, status } = updated;
+
+  if (typeof sessionName === 'string' && !sessionName.trim()) {
+    session.sessionName = `Race ${Date.now()}`;
+   } else if (typeof sessionName === 'string') {
+      session.sessionName = sessionName;
+   }
+  
+  if (typeof status === 'string') {
+    session.status = status;
     } 
   //another option instead of Object.assign
-   Object.assign(session, updated); // merge updates into the session
+   Object.assign(session, updated); //merge updates into the session
    saveRaceSessions();
    emitEvent('raceUpdated', session);
    return session;
@@ -144,51 +153,51 @@ function assignCarsToDrivers(raceId, assignments) {
     return { error: `Race ${raceId} not found.` };
   }
   if (!session.cars) {session.cars = [];}
-   for (const { carNumber, driver } of assignments) { 
+   
+  for (const { carNumber, driver } of assignments) { 
     if (session.cars.length >= 8) {
-    return { error: 'Cannot add more than 8 cars.' };
-  }
-  //updated assignments = [ { carNumber, driverName }, ... ]
-  //assignments.forEach(({ carNumber, driver }) => {
-     
+      console.warn(`Cannot add more cars to race ${raceId}. Max limit reached.`);
+      return { error: 'Cannot add more than 8 cars.' };
+    }
     if (!carNumber || !driver) {
       console.warn('Skipping invalid assignment: missing carNumber', { carNumber, driver });
       return;
     }
     if (session.cars.some(c => c.number === carNumber)) {
-      return { error: 'Car #${carNumber} already exists.' };
+      console.warn(`Car #${carNumber} already exists in race ${raceId}.`);
+      continue;
     }
     if (session.cars.some(c => c.driver === driver)) {
-      console.warn(`Driver ${driver} is already assigned!`);
-    }
-    let car = session.cars.find((c) => c.number === carNumber);
-    if (!car) {
-      //if no add car to the session
-      car = { number: carNumber, driver: '' };
+        console.warn(`Driver ${driver} is already assignedto another car in race ${raceId}.`);
+      return { error: `Driver ${driver} is already assigned to another car.` };
+      }
+    //adding car to the session
     session.cars.push({ number: carNumber, driver });
     }
-  }
+  
   saveRaceSessions(); 
   console.log('Updated race session:', JSON.stringify(session, null, 2));
   emitEvent('raceUpdated', session);
   return session;
 }
  function setCurrentRace(raceId, mode = 'Safe') {
-  const session = raceSessions.find((session) => Number(session.id) === Number(raceId));
-  if (!session) return null;
-
-  console.log('Setting current race:', raceId, 'Initial Status:', session.status);
-  session.status = 'active';
+  const race = raceSessions.find((race) => Number(race.id) === Number(raceId));
+  if (!race) {
+    console.error(`Race with ID ${raceId} not found.`);
+    return null;
+  }
+  console.log('Setting current race:', raceId, 'Initial Status:', race.status);
+  race.status = 'active';
 
   currentRace = { 
-    ...session,
+    ...race,
+    status: 'active',
     mode,
     timer: 600,
     startTime: new Date().toISOString(),
     endTime: null,
     isRunning: true,
   };
-
   saveRaceSessions(); 
   emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
@@ -206,6 +215,12 @@ function updateRaceMode(mode) {
 }
 
 function getCurrentRace() {
+  if (!currentRace) {
+    const pendingRace = raceSessions.find((race) => race.status === "pending");
+    if (pendingRace) {
+      currentRace = { ...pendingRace };
+    }
+  }
   return currentRace || null;
 }
 

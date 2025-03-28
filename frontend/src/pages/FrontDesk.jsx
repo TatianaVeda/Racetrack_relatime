@@ -20,7 +20,7 @@ const FrontDesk = () => {
   const [editCarNumber, setEditCarNumber] = useState('');  
   const [editDriver, setEditDriver] = useState(''); // Condition for car assignment: object, where key is entered car, value is driver's name
   const [assignments, setAssignments] = useState({});
-  
+  const [errorMessage, setErrorMessage] = useState('');
   console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
   console.log("Front Desk Key (state):", accessKey);
   
@@ -141,17 +141,33 @@ const FrontDesk = () => {
       alert("Access denied: No key provided.");
       return;
       }
-     const mappedAssignments = Object.entries(assignments).map(
+    
+    const race = races.find((r) => r.id === raceId);
+      if (!race) {
+        alert("Race not found.");
+        return;
+      }
+    const mappedAssignments = Object.entries(assignments).map(
       ([carNumber, driver]) => ({
         carNumber: parseInt(carNumber, 10),
         driver,
         }));
+         
+        const duplicateDriver = mappedAssignments.find(({ driver }) =>
+          race.cars.some((car) => car.driver === driver)
+        );      
+        if (duplicateDriver) {
+          alert(`Driver ${duplicateDriver.driver} is already assigned to another car in this race.`);
+          return;
+        }
+            
       console.log("Sending assignCars event for raceId:", raceId, assignments);
       socket.emit("assignCars", { raceId, assignments: mappedAssignments }); 
       setEditCarNumber('');
       setEditDriver(''); 
       setAssignments({});
       setEditingRaceId(null);
+      setErrorMessage('');
     };
   // Filtering list of races: not to display active races (currentRace or nextRace)
   const upcomingRaces = races.filter((race) => {
@@ -274,7 +290,7 @@ const FrontDesk = () => {
                               <input
                                 type="text"
                                 placeholder="Driver Name"
-                                maxLength={25}
+                                maxLength={20}
                                 value={editDriver}
                                 onChange={(e) => setEditDriver(e.target.value)}
                               />
@@ -293,7 +309,8 @@ const FrontDesk = () => {
                                 Add Car
                               </button>
                             </div>
-          
+
+                          {errorMessage && <p style={{ color: 'red', marginTop: '10px' }}>{errorMessage}</p>}
                             {race.cars?.length < 8 ? (
                               <button onClick={() => handleAssignCars(race.id)}>
                                 Assign Cars

@@ -18,30 +18,31 @@ function useRaceUpdates() {
   } catch (error) {
     console.error("Error parsing 'races' from localStorage:", error);
     return [];
-  }   // return stored ? JSON.parse(stored) : [];
+  }   
   });
   const [flagMode, setFlagMode] = useState (null); // useState([]);
   const [currentRace, setCurrentRace] = useState(() => { 
     try { 
-
     const stored = localStorage.getItem("currentRace");
     if (!stored) return null;
-      return JSON.parse(stored);
+    const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed : [];
     } catch (error) {
       console.error("Error parsing 'currentRace' from localStorage:", error);
       return null;
-    }
-    //return stored ? JSON.parse(stored) : null;
+    }    
   });
+
   const [nextRace, setNextRace] = useState(() => {
     try {
     const stored = localStorage.getItem("nextRace");
     if (!stored) return null;
-    return JSON.parse(stored);
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
     console.error("Error parsing 'nextRace' from localStorage:", error);
     return null;
-  }   //return stored ? JSON.parse(stored) : null;
+  }  
   });
   
 useEffect(() => { 
@@ -53,14 +54,15 @@ useEffect(() => {
     console.log("Requesting races from server...");
     socket.emit("requestRaces");
     
-    const handleInitialRaceData = (data) => {
-      console.log("Received initial race data:", data);
+  const handleInitialRaceData = (data) => {
+    console.log("Received initial race data:", data);
     setRaces(data.races || []);
-   // setFlagMode(data.flagMode || null);
+    setFlagMode(data.flagMode || null);
     setCurrentRace(data.currentRace || null);
     setNextRace(data.nextRace || null);
     };
     socket.on("initialRaceData",  handleInitialRaceData);
+    console.log("Updated currentRace:", currentRace);
 
     socket.on("raceStarted", ({status}) => {
       console.log("Race started update received");
@@ -90,19 +92,19 @@ useEffect(() => {
   
     // update flag mode // subscribe on race mode updating
     socket.on('raceModeUpdate', (data) => {
-      console.log("Race mode updated:", data.mode);
+      //console.log("Race mode updated:", data.mode);
       setFlagMode(data.mode); // update flag mode
     });
          
     socket.on('currentRaceUpdated', (race) => {
       setCurrentRace(race);
-      //console.log("Race status updated:", race);
-      localStorage.setItem("currentRace", JSON.stringify(currentRace));
+      console.log("currentRaceUpdated:", race);
+      localStorage.setItem("currentRace", JSON.stringify(race));
     });
   
     const handleNextRaceActivated = (race) => {
       setNextRace(race);
-      localStorage.setItem("nextRace", JSON.stringify(nextRace));
+      localStorage.setItem("nextRace", JSON.stringify(race));
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
 

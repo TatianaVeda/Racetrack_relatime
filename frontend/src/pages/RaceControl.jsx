@@ -11,11 +11,11 @@ import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 
 const RaceControl = () => {
     const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-    const [nextRace, setNextRace] = useState(null);
+    const [ setNextRace] = useState(null);
     const [flagMode, setFlagMode] = useState([]);
-    const [currentMode, setCurrentMode] = useState(""); // Default race mode
+    const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     const [timer] = useState(600); //();
-    const { races, currentRace } = useRaceUpdates();
+    const { races, currentRace, nextRace } = useRaceUpdates();
     //const [currentRace, setCurrenttRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
@@ -32,7 +32,7 @@ const RaceControl = () => {
     setAccessKey(key);
   };
   */  
-    useEffect(() => {    
+     useEffect(() => {    
     console.log("flagMode changed:", flagMode);
       if (flagMode === 'Finish') {
         setRaceEnded(true);
@@ -41,13 +41,13 @@ const RaceControl = () => {
       } else {
         setRaceEnded(false);
       }
-    }, [flagMode]); 
+    }, [flagMode]);  
   
-    /* useEffect(() => {  
+     useEffect(() => {  
       if (timer === 0 && raceInProgress) {
       setRaceEnded(true);
     }
-  }, [timer, raceInProgress]); */
+  }, [timer, raceInProgress]); 
   
   useEffect(() => {       
     // Listen for race mode updates from the server
@@ -59,7 +59,7 @@ const RaceControl = () => {
       });  
       
     socket.on('currentRaceUpdated', (currentRace) => {
-        race((prev) => [...prev, currentRace]); // update state with new race
+        //race((prev) => [...prev, currentRace]); // update state with new race
          });        
   
     socket.on('nextRaceActivated', (race) => {
@@ -109,7 +109,7 @@ const RaceControl = () => {
     
   const startRace = () => {
       //socket.emit('timerUpdate');
-      //socket.emit("startRace");
+      socket.emit("startRace");
       socket.emit('raceUpdated');
       setRaceInProgress(true);
       console.log("Race started!");
@@ -117,6 +117,8 @@ const RaceControl = () => {
       const raceDuration = 600; // 10 minutes (600 seconds)
       socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
       socket.emit('start-lap-timer'); // Start the lap timer
+    
+      console.log("DEBUG Current Race:", currentRace);
     };
 
   const startNextRace = () => {
@@ -171,11 +173,11 @@ const RaceControl = () => {
           {console.log("Current Race Data:", currentRace)}
           { currentRace ? (   
                 <div>
-                    <h3>Current Race: {currentRace.sessionName} Participants:</h3>
+                    <h3>Current Race: {currentRace.sessionName} </h3>
                     {currentRace.cars && currentRace.cars.length > 0 ? (
                     <ul>
-                    {currentRace.cars.map((car, idx) => ( 
-                      <li key={idx}>
+                    {currentRace.cars.map((car, index) => ( 
+                      <li key={index}>
                         Car #{car.number} — Driver: {car.driver || 'N/A'}
                         </li>
                       ))}
@@ -185,12 +187,12 @@ const RaceControl = () => {
                   )}
             {/*</div> */}
             {(!raceInProgress && !raceEnded) && (
-              /*<button onClick={() => {
+              <button onClick={() => {
                 startRace();
-                  }}>Start Race</button> */     
-               <button onClick={startRace}>
+                  }}>Start Race</button>      
+               /*<button onClick={startRace}>
                 Start Race: {races.length > 0 ? races[0].sessionName : "No Race Available"}
-               </button> 
+               </button> */
             )}         
            </div>
            ) : null}
@@ -223,9 +225,9 @@ const RaceControl = () => {
                   </ul>
                 </div>                
               )}                            
-            <button onClick={startNextRace}>Start Next Race</button>
-            {/* <button onClick={() => { startNextRace(); }}>
-               Start Next Race </button> */}
+            {/*<button onClick={startNextRace}>Start Next Race</button>*/}
+             <button onClick={() => { startNextRace(); }}>
+               Start Next Race </button> 
             </div> 
           )} 
       </div>     

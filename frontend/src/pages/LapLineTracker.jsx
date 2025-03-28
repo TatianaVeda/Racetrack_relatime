@@ -9,7 +9,7 @@ console.log("LapLineTracker loaded");
 const LapLineTracker = () => { //isLapRunning
     const { currentRace, races } = useRaceUpdates();
     const [laps, setLaps] = useState({}); //stored laps per car
-    const [showButtons, setShowButtons] = useState(false); 
+    //const [showButtons, setShowButtons] = useState(false); 
     const [isLapRunning, setIsLapRunning] = useState(false);
 
     // Try to auto-set started race from status "started" or "active"
@@ -17,7 +17,7 @@ const LapLineTracker = () => { //isLapRunning
       if (!currentRace && races.length > 0) {
           console.log("No currentRace found, checking for a started/active race...");
           const started = races.find(race => 
-            race.status === "started" || race.status === "active");
+            race.status === "active");
         if (started) {          
           console.log("Found a started/active race:", started);
           socket.emit("currentRaceUpdated", started);
@@ -29,9 +29,9 @@ const LapLineTracker = () => { //isLapRunning
     // Socket event listeners
     useEffect(() => {
       const handleInitialRaceData = (data) => {
-          if (data?.currentRace && (data.currentRace.status === "started" || data.currentRace.status === "active")) {
+          if (data?.currentRace && (data.currentRace.status === "active")) {
             console.log("initialRaceData with started/active race:", data.currentRace);
-            currentRace(data.currentRace);
+            //setCurrentRace(data.currentRace);
             socket.emit("currentRaceUpdated", data.currentRace);
           }
         };
@@ -44,7 +44,7 @@ const LapLineTracker = () => { //isLapRunning
     const handleRaceFinished = () => {
       console.log("Race finished, disabling lap buttons.");
       setIsLapRunning(false);
-      setShowButtons(false);
+      //setShowButtons(false);
     };
     const handleLeaderboardUpdated = (data) => {
       console.log("Leaderboard Updated:", data);
@@ -73,7 +73,7 @@ const LapLineTracker = () => { //isLapRunning
     
     const showLapButtons =
     currentRace &&
-    (currentRace.status === "started" || currentRace.status === "active") &&
+    (currentRace.status === "active") &&
     isLapRunning;
 
     const handleLapCompleted = (carNumber, driver) => { //lap completed event
@@ -93,7 +93,7 @@ const LapLineTracker = () => { //isLapRunning
     };
 
     // UI before race starts
-    if (!showLapButtons) {
+     if (!showLapButtons) {
       console.log("Race not running or timer inactive — hiding buttons");
       return (
         <div style={{ padding: "20px", textAlign: "center" }}>
@@ -104,7 +104,7 @@ const LapLineTracker = () => { //isLapRunning
           </p>
         </div>
       );
-    }   
+    }    
     // UI after race has started
     return (
         <div style={{ padding: '20px', textAlign: 'center' }}>
