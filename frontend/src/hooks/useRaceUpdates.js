@@ -57,7 +57,7 @@ useEffect(() => {
   const handleInitialRaceData = (data) => {
     console.log("Received initial race data:", data);
     setRaces(data.races || []);
-    //setFlagMode(data.flagMode || null);
+    setFlagMode(data.flagMode || null);
     setCurrentRace(data.currentRace || null);
     setNextRace(data.nextRace || null);
     };
@@ -130,12 +130,12 @@ useEffect(() => {
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
 
-    socket.on("race-timer-update", (data) => {
+  /*   socket.on("race-timer-update", (data) => {
       console.log("Race timer update received:", data);
       if (!data.running) {
         setCurrentRace((prev) => (prev ? { ...prev, status: "stopped" } : prev));
       }
-    });
+    }); */
 
     return () => { // cleanup on unmount
       socket.off('initialRaceData', handleInitialRaceData);
@@ -147,14 +147,14 @@ useEffect(() => {
       socket.off("raceStarted"); 
       socket.off("raceCompleted"); 
       socket.off('nextRaceActivated', handleNextRaceActivated);
-      socket.off("race-timer-update");
+      //socket.off("race-timer-update");
       //socket.disconnect();
     };
   }, []);
   
 console.log("Current races value:", races);
 return { races, flagMode, currentRace, nextRace };
-}
+};
 export default useRaceUpdates;  
 
   /* 

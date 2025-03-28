@@ -95,7 +95,7 @@ export function initSocket(server) {
          }
         console.log("Race started, emitting currentRaceUpdated:", currentRace);
         //ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
-        startRaceTimer(ioInstance, raceDuration);
+        startRaceTimer(ioInstance, 600);
       });
          
     socket.on('raceFinished', () => {
@@ -179,13 +179,13 @@ export function initSocket(server) {
       if (result.error) {
         ioInstance.emit('error', { message: result.error });
         return;
-      }          
+      }  /*         
       if (mode === "Finish") {
         console.log("Race has finished. Stopping all timers.");
         stopRaceTimer(ioInstance);
         stopLapTimer(ioInstance);
         ioInstance.emit("raceCompleted", { message: "Race has been completed" });
-      }
+      } */
       console.log(`Changing RaceMode from client to: ${mode}`);
       ioInstance.emit("raceModeUpdate", { mode }); // Emit only once
     }); 

@@ -29,12 +29,13 @@ export const startRaceTimer = (ioInstance, raceDuration) => {
         raceTimer--;
         //raceTimer -= 1;
         broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRaceRunning);
-        ioInstance.emit('race-timer-update', { type: 'race', time: raceTimer, isRunning: true });
+        //ioInstance.emit('race-timer-update', { type: 'race', time: raceTimer, isRunning: true });
       } else {
         clearInterval(raceTimerInterval);
         isRaceRunning = false;
-        ioInstance.emit('race-timer-update', { type: 'race', time: 0, isRunning: false });
-        //ioInstance.emit('race-finished');        
+        //ioInstance.emit('race-timer-update', { type: 'race', time: 0, isRunning: false });
+        //ioInstance.emit('race-finished');
+        broadcastTimerUpdate(ioInstance, 'race', 0, isRaceRunning);        
       }
     }, 1000);
   }
@@ -46,8 +47,8 @@ export const stopRaceTimer = (ioInstance) => {
     isRaceRunning = false;
     //raceTimer = 0; // Reset the timer
     if (ioInstance) {
-      ioInstance.emit('race-timer-update', { type: 'race', time: raceTimer, isRunning: isRaceRunning });
-      //ioInstance.emit('race-stopped');
+      //ioInstance.emit('race-timer-update', { type: 'race', time: raceTimer, isRunning: isRaceRunning });
+      ioInstance.emit('race-stopped');
     } else {
       console.warn("ioInstance is undefined when trying to emit 'race-timer-update'");
     }
