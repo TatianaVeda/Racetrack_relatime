@@ -19,10 +19,10 @@ const RaceControl = () => {
     //const [currentRace, setCurrenttRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
-    const timerValue = useTimer() ?? {}; // оператор nullish coalescing (?? {}), который подставляет пустой объект, если useTimer() вернёт null или undefined.
-    const { raceTime, formattedRaceTime } = timerValue;
+    //const timerValue = useTimer() ?? {}; // оператор nullish coalescing (?? {}), который подставляет пустой объект, если useTimer() вернёт null или undefined.
+    //const { raceTime, formattedRaceTime } = timerValue;
     //alternative - const { raceTime = 0, formattedRaceTime = '' } = useTimer() || {};
-      
+    const { raceTime, isRaceRunning, formattedRaceTime } = useTimer();  
     //console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
     //console.log("Front Desk Key (state):", accessKey);
   
@@ -36,18 +36,18 @@ const RaceControl = () => {
     console.log("flagMode changed:", flagMode);
       if (flagMode === 'Finish') {
         setRaceEnded(true);
-        socket.emit('stop-timer');
+        socket.emit('stop-timer', { mode: 'Finish' });
         console.log("emitting Stop Timer")
       } else {
         setRaceEnded(false);
       }
     }, [flagMode]);  
   
-     useEffect(() => {  
+  /*    useEffect(() => {  
       if (timer === 0 && raceInProgress) {
       setRaceEnded(true);
     }
-  }, [timer, raceInProgress]); 
+  }, [timer, raceInProgress]);  */
   
   useEffect(() => {       
     // Listen for race mode updates from the server
@@ -58,22 +58,36 @@ const RaceControl = () => {
       setCurrentMode(data.mode);   
       });  
       
-    socket.on('currentRaceUpdated', (currentRace) => {
-        //race((prev) => [...prev, currentRace]); // update state with new race
-         });        
+  /*   socket.on('currentRaceUpdated', (updated) => {
+      console.log("Current race updated:", updated);
+      setRaces((prevRaces) =>
+        prevRaces.map((race) =>
+          race.id === updated.id ? { ...race, status: updated.status } : race
+        )
+      );
+      setCurrentRace(updated || null);
+    }); 
   
     socket.on('nextRaceActivated', (race) => {
       setNextRace(race);
-     }); 
-    socket.on("leaderboardUpdated", (data) => console.log("Leaderboard:", data));
-    socket.on("raceCompleted", (data) => console.log("Race Over:", data));
+     }); */
+    
+     socket.on("leaderboardUpdated", (data) => console.log("Leaderboard:", data));
+   /*  socket.on("raceCompleted", (data) => {
+      console.log("Race completed:", data);
+      setRaces((prevRaces) =>
+        prevRaces.map((race) =>
+          race.id === data.raceId ? { ...race, status: 'completed' } : race
+        )
+      );
+    }); */
   
   return () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
-      socket.off('currentRaceUpdated'); 
+      //socket.off('currentRaceUpdated'); 
       socket.off('nextRaceActivated');
       socket.off("leaderboardUpdated");
-      socket.off("raceCompleted");
+      //socket.off("raceCompleted");
       //socket.disconnect();
     };
    }, [ setCurrentMode, setNextRace ]); 
@@ -109,13 +123,14 @@ const RaceControl = () => {
     
   const startRace = () => {
       //socket.emit('timerUpdate');
-      socket.emit("startRace");
+      const raceDuration = 600; // 10 minutes (600 seconds)
+      socket.emit("startRace", raceDuration);
       socket.emit('raceUpdated');
       setRaceInProgress(true);
       console.log("Race started!");
       //socket.emit('startTimer', 600);
-      const raceDuration = 600; // 10 minutes (600 seconds)
-      socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
+      
+      //socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
       socket.emit('start-lap-timer'); // Start the lap timer
     
       console.log("DEBUG Current Race:", currentRace);
@@ -142,8 +157,10 @@ const RaceControl = () => {
             {Array.isArray(races) && races.length > 0 ? (
               <div>
                 <h3>Available Races:</h3>
-                  {races.map((race) => (
-                  <div key={race.id}>
+                  {races
+                   .filter((race) => race.status !== "completed")
+                   .map((race) => (
+                   <div key={race.id}>
                     <h4>{race.sessionName}</h4>
                    {race.cars && race.cars.length > 0 && (
                   <ul>
@@ -166,7 +183,7 @@ const RaceControl = () => {
                      ...getFlagStyle (flagMode), 
                 }}></div>
             <p>Current Race Mode:{flagMode}</p> {/* currentMode */}
-            <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
+            <p>{isRaceRunning ? `Race ongoing: ${raceTime} seconds remaining` : 'No Active Races'}</p>
             <strong>Race Timer: {formattedRaceTime}</strong>
             <br></br>
           {/* current race info *//*  */}

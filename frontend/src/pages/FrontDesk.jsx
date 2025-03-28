@@ -31,14 +31,14 @@ const FrontDesk = () => {
   };
  
     //sockets subscriptions, real-time races updating 
-   useEffect(() => {
+   /* useEffect(() => {
      if (!socket.connected) {
       socket.connect();
     }  
     console.log("Initial races value:", races);
     //socket.emit("requestRaces");
 
- /*   socket.on("initialRaceData", (data) => {
+   socket.on("initialRaceData", (data) => {
       console.log("Received initial race data:", data);
       setRaces(data.races || []);
       setCurrentRace(data.currentRace || null);
@@ -74,18 +74,18 @@ const FrontDesk = () => {
       socket.on("nextRaceActivated", (race) => {
         nextRace(race);
         console.log("nextRaceActivated:", race);
-      });*/
+      });
     
     return () => {
       socket.off("initialRaceData");
       socket.off('raceAdded');
       socket.off('raceUpdated');
       socket.off('raceDeleted');
-      socket.off("currentRaceUpdated");
-      socket.off("nextRaceActivated");
+      //socket.off("currentRaceUpdated");
+      //socket.off("nextRaceActivated");
       socket.disconnect();
       };
-    }, []);
+    }, []);*/
   
 
   // adding a new race
@@ -171,6 +171,7 @@ const FrontDesk = () => {
     };
   // Filtering list of races: not to display active races (currentRace or nextRace)
   const upcomingRaces = races.filter((race) => {
+    if (race.status === "active" || race.status === "completed") return false;
     if (currentRace && race.id === currentRace.id) return false;
     if (nextRace && race.id === nextRace.id) return false;
     return true;

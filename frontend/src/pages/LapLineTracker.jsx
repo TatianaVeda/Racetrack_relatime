@@ -32,7 +32,7 @@ const LapLineTracker = () => { //isLapRunning
           if (data?.currentRace && (data.currentRace.status === "active")) {
             console.log("initialRaceData with started/active race:", data.currentRace);
             //setCurrentRace(data.currentRace);
-            socket.emit("currentRaceUpdated", data.currentRace);
+           socket.emit("currentRaceUpdated", data.currentRace);
           }
         };
         

@@ -228,28 +228,24 @@ function markRaceAsCompleted() {
   if (!currentRace) return { error: 'No active race to complete.' };
   console.log('Marking race as completed:', currentRace.id);
   if (currentRace.status === 'completed') return { error: 'Race already completed.' };
+  
   const raceIndex = raceSessions.findIndex(r => r.id === currentRace.id);
   if (raceIndex !== -1) {  
   currentRace[raceIndex].isRunning = false; 
   currentRace[raceIndex].endTime = new Date().toISOString(); // log the end time
   currentRace[raceIndex].status = 'completed'; // mark the race as completed
+  }  else {
+    console.error(`Race with ID ${currentRace.id} not found in raceSessions.`);
+    return { error: 'Race not found in raceSessions.' };
   }
-  emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
+  emitEvent('raceCompleted', raceSessions[raceIndex]); // emit the event to all connected clients
   const completedRace = currentRace.id; // save the completed race
   saveRaceSessions(); 
   //emitEvent('raceCompleted', completedRace);
   currentRace = null; // reset the current race
   return completedRace; 
 } 
-  //point to drivers.map just in case //const driverNames = nextRace.drivers.map((d) => d.name);
-  /*   const driverNames = nextRace.drivers; // unique drivers names
-  const uniqueNames = new Set(driverNames);
-  if (driverNames.length !== uniqueNames.size) {
-    console.error('Duplicate driver names detected in next race.');
-    return { error: 'Duplicate driver names are not allowed.' };
-  } */
-
-    function getNextRace() { 
+  function getNextRace() { 
       raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
       const nextRace = raceSessions.find((session) => session.status === 'pending');
       return nextRace || null;

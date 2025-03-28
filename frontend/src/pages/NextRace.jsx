@@ -34,7 +34,7 @@ const NextRace = () => {
    
   return  (
      <div>
-      <h1>Race Management</h1>
+      <h1>Race Management- Next Race</h1>
 
 {/* Current Race Section */}
 <div>
@@ -52,13 +52,15 @@ const NextRace = () => {
    
      {/* Next Race Section */}
        {nextRace && (
-        <div style={{  border: '2px solid green', padding: '15px',
-                    width: '50px', 
+        <div style={{  border: '2px solid green',
+                    padding: '15px',
+                    /*width: '50px', 
                     height: '30px', 
-                  /*    ...flagMode,  */
+                      ...flagMode,  */
                 }}>
-          <h2>Next Race #{nextRace}</h2>
+          <h2>Next Race #{nextRace.id}</h2>
           <p><strong>Session Name:</strong> {nextRace.sessionName || 'Unnamed Race'}</p>
+          <p><strong>Status:</strong> {nextRace.status}</p>          
           <ul>
             {nextRace.cars?.map((car) => (
                 <li key={car.number}>
@@ -71,7 +73,7 @@ const NextRace = () => {
                 
    { flagMode === 'Finish' && (
       <>
-        <p style={{ color: 'blue' }}>
+        <p style={{ fontSize: "18px", padding: "20px", fontWeight: "bold", color: "red" }}>
         Race session finished. Please proceed to the paddock.
         </p>
       </>
@@ -82,7 +84,7 @@ const NextRace = () => {
 
 export default NextRace;
    
-   {/* /* // If race finished, displays message about proceed to the paddock 
+   {/* // If race finished, displays message about proceed to the paddock 
   
     <div>
       <h1>Next Race</h1>
