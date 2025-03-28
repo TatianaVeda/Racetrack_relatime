@@ -47,7 +47,8 @@ export function initSocket(server) {
           });
       });     
 
-       socket.on("addRace", (newRace) => {
+      // listeners for front desk
+      socket.on("addRace", (newRace) => {
         const newSession = addRaceSession(newRace.sessionName);
         newRace.id = Date.now();
         raceData.push(newRace);
@@ -66,11 +67,11 @@ export function initSocket(server) {
 
       socket.on("editRace", ({ id, updatedData }) => {
         const updated = editRaceSession(id, updatedData);
-      if (updated.error) {
-        socket.emit("errorMsg", updated.error);
-        return;}
+        if (updated.error) {
+          socket.emit("errorMsg", updated.error);
+          return;}
         console.log("Received editRace event with data:", id, updated);
-      ioInstance.emit("raceUpdated", updated);
+        ioInstance.emit("raceUpdated", updated);
       });  
       /*id = Number(id);
         console.log("Current raceData before edit:", raceData);
@@ -103,6 +104,7 @@ export function initSocket(server) {
         ioInstance.emit("raceUpdated", { raceId, assignments });
       });
 
+      // listeners for race control
        socket.on("updateFlagMode", (mode) => {
         flagMode = mode;
         ioInstance.emit("raceModeUpdate", { mode });
