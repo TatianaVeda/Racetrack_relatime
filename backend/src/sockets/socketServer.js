@@ -2,7 +2,7 @@
 
 import { Server } from 'socket.io';
 import { addRaceSession, 
-   getAllRaceSessions, 
+  getAllRaceSessions, 
   deleteRaceSession,
   editRaceSession,
   assignCarsToDrivers,
@@ -10,9 +10,8 @@ import { addRaceSession,
   saveRaceSessions,
   getNextRace, 
   setCurrentRace,
-  getRaceData,
-  saveRaceData } from '../models/raceSessions.js';
-  import { stopRaceTimer } from '../utils/timer.js';
+  raceSessions } from '../models/raceSessions.js';
+import { startRaceTimer, stopRaceTimer, startLapTimer, stopLapTimer, getTimer  } from '../utils/timer.js';
 
 //import { lapCompleted } from './raceControl.js';
 
@@ -21,7 +20,7 @@ let raceData = [];
 let flagMode = null;
 let currentRace = null;
 let nextRace = null;
-let raceSessions = loadRaceSessions();
+//let raceSessions = loadRaceSessions();
 let isRaceRunning = false;
 
 export function attachSocketIO(ioInstance) {
@@ -50,24 +49,35 @@ export function initSocket(server) {
       socket.emit("race-timer-update", {
         running: isRaceRunning
       });
-    });
-      
-    socket.on("requestRaces", () => {
-        raceData = getAllRaceSessions();
-        socket.emit("initialRaceData", {
-          races: raceData,
-          flagMode: flagMode,
-          currentRace: currentRace || (raceData.length > 0 ? raceData[0] : null),
-          nextRace: nextRace
-        });    
-      });     
+    });    
 
     socket.on("addRace", (newRace) => {
-        const newSession = addRaceSession(newRace.sessionName);
-        newRace.id = Date.now();
-        raceData.push(newRace);
+      try {
+        console.log("Received addRace:", newRace);
+        
+        // Create a properly formatted race object
+        const newSession = {
+          id: Date.now(), // Unique ID based on timestamp
+          sessionName: newRace.sessionName,
+          cars: newRace.cars || [],
+          status: 'pending'
+        };
+        
+        // Use the race sessions handler to add the race
+        const allRaces = getAllRaceSessions();
+        allRaces.push(newSession);
+        saveRaceSessions(allRaces);
+        
+        console.log("Added new race:", newSession);
+        
+        // Notify all clients
         ioInstance.emit("raceAdded", newSession);
-      }); 
+        ioInstance.emit("racesUpdated", allRaces);
+      } catch (error) {
+        console.error("Error adding race:", error);
+        socket.emit("errorMsg", "Failed to add race");
+      }
+    });
 
     socket.on("deleteRace", ({ id }) => {
         const deleted = deleteRaceSession(id);
@@ -79,28 +89,76 @@ export function initSocket(server) {
         ioInstance.emit("raceDeleted", { id });
       });
 
-    socket.on("editRace", ({ id, updatedData }) => {
-        const updated = editRaceSession(id, updatedData);
-      if (updated.error) {
-        socket.emit("errorMsg", updated.error);
-        return;}
-        console.log("Received editRace event with data:", id, updated);
-      ioInstance.emit("raceUpdated", updated);
-      });
-    
-    socket.on("assignCars", ({ raceId, assignments }) => {
-        const updated = assignCarsToDrivers(raceId, assignments);
-         if (updated.error) {
-            socket.emit("errorMsg", updated.error);
+    socket.on("editRace", (data) => {
+        try {
+          console.log("Received editRace event:", data);
+          const { raceId, sessionName, cars } = data;
+          
+          // Get the races from file first to ensure we have latest data
+          const allRaces = getAllRaceSessions();
+          
+          // Find race in sessions
+          const raceIndex = allRaces.findIndex(race => race.id === raceId);
+          if (raceIndex === -1) {
+            socket.emit("errorMsg", `Race ${raceId} not found`);
             return;
           }
-        raceData = raceData.map((race) => {
-          if (race.id  === raceId) {
-        race.id === raceId ? { ...race, assignments } : race }
+      
+          // Update race
+          allRaces[raceIndex] = {
+            ...allRaces[raceIndex],
+            sessionName: sessionName || allRaces[raceIndex].sessionName,
+            cars: cars || []
+          };
+      
+          // Save all races
+          saveRaceSessions(allRaces);
+          
+          console.log("Updated race:", allRaces[raceIndex]);
+          
+          // Send individual race update
+          ioInstance.emit("raceUpdated", allRaces[raceIndex]);
+          
+          // Send full race list update
+          ioInstance.emit("racesUpdated", allRaces);
+      
+        } catch (error) {
+          console.error("Error editing race:", error);
+          socket.emit("errorMsg", "Failed to update race");
+        }
+    });
+      
+    socket.on('requestRaces', () => {
+      try {        
+        const allRaces = getAllRaceSessions();
+        console.log("All races from database:", allRaces);
+        
+        const activeRace = allRaces.find(race => race.status === 'started');
+        
+        const pendingRaces = allRaces.filter(race => race.status === 'pending');
+        
+        console.log("Active race:", activeRace);
+        console.log("Pending races:", pendingRaces);
+        
+        socket.emit('initialRaceData', {
+          races: allRaces,
+          currentRace: activeRace || null, // Only set if a race is actually started
+          nextRace: pendingRaces[0] || null // First pending race is next
         });
-        //ioInstance.emit("raceUpdated", updated);
-        ioInstance.emit("raceUpdated", { raceId, assignments });
-      });
+      } catch (error) {
+        console.error("Error handling requestRaces:", error);
+      }
+    });
+    
+    socket.on("assignCars", ({ raceId, assignments }) => {
+      const updated = assignCarsToDrivers(raceId, assignments);
+      if (updated.error) {
+        socket.emit("errorMsg", updated.error);
+        return;
+      }
+      
+      ioInstance.emit('raceUpdated', { races: getAllRaceSessions() });
+    });        
 
     socket.on("updateFlagMode", (mode) => {
         flagMode = mode;
@@ -114,28 +172,90 @@ export function initSocket(server) {
 
     socket.on("activateNextRace", (race) => {
         nextRace = race;
-        ioInstance.emit("nextRaceActivated", race);
+        //ioInstance.emit("nextRaceActivated", race);
       });
       
-    socket.on("startRace", () => {
-        console.log("Received startRace event");
-        isRaceRunning = true;
-        if (!currentRace) {
-            console.error("Error: No race available to start!");
+    socket.on("startRace", (data) => {
+        try {
+          console.log("Received startRace for:", data);
+          const raceId = parseInt(data?.raceId);
+          
+          if (!raceId) {
+            socket.emit("errorMsg", "Invalid race ID");
             return;
+          }
+          
+          // Get all races
+          const allRaces = getAllRaceSessions();
+          
+          // Find the race to start
+          const raceIndex = allRaces.findIndex(r => r.id === raceId);
+          
+          if (raceIndex === -1) {
+            socket.emit("errorMsg", `Race ${raceId} not found`);
+            return;
+          }
+          
+          // Update race status
+          allRaces[raceIndex].status = 'started';
+          allRaces[raceIndex].startTime = new Date().toISOString();
+          
+          // Save updated races
+          saveRaceSessions(allRaces);
+          
+          // Define race duration
+          const isDev = process.env.NODE_ENV === 'development';
+          const raceDuration = isDev ? 60 : 600; // 1 min for dev, 10 min for prod
+          
+          // Start the timers using your imported utility functions
+          startRaceTimer(ioInstance, raceDuration);
+          startLapTimer(ioInstance);
+          
+          // Notify all clients
+          ioInstance.emit("currentRaceUpdated", allRaces[raceIndex]);
+          ioInstance.emit("racesUpdated", allRaces);
+          ioInstance.emit("raceModeUpdate", { mode: "Safe" });
+          ioInstance.emit("race-status-update", { status: "started" });
+          
+          console.log("Race started successfully:", allRaces[raceIndex]);
+          
+        } catch (error) {
+          console.error("Error starting race:", error);
+          socket.emit("errorMsg", "Failed to start race");
         }
-        currentRace.status = "started";
-        saveRaceData(raceData);
-        ioInstance.emit("currentRaceUpdated", currentRace);
     });
 
     socket.on("stopRace", () => {
-      stopRaceTimer(ioInstance);
-      isRaceRunning = false;
-      ioInstance.emit("race-timer-update", {
-        running: false
-      });    
-      console.log("Race stopped — timer update emitted");
+      try {
+        console.log("Received endRace request");
+        
+        // Stop the timers
+        stopRaceTimer(ioInstance);
+        stopLapTimer(ioInstance);
+        
+        // Get all races
+        const allRaces = getAllRaceSessions();
+        
+        // Find the current race (the one with status 'started')
+        const currentRaceIndex = allRaces.findIndex(r => r.status === 'started');
+        
+        if (currentRaceIndex !== -1) {
+          // Mark the race as ended
+          allRaces[currentRaceIndex].status = 'ended';
+          allRaces[currentRaceIndex].endTime = new Date().toISOString();
+          
+          // Save updated races
+          saveRaceSessions(allRaces);
+          
+          // Notify clients
+          ioInstance.emit("racesUpdated", allRaces);
+          ioInstance.emit("race-status-update", { status: "ended" });
+        }
+        
+      } catch (error) {
+        console.error("Error ending race:", error);
+        socket.emit("errorMsg", "Failed to end race");
+      }
     });    
 
     // socket.on("lapCompleted", ({ raceId, car, driver, lapTime }) => {
@@ -150,17 +270,17 @@ export function initSocket(server) {
         setNextRace(data.nextRace || null);
       });    
 
-    socket.on("requestRaceData", () => {
-        console.log("Sending race data...");
+    // socket.on("requestRaceData", () => {
+    //     console.log("Sending race data...");
         
-        let currentRace = raceData.find(race => race.status === "started");
+    //     let currentRace = raceData.find(race => race.status === "started");
     
-        ioInstance.emit("initialRaceData", {
-            races: raceData,
-            currentRace: currentRace || null,
-            nextRace: raceData.find(race => race.status === "pending") || null
-        });
-      });
+    //     ioInstance.emit("initialRaceData", {
+    //         races: raceData,
+    //         currentRace: currentRace || null,
+    //         nextRace: raceData.find(race => race.status === "pending") || null
+    //     });
+    //   });
 
     socket.on("connect_error", (err) => {
         console.error(`Connection error: ${err.message}`);

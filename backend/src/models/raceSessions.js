@@ -13,6 +13,7 @@ const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json')
 import { initSocket, getSocketInstance } from '../sockets/socketServer.js';
 export let raceSessions = []; // Array to store race sessions
 let currentRace = null;
+let lastSavedState = "";
 //let ioInstance = null; 
 
 function attachSocketIO(ioInstance) {
@@ -47,44 +48,112 @@ setTimeout(() => {
     throw new Error('Driver names must be unique within a race session.');
   }
 } */
-
 function loadRaceSessions() {
-    try {
-        if (!fs.existsSync(raceSessionsFile)) {
-            console.warn(`Race sessions file not found: ${raceSessionsFile}`);
-            return [];
-        }
-
-        const data = fs.readFileSync(raceSessionsFile, "utf8");
-        const sessions = JSON.parse(data);
-
-        if (!Array.isArray(sessions)) {
-            console.error("Error: Race sessions file did not return an array!");
-            return [];
-        }
-
-        console.log(`Loaded ${sessions.length} race sessions.`);
-        return sessions;
-    } catch (err) {
-        console.error("Error loading race sessions:", err);
-        return [];
+  try {
+    if (fs.existsSync(raceSessionsFile)) {
+      const data = fs.readFileSync(raceSessionsFile, 'utf8');
+      raceSessions = JSON.parse(data);
+      
+      // Reset all races to pending unless they're finished
+      raceSessions = raceSessions.map(session => ({
+        ...session,
+        status: session.status === 'finished' ? 'finished' : 'pending'
+      }));
+      
+      console.log('Loaded race sessions:', raceSessions);
+      saveRaceSessions(raceSessions);
+      return raceSessions;
     }
+    return [];
+  } catch (error) {
+    console.error('Error loading race sessions:', error);
+    return [];
+  }
 }
 
-function saveRaceSessions() {
+function getPendingRaces() {
+  return raceSessions.filter(race => race.status === 'pending');
+}
+
+function updateRaceStatus(raceId, status) {
   try {
-      fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
-      console.log("Race sessions saved.");
-  } catch (err) {
-      console.error("Error saving race sessions:", err);
+    console.log(`Updating race ${raceId} status to ${status}`);
+    const raceIndex = raceSessions.findIndex(r => r.id === Number(raceId));
+    
+    if (raceIndex === -1) {
+      console.error(`Race ${raceId} not found`);
+      return null;
+    }
+
+    // Update the race status
+    raceSessions[raceIndex].status = status;
+    saveRaceSessions(raceSessions);
+
+    // If race is finished, reset available races
+    if (status === 'finished') {
+      const nextAvailableRaces = raceSessions
+        .filter(race => race.status !== 'finished')
+        .map(race => ({
+          ...race,
+          status: 'pending'
+        }));
+
+      if (nextAvailableRaces.length > 0) {
+        console.log('Available races after finish:', nextAvailableRaces);
+        const nextRace = nextAvailableRaces[0];
+        const ioInstance = getSocketInstance();
+        
+        if (ioInstance) {
+          ioInstance.emit('nextRaceActivated', nextRace);
+          ioInstance.emit('racesUpdated', raceSessions);
+        }
+        return nextRace;
+      } else {
+        console.log('No more races available');
+      }
+    }
+
+    return raceSessions[raceIndex];
+  } catch (error) {
+    console.error('Error updating race status:', error);
+    return null;
+  }
+}
+
+function resetRaceStatuses() {
+  raceSessions = raceSessions.map(race => ({
+    ...race,
+    status: 'pending'
+  }));
+  saveRaceSessions(raceSessions);
+  return raceSessions;
+}
+
+function getRaceById(raceId) {
+  return raceSessions.find(race => race.id === Number(raceId)) || null;
+}
+
+function saveRaceSessions(sessions) {
+  try {
+    const currentState = JSON.stringify(sessions);
+
+    if (currentState !== lastSavedState) {
+      console.log('Saving sessions to disk...');
+      fs.writeFileSync(raceSessionsFile, currentState, 'utf8');
+      lastSavedState = currentState;
+      console.log('Race sessions saved successfully.');
+    }
+  } catch (error) {
+    console.error('Error saving race sessions:', error);
   }
 }
 
 function getAllRaceSessions() {
+  console.log("Returning all races from memory:", raceSessions);
   const loadedRaces = loadRaceSessions();
   if (!Array.isArray(loadedRaces)) {
       console.error("loadRaceSessions() did not return an array!");
-      return [];
+      return raceSessions;
   }
   
   if (loadedRaces.length > 0) {
@@ -107,7 +176,7 @@ function addRaceSession(sessionName) {
 
   raceSessions.push(newSession); // add the new session to the array
   //emitEvent('raceAdded', newSession);
-  saveRaceSessions();
+  saveRaceSessions(raceSessions);
   return newSession;
 }  
 
@@ -117,7 +186,7 @@ function deleteRaceSession(raceId) {
   if (index === -1) return null; // if the session is not found
 
   const [deleted] = raceSessions.splice(index, 1);
-  saveRaceSessions();
+  saveRaceSessions(raceSessions);
 
   emitEvent('raceDeleted', { id: deleted.id });  
   return deleted;
@@ -128,7 +197,7 @@ function editRaceSession(raceId, updated) {
   const session = raceSessions.find((session) => session.id === Number(raceId)); // find the session by ID
   if (!session) return  { error: `Race session ${raceId} not found` };
 
-  if (['active', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
+  if (['started', 'completed'].includes(session.status)) { // prevent edits for active or completed sessions
     return { error: `Race session ${raceId} cannot be edited as it is ${session.status}.` };
     }
     const { sessionName, status } = updated;
@@ -140,7 +209,7 @@ function editRaceSession(raceId, updated) {
     } 
   //another option instead of Object.assign
    Object.assign(session, updated); // merge updates into the session
-   saveRaceSessions();
+   saveRaceSessions(raceSessions);
    emitEvent('raceUpdated', session);
    return session;
   }
@@ -178,13 +247,13 @@ function assignCarsToDrivers(raceId, assignments) {
     session.cars.push({ number: carNumber, driver });
     }
   }
-  saveRaceSessions(); 
+  saveRaceSessions(raceSessions); 
   console.log('Updated race session:', JSON.stringify(session, null, 2));
   emitEvent('raceUpdated', session);
   return session;
 }
 
- function setCurrentRace(raceId, mode = 'Safe') {
+function setCurrentRace(raceId, mode = 'Safe') {
   const session = raceSessions.find((session) => Number(session.id) === Number(raceId));
   if (!session) return null;
 
@@ -200,29 +269,20 @@ function assignCarsToDrivers(raceId, assignments) {
     isRunning: true,
   };
 
-  saveRaceSessions(); 
+  saveRaceSessions(raceSessions); 
   emitEvent('currentRaceUpdated', currentRace);
   return currentRace;
 }
 
 function updateRaceMode(mode) {
-  if (!currentRace) return { error: 'No active race to update.' }; 
-
-  const validModes = ['Safe', 'Hazard', 'Danger', 'Finish']; // valid race modes
-  if (!validModes.includes(mode)) return { error: 'Invalid race mode.' }; // if the mode is not valid
-
-  currentRace.mode = mode; 
-  emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
-  return currentRace; 
-}
-
-function updateRaceStatus(raceId, status) {
-  let races = getRaceData();
-  let raceIndex = races.findIndex(r => r.id === raceId);
-  if (raceIndex === -1) return;
+  const validModes = ['Safe', 'Hazard', 'Danger', 'Finish'];
+  if (!validModes.includes(mode)) {
+    console.error(`Invalid race mode: ${mode}`);
+    return { error: 'Invalid race mode' };
+  }
   
-  races[raceIndex].status = status;
-  fs.writeFileSync(raceSessionsFile, JSON.stringify(races, null, 2)); // Save update
+  console.log(`Updating race mode to: ${mode}`);
+  return { mode };
 }
 
 function getCurrentRace() {
@@ -241,7 +301,7 @@ function markRaceAsCompleted() {
   }
   emitEvent('raceCompleted', currentRace); // emit the event to all connected clients
   const completedRace = currentRace.id; // save the completed race
-  saveRaceSessions(); 
+  saveRaceSessions(raceSessions); 
   //emitEvent('raceCompleted', completedRace);
   currentRace = null; // reset the current race
   return completedRace; 
@@ -254,13 +314,13 @@ function markRaceAsCompleted() {
     return { error: 'Duplicate driver names are not allowed.' };
   } */
 
-    function getNextRace() { 
-      raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
-      const nextRace = raceSessions.find((session) => session.status === 'pending');
-      return nextRace || null;
-      //if (!nextRace) return null;
-    } 
-   function transitionToNextRace() {
+function getNextRace() { 
+  const pendingRaces = raceSessions.filter(race => race.status === 'pending');
+  console.log('Available pending races:', pendingRaces);
+  return pendingRaces[0] || null;
+}
+
+function transitionToNextRace() {
     const nextRace = getNextRace();
     if (!nextRace) return null;
 
@@ -273,25 +333,23 @@ function markRaceAsCompleted() {
     isRunning: true,
   };
   nextRace.status = 'started';
-  emitEvent('nextRaceActivated', nextRace);//currentRace
+  emitEvent('nextRaceActivated', currentRace);//currentRace
+  saveRaceSessions(raceSessions);
   return nextRace;//currentRace
 }
 
-function getRaceData() {
-  try {
-      console.log("Reading race data from:", raceSessionsFile);
-      const data = fs.readFileSync(raceSessionsFile, "utf-8");
-      return JSON.parse(data);
-  } catch (error) {
-      console.error("Error reading race data:", error);
-      return [];
-  }
-}
-
-function getRaceById(raceId) {
-  let raceSessions = getRaceData(); // Ensure this function is working
-  return raceSessions.find(race => race.id === raceId) || null;
-}
+// function getAllRaceSessions() {
+//   try {
+//       console.log("Reading race data from:", raceSessionsFile);
+//       const data = fs.readFileSync(raceSessionsFile, "utf-8");
+//       const parsed = JSON.parse(data);
+//       console.log("Parsed race data:", Array.isArray(parsed) ? "Array" : typeof parsed, parsed.length ? `(${parsed.length} entries)` : '');
+//       return parsed;
+//   } catch (error) {
+//       console.error("Error reading race data:", error);
+//       return [];
+//   }
+// }
 
 function saveRaceData(raceData) {
   try {
@@ -306,7 +364,6 @@ function saveRaceData(raceData) {
   loadRaceSessions,
   saveRaceSessions,
   addRaceSession, 
-  getAllRaceSessions, 
   deleteRaceSession,
   editRaceSession,
   setCurrentRace,
@@ -318,8 +375,10 @@ function saveRaceData(raceData) {
   transitionToNextRace,
   assignCarsToDrivers,
   attachSocketIO,
-  getRaceData,
   saveRaceData,
-  getRaceById
+  getRaceById,
+  getAllRaceSessions,
+  getPendingRaces,
+  resetRaceStatuses,
 };
 
