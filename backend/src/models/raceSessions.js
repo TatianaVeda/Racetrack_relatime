@@ -12,8 +12,11 @@ const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json')
 
 import { initSocket, getSocketInstance } from '../sockets/socketServer.js';
 export let raceSessions = []; // Array to store race sessions
-let currentRace = null;
+export let currentRace = null;
+export let nextRace = null; //
+export let flagMode = null;
 let ioInstance = null; 
+
 
 function attachSocketIO(ioInstance) {
   initSocket(ioInstance);
@@ -35,11 +38,10 @@ function emitEvent(eventName, data) {
     console.warn("Socket instance is not available");
   } 
 } 
-
-setTimeout(() => {
+/* setTimeout(() => {
   emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
 }, 5000);
-
+ */
 function loadRaceSessions() {
   if (!fs.existsSync(raceSessionsFile)) {
     console.warn('raceSessions.json not found, returning empty array.');
@@ -47,16 +49,22 @@ function loadRaceSessions() {
   }    
     try {
       const data = fs.readFileSync(raceSessionsFile, 'utf-8');
-      const sessions = JSON.parse(data);
+      const state = JSON.parse(data);
+      raceSessions.splice(0, raceSessions.length, ...(state.raceSessions || []));
+      currentRace = state.currentRace || null;
+      nextRace = state.nextRace || null;
+      flagMode = state.flagMode || null;
+      console.log('RaceSessions loaded successfully.');
+      return raceSessions;
         /* sessions.forEach((session) => {
         if (typeof session.id !== 'number') {
           console.error(`Non-numeric ID found: ${session.id}`);
         }
-      }); */
+      }); 
       return sessions.map((session) => ({
         ...session,
         id: Number(session.id),
-      }));
+      }));*/
     } catch (err) {
       console.error('Error parsing raceSessions.json:', err.message);
       return [];
@@ -65,7 +73,13 @@ function loadRaceSessions() {
 
 function saveRaceSessions() {
   try {
-    fs.writeFileSync(raceSessionsFile, JSON.stringify(raceSessions, null, 2));
+    const state = {
+      raceSessions,
+      currentRace,
+      nextRace,
+      flagMode,
+    };
+    fs.writeFileSync(raceSessionsFile, JSON.stringify(state, null, 2));
     console.log('RaceSessions saved successfully.');
   } catch (err) {
     console.error('Error saving raceSessions.json:', err.message);
@@ -94,7 +108,7 @@ function addRaceSession(sessionName) {
   };
 
   raceSessions.push(newSession); // add the new session to the array
-  //emitEvent('raceAdded', newSession);
+  emitEvent('raceAdded', newSession);
   saveRaceSessions();
   return newSession;
 }  

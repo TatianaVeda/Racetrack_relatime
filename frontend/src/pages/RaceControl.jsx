@@ -19,10 +19,10 @@ const RaceControl = () => {
     //const [currentRace, setCurrenttRace] = useState(null);
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
-    //const timerValue = useTimer() ?? {}; // оператор nullish coalescing (?? {}), который подставляет пустой объект, если useTimer() вернёт null или undefined.
-    //const { raceTime, formattedRaceTime } = timerValue;
+    const timerValue = useTimer() ?? {}; // оператор nullish coalescing (?? {}), который подставляет пустой объект, если useTimer() вернёт null или undefined.
+    const { raceTime, formattedRaceTime } = timerValue;
     //alternative - const { raceTime = 0, formattedRaceTime = '' } = useTimer() || {};
-    const { raceTime,  formattedRaceTime } = useTimer();  //isRaceRunning,
+   // const { raceTime, isRaceRunning, formattedRaceTime } = useTimer();  //
     //console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
     //console.log("Front Desk Key (state):", accessKey);
   
@@ -177,7 +177,8 @@ const RaceControl = () => {
                      ...getFlagStyle (flagMode), 
                 }}></div>
             <p>Current Race Mode:{flagMode}</p> {/* currentMode */}
-            <p>{isRaceRunning ? `Race ongoing: ${raceTime} seconds remaining` : 'No Active Races'}</p>
+           {/*  <p>{isRaceRunning ? `Race ongoing: ${raceTime} seconds remaining` : 'No Active Races'}</p> */}
+            <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
             <strong>Race Timer: {formattedRaceTime}</strong>
             <br></br>
           {/* current race info *//*  */}

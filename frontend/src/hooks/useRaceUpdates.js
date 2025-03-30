@@ -130,7 +130,7 @@ useEffect(() => {
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
 
-    socket.on("race-timer-update", (data) => {
+    socket.on("timer-update", (data) => {
       console.log("Race timer update received:", data);
       if (!data.running) {
         setCurrentRace((prev) => (prev ? { ...prev, status: "stopped" } : prev));
@@ -147,7 +147,7 @@ useEffect(() => {
       socket.off("raceStarted"); 
       socket.off("raceCompleted"); 
       socket.off('nextRaceActivated', handleNextRaceActivated);
-      socket.off("race-timer-update");
+      socket.off("timer-update");
       //socket.disconnect();
     };
   }, []);

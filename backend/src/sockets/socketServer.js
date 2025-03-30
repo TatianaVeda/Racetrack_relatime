@@ -21,6 +21,9 @@ import {
 import { lapCompleted } from './raceControl.js';
 import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from '../utils/timer.js';
 
+// Loading state on server start
+loadRaceSessions();
+
 let ioInstance = null;
 let raceData = [];
 let flagMode = null;
@@ -28,6 +31,13 @@ let currentRace = null;
 let nextRace = null;
 let raceSessions = [];
 let isRaceRunning = false;
+
+// Saving state when server terminates
+process.on('SIGINT', () => {
+  saveRaceSessions();
+  console.log('Server state saved. Exiting...');
+  process.exit();
+});
 
 export function initSocket(server) {
   if (!ioInstance) {
@@ -53,7 +63,7 @@ export function initSocket(server) {
       });
 
       socket.on("get-timer-status", () => {
-        socket.emit("race-timer-update", {
+        socket.emit("timer-update", {
           running: isRaceRunning
         });
       });
@@ -132,7 +142,7 @@ export function initSocket(server) {
           status: 'pending',
         }; 
         raceSessions.push(race);*/
-        saveRaceSessions(); 
+        //saveRaceSessions(); 
         console.log("New race session added:", newSession);
         ioInstance.emit("raceAdded", newSession);
         }); 
@@ -190,7 +200,7 @@ export function initSocket(server) {
         stopRaceTimer(ioInstance);
         stopLapTimer(ioInstance);
         ioInstance.emit("raceCompleted", { message: "Race has been completed" });
-        ioInstance.emit("race-timer-update", { type: 'race', time: 0, isRunning: false });
+        ioInstance.emit("timer-update", { type: 'race', time: 0, isRunning: false });
       } 
       console.log(`Changing RaceMode from client to: ${mode}`);
       ioInstance.emit("raceModeUpdate", { mode }); // Emit only once
@@ -198,7 +208,7 @@ export function initSocket(server) {
 
     socket.on("updateCurrentRace", (race) => {
         currentRace = race;
-        saveRaceSessions(); 
+        //saveRaceSessions(); 
         ioInstance.emit("currentRaceUpdated", currentRace);
       }); 
         
@@ -244,7 +254,7 @@ export function initSocket(server) {
       stopRaceTimer(ioInstance); // Ensure this function stops the race timer
       stopLapTimer(ioInstance); // Stop the lap timer as well
       isRaceRunning = false; // Update the race running state };*/
-      //ioInstance.emit("race-timer-update", { type: 'race', time: 0, isRunning: false }); // Notify clients
+      //ioInstance.emit("timer-update", { type: 'race', time: 0, isRunning: false }); // Notify clients
       console.log("Race timer stopped and update emitted");
        });
 
@@ -271,7 +281,7 @@ export function initSocket(server) {
         if (isRaceRunning) { 
         stopRaceTimer(ioInstance);
         isRaceRunning = false;
-        ioInstance.emit("race-timer-update", {
+        ioInstance.emit("timer-update", {
           running: false
         });    
         console.log("Race stopped — timer update emitted");
@@ -279,7 +289,7 @@ export function initSocket(server) {
          });
 
     socket.on("get-timer-status", () => {
-        socket.emit("race-timer-update", { running: isRaceRunning });
+        socket.emit("timer-update", { running: isRaceRunning });
         });   
          
     socket.on("connect_error", (err) => {
