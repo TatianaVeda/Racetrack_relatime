@@ -102,7 +102,7 @@ export function initSocket(server) {
           }
         if (currentRace.status !== "active") {
            currentRace.status = "active";
-           saveRaceSessions();
+           //saveRaceSessions();
          }
         //const raceDuration = 600;
         console.log("Race started, emitting currentRaceUpdated:", currentRace);

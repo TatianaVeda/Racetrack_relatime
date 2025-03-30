@@ -28,33 +28,54 @@
         }
       ],
       "status": "active"
+    },
+    {
+      "id": 3,
+      "sessionName": "",
+      "cars": [],
+      "status": "active"
+    },
+    {
+      "id": 4,
+      "sessionName": "333",
+      "cars": [
+        {
+          "number": 44,
+          "driver": "444"
+        },
+        {
+          "number": 55,
+          "driver": "555"
+        },
+        {
+          "number": 7777,
+          "driver": "6666"
+        }
+      ],
+      "status": "active"
     }
   ],
   "currentRace": {
-    "id": 2,
-    "sessionName": "33333333",
+    "id": 4,
+    "sessionName": "333",
     "cars": [
       {
-        "number": 33,
-        "driver": "33"
-      },
-      {
         "number": 44,
-        "driver": "44"
+        "driver": "444"
       },
       {
         "number": 55,
-        "driver": "55"
+        "driver": "555"
       },
       {
-        "number": 66,
-        "driver": "66"
+        "number": 7777,
+        "driver": "6666"
       }
     ],
-    "status": "pending",
-    "mode": "Danger",
+    "status": "active",
+    "mode": "Safe",
     "timer": 600,
-    "startTime": "2025-03-30T22:54:07.622Z",
+    "startTime": "2025-03-30T23:52:18.149Z",
     "endTime": null,
     "isRunning": true
   },

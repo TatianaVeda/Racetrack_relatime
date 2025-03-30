@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import useTimer from '../hooks/useTimer.js';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
-//import FrontDesk from  '../FrontDesk.jsx';
 //import '../index.css';
 
 //const socket = io(process.env.REACT_APP_RACE_CONTROL_KEY); //server connect
@@ -15,8 +14,9 @@ const RaceControl = () => {
     const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     const [timer] = useState(600); //();
-    const { races, currentRace, nextRace } = useRaceUpdates();
-    //const [currentRace, setCurrenttRace] = useState(null);
+    //const [races, setRaces] = useState([]);
+    //const { currentRace, nextRace } = useRaceUpdates();
+   const { races, currentRace, nextRace } = useRaceUpdates();
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
     const timerValue = useTimer() ?? {}; // оператор nullish coalescing (?? {}), который подставляет пустой объект, если useTimer() вернёт null или undefined.
@@ -52,7 +52,7 @@ const RaceControl = () => {
       setCurrentMode(data.mode);   
       });  
       
-  /*   socket.on('currentRaceUpdated', (updated) => {
+  /* socket.on('currentRaceUpdated', (updated) => {
       console.log("Current race updated:", updated);
       setRaces((prevRaces) =>
         prevRaces.map((race) =>
@@ -105,13 +105,13 @@ const RaceControl = () => {
    }; 
     
    const updateRaceMode = (mode) => {
-    socket.emit('changeRaceMode', mode); 
-      //socket.emit('raceModeUpdate', mode);  //send new mode to the server
-      console.log(`Race mode changed to: ${mode}`); 
+        console.log(`Race mode changed to: ${mode}`);
+        socket.emit('changeRaceMode', mode); 
     }; 
 
     const handleFinishRace = (mode) => {
-      currentMode === 'Finish'
+      currentMode === 'Finish';
+      console.log(`Finishing race with mode: ${mode}`);
       socket.emit('raceFinished', mode);
     }; 
     
@@ -138,7 +138,7 @@ const RaceControl = () => {
       updateRaceMode('Danger');
       socket.emit('startTimer', 600);
   }; 
-  
+  // Array.isArray(races) &&
   return (
         <div style={{ padding: '20px', margin: '10px', fontFamily: 'Arial, sans-serif' }}>
            {/* {!accessKey ? (
@@ -148,7 +148,7 @@ const RaceControl = () => {
             <h1>Race Control</h1>
            <div style={{ display: 'none' }}>{JSON.stringify(races, null, 2)}
               </div>
-            {Array.isArray(races) && races.length > 0 ? (
+            { races.length > 0 ? (
               <div>
                 <h3>Available Races:</h3>
                   {races
@@ -225,7 +225,7 @@ const RaceControl = () => {
           <p>The race is finished.</p> 
           {/*<button onClick={handleFinishRace}>Finish Race</button>*/}
              <button onClick={() => { 
-              handleFinishRace(mode); 
+              handleFinishRace('Finish'); 
                 }}>Finish Race</button> 
             { nextRace && (
             <div>

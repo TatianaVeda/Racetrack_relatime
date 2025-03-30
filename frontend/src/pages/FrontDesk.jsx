@@ -30,64 +30,6 @@ const FrontDesk = () => {
     setAccessKey(key);
   };
  
-    //sockets subscriptions, real-time races updating 
-   /* useEffect(() => {
-     if (!socket.connected) {
-      socket.connect();
-    }  
-    console.log("Initial races value:", races);
-    //socket.emit("requestRaces");
-
-   socket.on("initialRaceData", (data) => {
-      console.log("Received initial race data:", data);
-      setRaces(data.races || []);
-      setCurrentRace(data.currentRace || null);
-      setNextRace(data.nextRace || null);
-    }); */
-    /*  socket.on('raceAdded', (newSession) => {
-     setRaces(prev => [...prev, newSession]); // update state with new race
-     console.log("Race added:", newSession);  
-    }); 
-    
-      socket.on('raceUpdated', updated => {
-        if (!updated || !updated.id) return;
-        console.log("Race updated:", updated);
-        setRaces(prev =>
-           prev.map(r => r.id === updated.id ? updated : r));
-           console.log("Race updated:", updated);
-      });
-      
-      socket.on('raceDeleted', ({ id }) => {
-        setRaces((prev) => prev.filter((race) => race.id !== id));
-        console.log("Race deleted, id:", id);
-      });*/
-    /*   socket.on("currentRaceUpdated", (race) => {
-        setCurrentRace(race);
-        console.log("currentRaceUpdated:", race);
-      });
-
-      socket.on('currentRaceUpdated', (race) => {
-      race((prev) => [...prev, race]); // update state with new race
-      //currentRace((prev) => [...prev, race]);  
-     });    
-          
-      socket.on("nextRaceActivated", (race) => {
-        nextRace(race);
-        console.log("nextRaceActivated:", race);
-      });
-    
-    return () => {
-      socket.off("initialRaceData");
-      socket.off('raceAdded');
-      socket.off('raceUpdated');
-      socket.off('raceDeleted');
-      //socket.off("currentRaceUpdated");
-      //socket.off("nextRaceActivated");
-      socket.disconnect();
-      };
-    }, []);*/
-  
-
   // adding a new race
   const handleAddRace = () => {
     if (!accessKey) {
