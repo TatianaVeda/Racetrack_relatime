@@ -40,13 +40,6 @@ setTimeout(() => {
   emitEvent('nextRaceUpdate', { message: "Test event triggered manually" });
 }, 5000);
 
-/* function validateUniqueDriverNames(driver) { // validate unique driver names
-  driver = driver.map(driver => driver.name);
-  const uniqueName = new Set(driver);
-  if (driver.length !== uniqueName.size) {
-    throw new Error('Driver names must be unique within a race session.');
-  }
-} */
 function loadRaceSessions() {
   if (!fs.existsSync(raceSessionsFile)) {
     console.warn('raceSessions.json not found, returning empty array.');
@@ -239,19 +232,19 @@ function markRaceAsCompleted() {
     return { error: 'Race not found in raceSessions.' };
   }
   emitEvent('raceCompleted', raceSessions[raceIndex]); // emit the event to all connected clients
-  const completedRace = currentRace.id; // save the completed race
+  //const completedRace = currentRace.id; // save the completed race
   saveRaceSessions(); 
-  //emitEvent('raceCompleted', completedRace);
   currentRace = null; // reset the current race
-  return completedRace; 
+  return raceSessions[raceIndex]; 
 } 
-  function getNextRace() { 
+  
+function getNextRace() { 
       raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
       const nextRace = raceSessions.find((session) => session.status === 'pending');
       return nextRace || null;
-      //if (!nextRace) return null;
     } 
-   function transitionToNextRace() {
+  
+function transitionToNextRace() {
     const nextRace = getNextRace();
     if (!nextRace) return null;
 
@@ -266,7 +259,13 @@ function markRaceAsCompleted() {
   nextRace.status = 'active';
   emitEvent('nextRaceActivated', nextRace);//currentRace
   return nextRace;//currentRace
-}
+  }
+
+  
+
+
+
+
   // the functions for use in other modules
   
   export  {

@@ -115,14 +115,14 @@ useEffect(() => {
       localStorage.setItem("currentRace", JSON.stringify(updatedRace));
     });
     
-    socket.on("raceCompleted", (data) => {
+  /*   socket.on("raceCompleted", (data) => {
       console.log("Race completed:", data);
       setRaces((prevRaces) =>
         prevRaces.map((race) =>
           race.id === data.raceId ? { ...race, status: 'completed' } : race
         )
       );
-    });   
+    });  */  
   
     const handleNextRaceActivated = (race) => {
       setNextRace(race);
@@ -157,50 +157,4 @@ return { races, flagMode, currentRace, nextRace };
 };
 export default useRaceUpdates;  
 
-  /* 
-    const addRace = (newRace) => {
-    console.log("Sending addRace event:", newRace);
-    socket.emit('addRace', newRace);
-  }; 
-
-  const deleteRace = (id) => {
-    console.log("Sending deleteRace event:", id);
-   // socket.emit("deleteRace", { id });
-  };
-  
-  const editRace = (id, updatedData) => {
-    console.log("Sending editRace event:", { id, updatedData });
-   // socket.emit("editRace", { id, updatedData });
-  };  
-
-  const updateFlagMode = (mode) => {
-    console.log("Sending updateFlagMode event:", mode);
-   // socket.emit("updateFlagMode", mode);
-  };
-   */
  
-  /*useEffect(() => { 
-    const createRace = () => {
-    socket.emit("createRace");
-  };
-  const addRace = (id) => {
-    socket.emit("addCarToRace", { id });
-  };
-   const editCar = (id, index, newNumber, newDriver) => {
-    socket.emit("editCar", { id, index, newNumber, newDriver });
-  }; 
-  const deleteRace = (id) => {
-    socket.emit("deleteRace", { id });
-  };
-});
-  return { 
-    races,
-    flagMode,
-    currentRace,
-    nextRace,
-    createRace,
-    addCarToRace,
-    editCar,
-    deleteRace,
-   };  
- }  []); */

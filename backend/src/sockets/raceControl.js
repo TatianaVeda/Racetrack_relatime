@@ -1,16 +1,16 @@
 //backend/src/sockets/raceControl.js
-
 import { getLapsForRace, addLap } from '../models/lapLineTracker.js';
 import { updateLeaderboard, getLeaderboard } from '../models/leaderboard.js';
+import { raceSessions } from '../models/raceSessions.js';
 
 function lapCompleted(ioInstance, raceId, car, driver, lapTime) { // handle a completed lap
     console.log("Processing lapCompleted:", { raceId, car, driver, lapTime });
     
     const race = raceSessions.find((r) => r.id === Number(raceId));
-   /*  if (!raceId || !car || !driver || !lapTime) { // check for missing fields
+     if (!raceId || !car || !driver || !lapTime) { // check for missing fields
         console.error("Missing required lap details!");
         return;
-    } */
+    } 
     if (!race || race.status !== "active" ) {
         console.error(`Race ${raceId} is not started yet. Ignoring lap.`);
         ioInstance.emit("errorMsg", { message: `Race ${raceId} has not started yet.` });

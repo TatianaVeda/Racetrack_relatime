@@ -48,7 +48,7 @@ const useTimer = () => {
       setIsRaceRunning(false);
       setRaceTime(0);
     };
-    //socket.on('race-timer-update', handleTimerUpdate);
+    socket.on('race-timer-update', handleTimerUpdate);
     socket.on('timer-update', handleTimerUpdate);
     socket.on('lap-finished', handleLapFinished);
     socket.on('timer-finished', handleTimerFinished);

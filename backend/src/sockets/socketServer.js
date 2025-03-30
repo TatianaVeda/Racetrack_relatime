@@ -2,7 +2,8 @@
 
 import { Server } from 'socket.io';
 
-import {  addRaceSession, 
+import { 
+  addRaceSession, 
   getAllRaceSessions,
   assignCarsToDrivers,
   deleteRaceSession,
@@ -207,10 +208,7 @@ export function initSocket(server) {
          } */
         //socket.emit("lapCompleted", { status: "received" });
          //socket.off("lapCompleted", handleLapCompleted);
-         //socket.on("lapCompleted", handleLapCompleted);
-           
-         
-         
+                
     socket.on('lapCompleted', (data) => {
         const { raceId, car, driver, lapTime } = data;
         lapCompleted(ioInstance, raceId, car, driver, lapTime);
@@ -269,12 +267,7 @@ export function initSocket(server) {
         ioInstance.emit('nextRaceActivated', nextRace);
       }    
       });     
-
-   /*  socket.on('finishRace', () => {
-        console.log("Race finished!");
-        ioInstance.emit("raceCompleted", { message: "Race is finished!" });
-      }); */
-      socket.on("stopRace", () => {
+    socket.on("stopRace", () => {
         if (isRaceRunning) { 
         stopRaceTimer(ioInstance);
         isRaceRunning = false;
@@ -285,7 +278,7 @@ export function initSocket(server) {
         }
          });
 
-      socket.on("get-timer-status", () => {
+    socket.on("get-timer-status", () => {
         socket.emit("race-timer-update", { running: isRaceRunning });
         });   
          
