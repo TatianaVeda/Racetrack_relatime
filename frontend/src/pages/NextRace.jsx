@@ -7,7 +7,7 @@ import useRaceUpdates from '../hooks/useRaceUpdates.js';
 const NextRace = () => {
  // const [nextRace, setNextRace] = useState(null);
   //flagMode,const [flagMode, setFlagMode] = useState(null);
-   const { currentRace, nextRace, races, flagMode  } = useRaceUpdates(); 
+   const { currentRace, nextRace, flagMode  } = useRaceUpdates(); 
 
 
    useEffect(() => {

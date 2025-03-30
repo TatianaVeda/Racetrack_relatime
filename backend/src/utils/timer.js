@@ -34,7 +34,7 @@ export const startRaceTimer = (ioInstance, raceDuration) => {
         clearInterval(raceTimerInterval);
         isRaceRunning = false;
         //ioInstance.emit('race-timer-update', { type: 'race', time: 0, isRunning: false });
-        //ioInstance.emit('race-finished');
+        ioInstance.emit('race-finished');
         broadcastTimerUpdate(ioInstance, 'race', 0, isRaceRunning);        
       }
     }, 1000);
@@ -81,7 +81,7 @@ export const stopLapTimer = (ioInstance) => {
 
     lapTimes.push(lapTimer);
     console.log(`Lap completed: ${lapTimer} seconds`);
-    //ioInstance.emit('lap-finished', lapTimer);
+    ioInstance.emit('lap-finished', lapTimer);
 
     lapTimer = 0;
     broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);
