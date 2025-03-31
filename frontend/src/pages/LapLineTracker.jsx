@@ -2,13 +2,10 @@ import socket from '../config/socket.js';
 import React, { useEffect, useState } from 'react';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
 import useTimer from '../hooks/useTimer.js';
-
 const LapLineTracker = () => { //isLapRunning
-
   const { currentRace, races } = useRaceUpdates();
     const [laps, setLaps] = useState({}); //stored laps per car 
     const [isLapRunning, setIsLapRunning] = useState(false);
-
     useEffect(() => {
         socket.on('leaderboardUpdate', (data) => {
             console.log('Leaderboard Updated:', data);
@@ -18,22 +15,18 @@ const LapLineTracker = () => { //isLapRunning
             });
             setLaps(lapData);
         });
-
         socket.on("lapTimerStarted", () => {
           console.log("Lap Timer Started");
           setIsLapRunning(true);
        });
-
       socket.on("lapTimerStopped", () => {
           console.log("Lap Timer Stopped");
           setIsLapRunning(false);
        });
-
        socket.on("raceFinished", () => {
         console.log("Race finished, disabling lap buttons.");
         setIsLapRunning(false);
       });
-
         return () => {
             socket.off('leaderboardUpdate');
             socket.off("lapTimerStarted");
@@ -41,40 +34,32 @@ const LapLineTracker = () => { //isLapRunning
             socket.off("raceFinished");
         };
     }, []);
-
     useEffect(() => {
       if (!currentRace && races.length > 0) {
           console.log("No currentRace found, setting the first race as active.");
           socket.emit('currentRaceUpdated', races[0]);
       }
     }, [races, currentRace]);
-    
-
     const handleLapCompleted = (carNumber, driver) => { //lap completed event
         console.log(`Lap completed: Car ${carNumber} - Driver ${driver}`);
-
         socket.emit('lapCompleted', {
             raceId: currentRace.id,
             car: carNumber,
             driver,
             lapTime: Date.now() //timestamp
         });
-
         setLaps((prev) => ({
             ...prev,
             [carNumber]: (prev[carNumber] || 0) + 1,
         }));
     };
-
     if (!currentRace) {
         return <p>No active race</p>;
     }
-
     return (
         <div style={{ padding: '20px', textAlign: 'center' }}>
             <h2>Lap Line Tracker</h2>
             <h3>Current Race: {currentRace.sessionName}</h3>
-
             <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(2, 1fr)' }}>
                 {currentRace.cars.map((car) => (
                     <button
@@ -101,7 +86,6 @@ const LapLineTracker = () => { //isLapRunning
         </div>
     );
 };
-
   /* return (
     <div>
       <h2>Lap Line Tracker</h2>
@@ -110,4 +94,3 @@ const LapLineTracker = () => { //isLapRunning
   );
 }; */
   export default LapLineTracker;
-  

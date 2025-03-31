@@ -1,89 +1,114 @@
-
-//frontend/src/components/AccessKeyPrompt.jsx
-import React, { useState, useEffect } from 'react';
-//import axios from 'axios';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-
-
+import axios from 'axios';
+import { clearStoredAccessKey } from '../auth/authUtils';
+/**
+ * Component for prompting users to enter an access key
+ * @param {Object} props Component props
+ * @param {string} props.endpoint API endpoint to validate the key against
+ * @param {Function} props.onAccessGranted Callback when access is successfully granted
+ * @returns {JSX.Element} The AccessKeyPrompt component
+ */
 const AccessKeyPrompt = ({ endpoint = '', onAccessGranted }) => {
-  console.log("Received endpoint in AccessKeyPrompt:", endpoint);
-    if (!endpoint) {
-      console.error("ERROR: `endpoint` is undefined or missing!");
-    }
-  const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") ||'');
+  const [accessKey, setAccessKey] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
-
- /*  const apiUrl = 'http://localhost:5000';
-  console.log('Loaded API URL:', process.env.REACT_APP_API_URL); 
-  console.log('Submitted Key:', accessKey);
- */
-  const handleSubmit = (e) => {
+  const [error, setError] = useState('');
+  const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!accessKey.trim()) {
-      setMessage("Please enter a valid access key.");
-      console.error("Access Key is missing!");
+      setError("Please enter a valid access key");
       return;
     }
-    console.log("Submitting Access Key:", accessKey);
     setLoading(true);
-    localStorage.setItem("accessKey", accessKey);
-    console.log("Access Key Stored in localStorage:", localStorage.getItem("accessKey"));
-    onAccessGranted(accessKey);
-      }; 
-    
-    /* console.log('Submitted Key:', accessKey);
-    console.log('API URL:', `${apiUrl}${endpoint}`);
-    axios
-      .get(`${apiUrl}${endpoint}`, {
-        headers: { 'x-access-key': accessKey },
-      })
-      .then((response) => {
-        console.log('Backend Response:', response.data);
-        if (response.status === 200 && response.data.message) {          
-          setMessage(response.data.message);
-          onAccessGranted();
+    setError('');
+    setMessage('Validating access key...');
+    try {
+      clearStoredAccessKey();
+      const response = await axios.get(`${apiUrl}${endpoint}`, {
+        headers: { 'x-access-key': accessKey }
+      });
+      if (response.status === 200) {
+        setMessage('Access granted!');
+        onAccessGranted(accessKey);
+      }
+    } catch (err) {
+      console.error('Error validating access key:', err);
+      if (err.response) {
+        if (err.response.status === 401) {
+          setError('Access key is missing');
+        } else if (err.response.status === 403) {
+          setError('Invalid access key. Please try again.');
         } else {
-          setMessage('Access denied. Unexpected response.');
+          setError(err.response?.data?.error || 'Server error. Please try again.');
         }
-      })
-      .catch((error) => {
-        console.error('Axios Error:', error);  
-        if (error.response) {
-          setMessage(`Access denied. ${error.response.data?.error || 'Unknown error.'}`);
-        } else if (error.request) {
-          setMessage('Access denied. No response from the server.');
-        } else {
-          setMessage('Access denied. Request error.');
-        }
-      })
-      .finally(() => {
-        setLoading(false);
-      }); 
-  };*/
-  //
+      } else if (err.request) {
+        setError('No response from server. Please try again later.');
+      } else {
+        setError('Error sending request. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
-    <div>
-      <h1>Enter Access Key for {endpoint ? endpoint.replace('/', '') : "Unknown Endpoint"}</h1>
+    <div style={{ 
+      maxWidth: '400px',
+      margin: '100px auto',
+      padding: '20px',
+      boxShadow: '0 0 10px rgba(0,0,0,0.1)',
+      borderRadius: '5px',
+      backgroundColor: '#fff',
+      fontFamily: 'Arial, sans-serif'
+    }}>
+      <h2>Access Required</h2>
+      <p>Please enter your access key to continue.</p>
       <form onSubmit={handleSubmit}>
-        <input
-          type="password"
-          placeholder="Enter Access Key"
-          value={accessKey}
-          onChange={(e) => setAccessKey(e.target.value)}
-        />
-        <button type="submit" disabled={loading}>
-          {loading ? 'Submitting...' : 'Submit'}
+        <div style={{ marginBottom: '20px' }}>
+          <input
+            type="password"
+            value={accessKey}
+            onChange={(e) => setAccessKey(e.target.value)}
+            placeholder="Enter access key"
+            style={{
+              width: '100%',
+              padding: '10px',
+              border: '1px solid #ddd',
+              borderRadius: '4px',
+              fontSize: '16px'
+            }}
+          />
+        </div>
+        <button 
+          type="submit" 
+          disabled={loading}
+          style={{
+            width: '100%',
+            padding: '10px',
+            backgroundColor: '#007bff',
+            color: 'white',
+            border: 'none',
+            borderRadius: '4px',
+            fontSize: '16px',
+            cursor: loading ? 'not-allowed' : 'pointer',
+            opacity: loading ? 0.7 : 1
+          }}
+        >
+          {loading ? 'Validating...' : 'Submit'}
         </button>
       </form>
-      {message && <p>{message}</p>}
+      {error && (
+        <p style={{ color: 'red', marginTop: '10px' }}>{error}</p>
+      )}
+      {message && (
+        <p style={{ color: 'green', marginTop: '10px' }}>{message}</p>
+      )}
     </div>
   );
 };
-
 AccessKeyPrompt.propTypes = {
-  endpoint: PropTypes.string.isRequired, 
-  onAccessGranted: PropTypes.func.isRequired,
+  endpoint: PropTypes.string,
+  onAccessGranted: PropTypes.func.isRequired
 };
-
 export default AccessKeyPrompt;

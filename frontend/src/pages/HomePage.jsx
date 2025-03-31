@@ -1,29 +1,22 @@
-//frontend/src/pages/HomePage.jsx
 import React, { useState } from 'react';
 import { Link, useNavigate  } from 'react-router-dom';
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 import socket from '../config/socket.js';
-
 const HomePage = () => {
   const [selectedPage, setSelectedPage] = useState(null); // Tracks the selected page for access key prompt
   const [accessGranted, setAccessGranted] = useState(false); // Tracks if access has been granted
   const navigate = useNavigate(); // Initialize the navigation hook
-
   const handleAccessGranted = () => {
     setAccessGranted(true); // When key is correct, grant access
     navigate(selectedPage); // Navigate to the selected page
   };
-
   const handleAccessDenied = () => {
     setAccessGranted(false); // If access is denied, stay on the page
   };
-
   const renderAccessPrompt = (page) => {
     setSelectedPage(page); // Set selected page to be accessed
     setAccessGranted(false); // Reset access state
   };
-
-  // Render the appropriate access key prompt when the user selects a page
   const renderPage = () => {
     if (selectedPage) {
       return (
@@ -33,9 +26,7 @@ const HomePage = () => {
         />
       );
     }
-
     if (accessGranted) {
-      // User has access, render the page link as a navigation option
       return (
         <div>
           <h2>Access Granted!</h2>
@@ -47,7 +38,6 @@ const HomePage = () => {
         </div>
       );
     }
-
     return (
       <div>
         <h1>Welcome to the Race Management App!</h1>
@@ -65,8 +55,6 @@ const HomePage = () => {
       </div>
     );
   };
-
   return <div>{renderPage()}</div>;
 };
-
 export default HomePage;

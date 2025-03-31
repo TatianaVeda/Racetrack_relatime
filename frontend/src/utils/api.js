@@ -1,25 +1,18 @@
-// frontend/src/utils/api.js
-
 import axios from 'axios';
-
-//const API_URL =  process.env.REACT_APP_API_URL || 'http://localhost:8080'; // base URL for Axios (or any HTTP client) to send requests to the backend server;
-
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 const api = axios.create({
   baseURL: API_URL,
 });
-
+import { getStoredAccessKey } from '../auth/authUtils';
 api.interceptors.request.use((config) => {
-  const accessKey = localStorage.getItem("accessKey") || process.env.REACT_APP_FRONT_DESK_KEY || "";
-  console.log("Using Access Key:", accessKey);
-
+  const accessKey = getStoredAccessKey();
   if (accessKey) {
     config.headers['x-access-key'] = accessKey;
   } else {
-    console.error(" No Access Key Found!");
+    console.warn("No access key available for API request");
   }
   return config;
 });
-
 api.interceptors.response.use( // intercepting the response to handle errors
   (response) => response, // pass the response as is
   (error) => { // handle the error
@@ -33,6 +26,4 @@ api.interceptors.response.use( // intercepting the response to handle errors
     return Promise.reject(error); // reject the promise with the error
   }
 );
-
 export default api;
-

@@ -1,320 +1,248 @@
-//FrontDesk.jsx
-import socket from '../config/socket.js';
 import React, { useState, useEffect } from 'react';
-//import axios from 'axios';
+import socket from '../config/socket.js';
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
+import { 
+  addRaceSession, 
+  deleteRaceSession, 
+  editRaceSession, 
+  assignCarsToRace 
+} from '../utils/raceSessionUtils.js';
 
-//console.log('API URL:', process.env.REACT_APP_API_URL);
-//console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
 const FrontDesk = () => {
-  const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-  //const [races, setRaces] = useState([]); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
-  const {races, currentRace, nextRace } = useRaceUpdates(); // getting races from hook
-  //const [editCarIndex, setEditCarIndex] = useState(null);
-  //const [currentRace, setCurrentRace] = useState(null);
- // const [nextRace,  setNextRace] = useState(null);
+  const {races, currentRace, nextRace, refreshRaces } = useRaceUpdates(); // getting races from hook
   const [editingRaceId, setEditingRaceId] = useState(null);
   const [editSessionName, setEditSessionName] = useState('');
   const [editCarNumber, setEditCarNumber] = useState('');  
   const [editDriver, setEditDriver] = useState(''); // Condition for car assignment: object, where key is entered car, value is driver's name
   const [assignments, setAssignments] = useState({});
-  
-  console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
-  console.log("Front Desk Key (state):", accessKey);
-  
-   const handleSetAccessKey = (key) => {
-    console.log("New Access Key Set:", key);
-    localStorage.setItem("accessKey", key);
-    setAccessKey(key);
-  };
- 
-    //sockets subscriptions, real-time races updating 
-   useEffect(() => {
-     if (!socket.connected) {
+
+  useEffect(() => {
+    if (!socket.connected) {
       socket.connect();
     }  
-    console.log("Initial races value:", races);
-    //socket.emit("requestRaces");
-
- /*   socket.on("initialRaceData", (data) => {
-      console.log("Received initial race data:", data);
-      setRaces(data.races || []);
-      setCurrentRace(data.currentRace || null);
-      setNextRace(data.nextRace || null);
-    }); */
-    /*  socket.on('raceAdded', (newSession) => {
-     setRaces(prev => [...prev, newSession]); // update state with new race
-     console.log("Race added:", newSession);  
-    }); 
-    
-      socket.on('raceUpdated', updated => {
-        if (!updated || !updated.id) return;
-        console.log("Race updated:", updated);
-        setRaces(prev =>
-           prev.map(r => r.id === updated.id ? updated : r));
-           console.log("Race updated:", updated);
-      });
-      
-      socket.on('raceDeleted', ({ id }) => {
-        setRaces((prev) => prev.filter((race) => race.id !== id));
-        console.log("Race deleted, id:", id);
-      });*/
-    /*   socket.on("currentRaceUpdated", (race) => {
-        setCurrentRace(race);
-        console.log("currentRaceUpdated:", race);
-      });
-
-      socket.on('currentRaceUpdated', (currentRace) => {
-      race((prev) => [...prev, race]); // update state with new race
-       });    
-          
-      socket.on("nextRaceActivated", (race) => {
-        setNextRace(race);
-        console.log("nextRaceActivated:", race);
-      });*/
-    
     return () => {
-      socket.off("initialRaceData");
-      socket.off('raceAdded');
-      socket.off('raceUpdated');
-      socket.off('raceDeleted');
-      socket.off("currentRaceUpdated");
-      socket.off("nextRaceActivated");
       socket.disconnect();
-      };
-    }, []);
-  
+    };
+  }, []);
 
-  // adding a new race
   const handleAddRace = () => {
-    if (!accessKey) {
-      alert("Access denied: No key provided.");
-      return;
+    if (!sessionName.trim()) {
+      console.warn("Adding race with empty session name");
     }
-    const newRace = { sessionName, cars: []};
-    console.log("Emitting addRace event with:", newRace);
-    socket.emit("addRace", newRace);
+    const newRace = { 
+      sessionName: sessionName.trim() || `Race ${new Date().toLocaleTimeString()}`, 
+      cars: []
+    };
+    addRaceSession(newRace);
     setSessionName('');
-   };
-   
-  // deleting a race
-  const handleDeleteRace = (id) => {
-    if (!accessKey) {
-      alert("Access denied: No key provided.");
-      return;
-    }    
-    console.log("Emitting deleteRace event for ID:", id);
-    socket.emit("deleteRace", { id });
-    
-    }; 
+  };
 
-   // Editing races (only for unactive sessions)
-   const handleEditRace = (race) => {
-    if (currentRace && race.id === currentRace.id) {
-      alert("Cannot edit an active race.");
-      return; //edit forbidden if race activated
+  const handleDeleteRace = (id) => {
+    deleteRaceSession(id);
+  }; 
+
+  const handleEditRace = (race) => {
+    if (race.status === 'active' || race.status === 'completed') {
+      alert("Cannot edit an active or completed race.");
+      return; // edit forbidden if race is active or completed
     }
     setEditingRaceId(race.id);
     setEditSessionName(race.sessionName || '');      
   };
 
-  // Safe editions by axios
   const handleSaveEdit = (id) => {
-    //const updated = res.data.race;
     const updatedData = {
       sessionName: editSessionName,
-      //races: prev.map((race) => (race.id === updated.id ? updated : race))
-      //races:((prev) => prev.filter(race => race.id !== id)), //drivers: editDrivers.split(',').map((d) => d.trim()),
     };
-    console.log("Sending editRace event:", id, updatedData);
-    socket.emit("editRace", { id, updatedData });
-     // Condition for car assignment: object, where key is entered car, value is driver's name
+    editRaceSession(id, updatedData);
     setEditSessionName('');
     setEditingRaceId(null);
-    };
-  // Assigning cars for drivers in specific race by axios
+  };
+
   const handleAssignCars = (raceId) => {
-    if (!accessKey) {
-      alert("Access denied: No key provided.");
-      return;
-      }
-     const mappedAssignments = Object.entries(assignments).map(
+    const mappedAssignments = Object.entries(assignments).map(
       ([carNumber, driver]) => ({
         carNumber: parseInt(carNumber, 10),
         driver,
-        }));
-      console.log("Sending assignCars event for raceId:", raceId, assignments);
-      socket.emit("assignCars", { raceId, assignments: mappedAssignments }); 
-      setEditCarNumber('');
-      setEditDriver(''); 
-      setAssignments({});
-      setEditingRaceId(null);
-    };
-  // Filtering list of races: not to display active races (currentRace or nextRace)
-  const upcomingRaces = races.filter((race) => {
-    if (currentRace && race.id === currentRace.id) return false;
-    if (nextRace && race.id === nextRace.id) return false;
+      })
+    );
+    assignCarsToRace(raceId, mappedAssignments);
+    setEditCarNumber('');
+    setEditDriver(''); 
+    setAssignments({});
+    setEditingRaceId(null);
+  };
+
+  const displayableRaces = races.filter((race) => {
+    if (!race.status || race.status === 'pending') return true;
+    if (race.status === 'active') return true;
+    if (race.status === 'completed') return false;
     return true;
   });  
-  //console.log("Current races value:", races);
-  {/* 
-      { !accessKey ? (
-        <AccessKeyPrompt onAccessGranted={handleSetAccessKey} />
+
+  return (
+    <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
+      <h1>Front Desk - Race Management</h1>
+      {/* Add New Race */}
+      <div style={{ marginBottom: '20px' }}>
+        <input
+          type="text"
+          value={sessionName}
+          onChange={(e) => setSessionName(e.target.value)}
+          placeholder="Session Name (optional)"
+          maxLength={25}
+        />
+        <button onClick={handleAddRace} style={{ marginLeft: '10px' }}>
+          Add New Race
+        </button>
+      </div>
+      <h2>Upcoming Races</h2>
+      {displayableRaces.length === 0 ? (
+        <p>No upcoming races available.</p>
       ) : (
-           <>
-             */}
-             return (
-              <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
-                <h1>Front Desk - Race Management</h1>
-          
-                {/* Add New Race */}
-                <div style={{ marginBottom: '20px' }}>
+        <ul>
+          {displayableRaces.map((race) => (
+            <li
+              key={race.id}
+              style={{
+                marginBottom: '10px',
+                border: '1px solid #ccc',
+                padding: '10px',
+                marginTop: '20px',
+              }}
+            >
+              {/* editing race sessionName */}
+              {editingRaceId === race.id ? (
+                <>
                   <input
                     type="text"
-                    value={sessionName}
-                    onChange={(e) => setSessionName(e.target.value)}
-                    placeholder="Session Name (optional)"
+                    value={editSessionName}
                     maxLength={25}
+                    placeholder="Session Name"
+                    onChange={(e) => setEditSessionName(e.target.value)}
                   />
-                  <button onClick={handleAddRace} style={{ marginLeft: '10px' }}>
-                    Add New Race
+                  <button onClick={() => handleSaveEdit(race.id)}>Save</button>
+                  <button
+                    onClick={() => {
+                      setEditingRaceId(null);
+                      setEditSessionName('');
+                    }}
+                  >
+                    Cancel
                   </button>
-                </div>
-          
-                <h2>Upcoming Races</h2>
-                {upcomingRaces.length === 0 ? (
-                  <p>No upcoming races available.</p>
-                ) : (
+                </>
+              ) : (
+                <>
+                  <strong>Race #{race.id}</strong>{' '}— {race.sessionName}{' '}
+                  <span style={{
+                    display: 'inline-block',
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    backgroundColor: race.status === 'active' ? '#ffcc00' : 
+                                    race.status === 'completed' ? '#aaaaaa' : '#88ff88',
+                    color: race.status === 'active' ? '#333' : 
+                           race.status === 'completed' ? '#555' : '#006600'
+                  }}>
+                    {race.status || 'pending'}
+                  </span>
+                  {race.status !== 'active' && race.status !== 'completed' && (
+                    <button onClick={() => handleDeleteRace(race.id)} style={{ marginLeft: '10px' }}>Delete</button>
+                  )}
+                  {race.status !== 'active' && race.status !== 'completed' && (
+                    <button onClick={() => handleEditRace(race)} style={{ marginLeft: '5px' }}>Edit</button>
+                  )}
+                  {(race.status === 'active' || race.status === 'completed') && (
+                    <span style={{ marginLeft: '10px', color: '#888', fontStyle: 'italic' }}>
+                      {race.status === 'active' ? '(Race in progress)' : '(Race completed)'}
+                    </span>
+                  )}
+                </>
+              )}
+              {/*list of assigned cars */}
+              <ul style={{ marginTop: '10px' }}>
+                {race.cars?.map((car, index) => (
+                  <li key={index}>
+                    Car #{car.number} — Driver: {car.driver || 'N/A'}
+                  </li>
+                ))}
+              </ul>
+              {/* Sow pending assignments, but only if editingRaceId === race.id */}
+              {editingRaceId === race.id && (
+                <>
+                  <p>Pending Assignments (not yet saved):</p>
                   <ul>
-                    {upcomingRaces.map((race) => (
-                      <li
-                        key={race.id}
-                        style={{
-                          marginBottom: '10px',
-                          border: '1px solid #ccc',
-                          padding: '10px',
-                          marginTop: '20px',
-                        }}
-                      >
-                        {/* editing race sessionName */}
-                        {editingRaceId === race.id ? (
-                          <>
-                            <input
-                              type="text"
-                              value={editSessionName}
-                              maxLength={25}
-                              placeholder="Session Name"
-                              onChange={(e) => setEditSessionName(e.target.value)}
-                            />
-                            <button onClick={() => handleSaveEdit(race.id)}>Save</button>
-                            <button
-                              onClick={() => {
-                                setEditingRaceId(null);
-                                setEditSessionName('');
-                              }}
-                            >
-                              Cancel
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <strong>Race #{race.id}</strong>{' '}— {race.sessionName} (status: {race.status})
-                            <button onClick={() => handleDeleteRace(race.id)}>Delete</button>
-                            {(!currentRace || race.id !== currentRace.id) && (
-                              <button onClick={() => handleEditRace(race)}>Edit</button>
-                            )}
-                          </>
-                        )}
-          
-                        {/*list of assigned cars */}
-                        <ul style={{ marginTop: '10px' }}>
-                          {race.cars?.map((car, index) => (
-                            <li key={index}>
-                              Car #{car.number} — Driver: {car.driver || 'N/A'}
-                            </li>
-                          ))}
-                        </ul>
-          
-                        {/* Sow pending assignments, but only if editingRaceId === race.id */}
-                        {editingRaceId === race.id && (
-                          <>
-                            <p>Pending Assignments (not yet saved):</p>
-                            <ul>
-                              {Object.entries(assignments).map(([carNum, drv]) => (
-                                <li key={carNum}>
-                                  Car {carNum} → {drv}
-                                </li>
-                              ))}
-                            </ul>
-                          </>
-                        )}
-          
-                        {/* place for adding car/driver */}
-                        {editingRaceId === race.id ? (
-                          <>
-                            <div style={{ marginTop: '10px' }}>
-                              <input
-                                type="number"
-                                min="0"
-                                placeholder="Car Number"
-                                maxLength={25}
-                                value={editCarNumber}
-                                onChange={(e) => {
-                                   const val = parseInt(e.target.value, 10);
-                                     if (val < 0) {
-                                        // ignore
-                                     return;
-                                    }
-                                    setEditCarNumber(e.target.value);
-                                }}
-                              />
-                              <input
-                                type="text"
-                                placeholder="Driver Name"
-                                maxLength={25}
-                                value={editDriver}
-                                onChange={(e) => setEditDriver(e.target.value)}
-                              />
-                              <button
-                                onClick={() => {
-                                  if (!editCarNumber || !editDriver) return;
-                                  setAssignments((prev) => ({
-                                    ...prev,
-                                    [editCarNumber]: editDriver,
-                                  }));
-                                  console.log("Add Car to race", race.id, editCarNumber, "->", editDriver);
-                                  setEditCarNumber('');
-                                  setEditDriver('');
-                                }}
-                              >
-                                Add Car
-                              </button>
-                            </div>
-          
-                            {race.cars?.length < 8 ? (
-                              <button onClick={() => handleAssignCars(race.id)}>
-                                Assign Cars
-                              </button>
-                            ) : (
-                              <p>Max 8 cars reached.</p>
-                            )}
-                          </>
-                        ) : (
-                          // If no editingRaceId, fields are hidden or disabled
-                          <div style={{ marginTop: '10px' }}>
-                            <p style={{ color: '#888' }}>
-                              (Click "Edit" to add cars)
-                            </p>
-                          </div>
-                        )}
+                    {Object.entries(assignments).map(([carNum, drv]) => (
+                      <li key={carNum}>
+                        Car {carNum} → {drv}
                       </li>
                     ))}
                   </ul>
-                )}
-              </div>
-            );
-          }          
-          export default FrontDesk;
-
+                </>
+              )}
+              {/* place for adding car/driver */}
+              {editingRaceId === race.id ? (
+                <>
+                  <div style={{ marginTop: '10px' }}>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="Car Number"
+                      maxLength={25}
+                      value={editCarNumber}
+                      onChange={(e) => {
+                         const val = parseInt(e.target.value, 10);
+                           if (val < 0) {
+                           return;
+                          }
+                          setEditCarNumber(e.target.value);
+                      }}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Driver Name"
+                      maxLength={25}
+                      value={editDriver}
+                      onChange={(e) => setEditDriver(e.target.value)}
+                    />
+                    <button
+                      onClick={() => {
+                        if (!editCarNumber || !editDriver) return;
+                        setAssignments((prev) => ({
+                          ...prev,
+                          [editCarNumber]: editDriver,
+                        }));
+                        console.log("Add Car to race", race.id, editCarNumber, "->", editDriver);
+                        setEditCarNumber('');
+                        setEditDriver('');
+                      }}
+                    >
+                      Add Car
+                    </button>
+                  </div>
+                  {race.cars?.length < 8 ? (
+                    <button onClick={() => handleAssignCars(race.id)}>
+                      Assign Cars
+                    </button>
+                  ) : (
+                    <p>Max 8 cars reached.</p>
+                  )}
+                </>
+              ) : (
+                <div style={{ marginTop: '10px' }}>
+                  <p style={{ color: '#888' }}>
+                    (Click "Edit" to add cars)
+                  </p>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};          
+export default FrontDesk;

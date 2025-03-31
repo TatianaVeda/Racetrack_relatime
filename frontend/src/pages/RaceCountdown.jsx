@@ -1,11 +1,7 @@
-import React, { useState } from "react";
+import React from "react";
 import TimerDisplay from "../components/TimerDisplay.jsx";
 import styles from "../styles/raceCountdown.module.css";
-import useTimer from '../hooks/useTimer.js';
-
-const RaceCountdown = ({ raceId }) => {
-    //const { timer } = useTimer();
-
+const RaceCountdown = () => {
     return (
         <div className={styles.container}>
             <h1 className={styles.heading}>Countdown of race time</h1>
@@ -14,4 +10,3 @@ const RaceCountdown = ({ raceId }) => {
     );
 };
 export default RaceCountdown;
-  

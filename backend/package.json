@@ -22,11 +22,11 @@
   },
   "scripts": {
     "test": "jest",
-    "dev": "nodemon src/index.js",
+    "dev": "nodemon --config nodemon.json",
     "start": "npm run build-client && concurrently \"npm run dev-server\"",
     "build-client": "cd ../frontend && npm run build",
-    "server": "node backend/src/index.js",
-    "dev-server": "nodemon src/index.js"
+    "server": "node src/index.js",
+    "dev-server": "nodemon --config nodemon.json"
    },
   "keywords": [],
   "author": "",

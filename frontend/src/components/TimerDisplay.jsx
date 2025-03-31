@@ -1,12 +1,8 @@
-// frontend/src/components/TimerDisplay.jsx
-
 import React from 'react';
 import useTimer from '../hooks/useTimer.js';
 import styles from "../styles/raceCountdown.module.css";
-
 function TimerDisplay() { 
   const {formattedRaceTime, isRaceRunning, error } = useTimer(); // current timer value
-
   if (error) {
     return <div>Error: {error}</div>;
   }
@@ -18,5 +14,4 @@ function TimerDisplay() {
     </div>
   );
 }
-
 export default TimerDisplay;

@@ -1,11 +1,7 @@
-// frontend/src/components/RaceList.js
-
 import React from 'react';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
-
 function RaceList() {
   const races = useRaceUpdates();  // using the custom hook
-
   return ( 
     <div>
       <h2>Race List</h2>
@@ -19,5 +15,4 @@ function RaceList() {
     </div>
   );
 }
-
 export default RaceList;

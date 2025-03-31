@@ -1,169 +1,141 @@
-// frontend/src/hooks/useRaceUpdates.js
-
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import socket from '../config/socket.js';
-//const socket = io(process.env.REACT_APP_WS_URL);
-
-// if safe only server storage as a true 
-//const [races, setRaces] = useState([]);
-// and socket.on("initialRaceData", data => setRaces(data.races))
-
+import { updateRaceSessions } from '../utils/raceSessionUtils.js';
+/**
+ * Custom hook for managing race data updates from websockets
+ * @returns {Object} Race data and update functions
+ */
 function useRaceUpdates() { 
-  const [races, setRaces] = useState(()=> {
-    try {
-    const stored = localStorage.getItem("races");
-    if (!stored) return [];
-    const parsed = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (error) {
-    console.error("Error parsing 'races' from localStorage:", error);
-    return [];
-  }   // return stored ? JSON.parse(stored) : [];
-  });
-  const [flagMode, setFlagMode] = useState (null); // useState([]);
-  const [currentRace, setCurrentRace] = useState(() => { 
-    try { 
-    const stored = localStorage.getItem("currentRace");
-    if (!stored) return null;
-      return JSON.parse(stored);
-    } catch (error) {
-      console.error("Error parsing 'currentRace' from localStorage:", error);
-      return null;
-    }
-    //return stored ? JSON.parse(stored) : null;
-  });
-  const [nextRace, setNextRace] = useState(() => {
-    try {
-    const stored = localStorage.getItem("nextRace");
-    if (!stored) return null;
-    return JSON.parse(stored);
-  } catch (error) {
-    console.error("Error parsing 'nextRace' from localStorage:", error);
-    return null;
-  }   //return stored ? JSON.parse(stored) : null;
-  });
-  
-useEffect(() => { 
-    console.log("Initial races value:", races);
-   
+  const [races, setRaces] = useState([]);
+  const [flagMode, setFlagMode] = useState(null);
+  const [currentRace, setCurrentRace] = useState(null);
+  const [nextRace, setNextRace] = useState(null);
+  const refreshRaces = useCallback(() => {
+    updateRaceSessions();
+  }, []);
+  useEffect(() => { 
+    console.log("Setting up race data connection");
     if (!socket.connected) {
       socket.connect();
     } 
-    console.log("Requesting races from server...");
-    socket.emit("requestRaces");
-
-    
+    updateRaceSessions();
     const handleInitialRaceData = (data) => {
       console.log("Received initial race data:", data);
-    setRaces(data.races || []);
-    //setFlagMode(data.flagMode || null);
-    setCurrentRace(data.currentRace || null);
-    setNextRace(data.nextRace || null);
+      setRaces(data.races || []);
+      
+      // Make sure we set the flag mode from the server
+      if (data.flagMode) {
+        console.log("Setting initial flag mode from server:", data.flagMode);
+        setFlagMode(data.flagMode);
+      }
+      
+      setCurrentRace(data.currentRace || null);
+      setNextRace(data.nextRace || null);
     };
-    socket.on("initialRaceData",  handleInitialRaceData);
-
-    socket.on('raceAdded', (race) => {  // listen for raceAdded events
-      setRaces(prev => [...prev, race]); // add the new
-      localStorage.setItem("races", JSON.stringify(race));
+    socket.on("initialRaceData", handleInitialRaceData);
+    socket.on('raceAdded', (race) => {
+      console.log("Race added event received:", race);
+      if (!race || !race.id) {
+        console.warn("Received invalid race object:", race);
+        return;
+      }
+      setRaces(prev => {
+        const exists = prev.some(existingRace => existingRace.id === race.id);
+        if (exists) {
+          console.log("Race already exists, not adding duplicate", race.id);
+          return prev;
+        }
+        console.log("Adding new race to state:", race);
+        return [...prev, race];
+      });
     });
- 
     socket.on('raceUpdated', (updated) => { 
       if (!updated || !updated.id) {
         console.warn("raceUpdated received null or invalid object", updated);
         return;
       }
       console.log("Received raceUpdated event:", updated);
-      setRaces(prev => 
-        prev.map((race) => (race.id === updated.id ? updated : race))
-      );
-      console.log("Race updated:", updated);
+      setRaces(prev => prev.map((race) => (race.id === updated.id ? updated : race)));
     });
-
-    socket.on('raceDeleted', ({ id  }) => {  // listen for raceDeleted events
-      setRaces(prev => prev.filter(race => race.id !== id)); // remove deleted race
+    socket.on('raceDeleted', ({ id }) => {
       console.log("Race deleted, id:", id);
+      setRaces(prev => prev.filter(race => race.id !== id));
+      if (currentRace && currentRace.id === id) {
+        setCurrentRace(null);
+      }
+      if (nextRace && nextRace.id === id) {
+        setNextRace(null);
+      }
     }); 
- 
-    // update flag mode
-    // subscribe on race mode updating
     socket.on('raceModeUpdate', (data) => {
-      setFlagMode(data.mode); // update flag mode
-      //console.log('Race mode updated:', mode);  
+      setFlagMode(data.mode);
     });
-         
     socket.on('currentRaceUpdated', (race) => {
-      setCurrentRace(race);
-      localStorage.setItem("currentRace", JSON.stringify(currentRace));
+      console.log("Current race updated in useRaceUpdates:", race);
+      if (race && race.id) {
+        console.log("Race status:", race.status, "Race isRunning:", race.isRunning);
+        setCurrentRace(race);
+        setRaces(prev => prev.map(r => r.id === race.id ? race : r));
+      } else {
+        console.log("Setting currentRace to null");
+        setCurrentRace(null);
+      }
     });
-
+    socket.on('raceCompleted', (data) => {
+      console.log("Race completed event received in useRaceUpdates:", data);
+      if (data && data.id) {
+        setRaces(prev => prev.map(race => 
+          race.id === data.id 
+            ? { ...race, status: 'finishing', isRunning: false } 
+            : race
+        ));
+        console.log("Race is now in finishing state, waiting for cars to return");
+      }
+    });
+    socket.on('raceSessionEnded', (data) => {
+      console.log("Race session ended event received:", data);
+      if (data && data.id) {
+        setRaces(prev => prev.filter(race => race.id !== data.id));
+        if (currentRace && currentRace.id === data.id) {
+          setCurrentRace(null);
+        }
+      }
+    });
     const handleNextRaceActivated = (race) => {
+      console.log("Next race activated:", race);
       setNextRace(race);
-      localStorage.setItem("nextRace", JSON.stringify(nextRace));
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
-
- 
-    return () => { // cleanup on unmount
+    socket.on('errorMsg', (error) => {
+      console.error("Socket error:", error);
+      if (typeof error === 'string') {
+        alert(`Error: ${error}`);
+      } else if (error && error.message) {
+        alert(`Error: ${error.message}`);
+      } else {
+        alert('An unexpected error occurred');
+      }
+    });
+    return () => {
       socket.off('initialRaceData', handleInitialRaceData);
       socket.off('raceAdded');
       socket.off('raceUpdated');
       socket.off('raceDeleted');
       socket.off('raceModeUpdate');
       socket.off('currentRaceUpdated');
+      socket.off('raceCompleted');
+      socket.off('raceSessionEnded');
       socket.off('nextRaceActivated', handleNextRaceActivated);
-      //socket.disconnect();
+      socket.off('errorMsg');
     };
   }, []);
-  
-console.log("Current races value:", races);
-return { races, flagMode, currentRace, nextRace};
-}
-export default useRaceUpdates;  
-
-  /* 
-    const addRace = (newRace) => {
-    console.log("Sending addRace event:", newRace);
-    socket.emit('addRace', newRace);
-  }; 
-
-  const deleteRace = (id) => {
-    console.log("Sending deleteRace event:", id);
-   // socket.emit("deleteRace", { id });
-  };
-  
-  const editRace = (id, updatedData) => {
-    console.log("Sending editRace event:", { id, updatedData });
-   // socket.emit("editRace", { id, updatedData });
-  };  
-
-  const updateFlagMode = (mode) => {
-    console.log("Sending updateFlagMode event:", mode);
-   // socket.emit("updateFlagMode", mode);
-  };
-   */
- 
-  /*useEffect(() => { 
-    const createRace = () => {
-    socket.emit("createRace");
-  };
-  const addRace = (id) => {
-    socket.emit("addCarToRace", { id });
-  };
-   const editCar = (id, index, newNumber, newDriver) => {
-    socket.emit("editCar", { id, index, newNumber, newDriver });
-  }; 
-  const deleteRace = (id) => {
-    socket.emit("deleteRace", { id });
-  };
-});
   return { 
-    races,
-    flagMode,
-    currentRace,
+    races, 
+    flagMode, 
+    currentRace, 
     nextRace,
-    createRace,
-    addCarToRace,
-    editCar,
-    deleteRace,
-   };  
- }  []); */
+    setCurrentRace,
+    refreshRaces
+  };
+}
+export default useRaceUpdates;

@@ -1,5 +1,3 @@
-//frontend/src/App.jsx
-
 import React from "react";
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage.jsx';
@@ -12,10 +10,8 @@ import RaceCountdown from './pages/RaceCountdown.jsx';
 import RaceFlag from './pages/RaceFlag.jsx';
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import useRaceUpdates from "./hooks/useRaceUpdates.js";
-
 function App() {
   const { races } = useRaceUpdates();
-  
   /* if (!Array.isArray(races)) {
     return <div>Loading...</div>;
   } */
@@ -40,5 +36,4 @@ function App() {
     </Router>
   );
 }
-
 export default App;

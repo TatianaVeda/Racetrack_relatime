@@ -1,24 +1,15 @@
-//NextRace.jsx
 import React, { useEffect, useState } from 'react';
 import socket from '../config/socket.js';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
-
-
 const NextRace = () => {
- // const [nextRace, setNextRace] = useState(null);
-  //flagMode,const [flagMode, setFlagMode] = useState(null);
    const { currentRace, nextRace, races, flagMode  } = useRaceUpdates(); 
-
-
    useEffect(() => {
-   // Listen for next race updates
     socket.on('nextRaceActivated', (nextRace) => {
       getNextRace(nextRace);
     });
     socket.on('raceModeUpdate', (data) => {
      setFlagMode(data.mode);
     }); 
-    
     return () => {
       socket.off('nextRaceActivated');
       socket.off('raceModeUpdate');
@@ -27,8 +18,6 @@ const NextRace = () => {
     if (!nextRace) {
     return <p>No next race yet</p>;
   }
-  
-  
   return  (
      <div>
       <h1>Next Race</h1>
@@ -49,13 +38,11 @@ const NextRace = () => {
       ) : (
         <p>Information about next race is loading...</p>
       )}
-   
   <div>
         <h2>Next Race #{nextRace}</h2>
         <div style={{ 
                     width: '50px', 
                     height: '30px', 
-                  /*    ...flagMode,  */
                 }}></div>
      <section style={{ border: '2px solid green', padding: '15px' }}>
       <p>Drivers and assigned cars:</p>
@@ -76,7 +63,6 @@ const NextRace = () => {
             </tbody>
           </table> 
           </section>
-                
    { flagMode === 'Finish' && (
       <>
         <p style={{ color: 'blue' }}>
@@ -88,11 +74,8 @@ const NextRace = () => {
     </div>
   );
 };
-
 export default NextRace;
-   
    {/* /* // If race finished, displays message about proceed to the paddock 
-  
     <div>
       <h1>Next Race</h1>
       {race ? (
