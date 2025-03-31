@@ -53,29 +53,117 @@
         }
       ],
       "status": "active"
+    },
+    {
+      "id": 5,
+      "sessionName": "уууу",
+      "cars": [
+        {
+          "number": 1,
+          "driver": "1"
+        },
+        {
+          "number": 2,
+          "driver": "2"
+        },
+        {
+          "number": 3,
+          "driver": "3"
+        },
+        {
+          "number": 4,
+          "driver": "4"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": 6,
+      "sessionName": "дддддддд",
+      "cars": [
+        {
+          "number": 5,
+          "driver": "5"
+        },
+        {
+          "number": 55,
+          "driver": "55"
+        },
+        {
+          "number": 66,
+          "driver": "66"
+        },
+        {
+          "number": 555,
+          "driver": "555"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": 7,
+      "sessionName": "tututu",
+      "cars": [
+        {
+          "number": 7,
+          "driver": "7"
+        },
+        {
+          "number": 77,
+          "driver": "77"
+        },
+        {
+          "number": 8787,
+          "driver": "7788"
+        },
+        {
+          "number": 7777777,
+          "driver": "777"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": 8,
+      "sessionName": "zzzzz",
+      "cars": [
+        {
+          "number": 3,
+          "driver": "33"
+        },
+        {
+          "number": 444,
+          "driver": "3"
+        },
+        {
+          "number": 55555,
+          "driver": "6"
+        }
+      ],
+      "status": "active"
     }
   ],
   "currentRace": {
-    "id": 4,
-    "sessionName": "333",
+    "id": 8,
+    "sessionName": "zzzzz",
     "cars": [
       {
-        "number": 44,
-        "driver": "444"
+        "number": 3,
+        "driver": "33"
       },
       {
-        "number": 55,
-        "driver": "555"
+        "number": 444,
+        "driver": "3"
       },
       {
-        "number": 7777,
-        "driver": "6666"
+        "number": 55555,
+        "driver": "6"
       }
     ],
-    "status": "active",
-    "mode": "Safe",
+    "status": "completed",
+    "mode": "Finish",
     "timer": 600,
-    "startTime": "2025-03-30T23:52:18.149Z",
+    "startTime": "2025-03-31T13:10:23.156Z",
     "endTime": null,
     "isRunning": true
   },

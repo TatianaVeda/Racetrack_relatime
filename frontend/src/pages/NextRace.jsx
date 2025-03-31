@@ -6,17 +6,16 @@ import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
 const NextRace = () => {
  // const [nextRace, setNextRace] = useState(null);
-  //flagMode,const [flagMode, setFlagMode] = useState(null);
-   const { currentRace, nextRace, flagMode  } = useRaceUpdates(); 
+  const { currentRace, nextRace, flagMode  } = useRaceUpdates(); 
 
 
    useEffect(() => {
    // Listen for next race updates and flag mode
-    socket.on('nextRaceActivated', (nextRace) => {
+    socket.on('nextRaceActivated', ({ nextRace }) => {
       console.log('Next race activated:', nextRace);
     });
-    socket.on('raceModeUpdate', (data) => {
-      console.log('Race mode updated:', data.mode);
+    socket.on('raceModeUpdate', ({ mode }) => {
+      console.log('Race mode updated:', mode);
     }); 
     
     return () => {
@@ -28,8 +27,8 @@ const NextRace = () => {
 /*   if (!nextRace) {
     return <p>No next race yet</p>;
   } */
-    if (!currentRace) {
-      return <p>Information about current and next race is loading...</p>;
+    if (!nextRace) {
+      return <p>No next race available at the moment.</p>;
     }
    
   return  (
@@ -69,8 +68,7 @@ const NextRace = () => {
             ))}
           </ul>
         </div>
-      )}
-                
+      )}                
    { flagMode === 'Finish' && (
       <>
         <p style={{ fontSize: "18px", padding: "20px", fontWeight: "bold", color: "red" }}>
@@ -81,28 +79,4 @@ const NextRace = () => {
      </div> 
    );
 };
-
 export default NextRace;
-   
-   {/* // If race finished, displays message about proceed to the paddock 
-  
-    <div>
-      <h1>Next Race</h1>
-      {race ? (
-        <div>
-          <p><strong>Date:</strong> {new Date(race.date).toLocaleString()}</p>
-          <ul>
-      {nextRace.drivers.map((driver, index) => (
-        <li key={index}>
-          {driver}{' '}
-          {nextRace.cars && nextRace.cars[driver]
-            ? `- ${nextRace.cars[driver]}`
-            : ''}
-        </li>
-      ))}
-    </ul>
-        </div>
-      ) : (
-        <p>Information about next race is loading...</p>
-      )}
-    </div> */}

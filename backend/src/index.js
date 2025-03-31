@@ -16,7 +16,7 @@ import { createServer } from 'http';
 //import { Server } from 'socket.io';
 import { initSocket } from './sockets/socketServer.js';
 import { lapCompleted } from './sockets/raceControl.js';
-import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './utils/timer.js';
+//import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './utils/timer.js';
 import cors from 'cors';
 
 import {

@@ -145,7 +145,7 @@ useEffect(() => {
       socket.off('raceModeUpdate');
       socket.off('currentRaceUpdated');
       socket.off("raceStarted"); 
-      socket.off("raceCompleted"); 
+      //socket.off("raceCompleted"); 
       socket.off('nextRaceActivated', handleNextRaceActivated);
       socket.off("timer-update");
       //socket.disconnect();

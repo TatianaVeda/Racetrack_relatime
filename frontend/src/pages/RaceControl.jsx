@@ -14,7 +14,7 @@ const RaceControl = () => {
     const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     const [timer] = useState(600); //();
-    //const [races, setRaces] = useState([]);
+    ///*  */const [races, setRaces] = useState([]);
     //const { currentRace, nextRace } = useRaceUpdates();
    const { races, currentRace, nextRace } = useRaceUpdates();
     const [raceInProgress, setRaceInProgress] = useState(false);
@@ -136,7 +136,7 @@ const RaceControl = () => {
       setRaceInProgress(true);
       setRaceEnded(false);
       updateRaceMode('Danger');
-      socket.emit('startTimer', 600);
+      socket.emit('start-timer', 600);
   }; 
   // Array.isArray(races) &&
   return (

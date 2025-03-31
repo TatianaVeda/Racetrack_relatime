@@ -232,20 +232,22 @@ function getCurrentRace() {
 }
 
 function markRaceAsCompleted() {
-  if (!currentRace) return { error: 'No active race to complete.' };
+  if (!currentRace) {
+    console.error("No active race to complete.");
+    return { error: "No active race to complete." }; 
+  }
   console.log('Marking race as completed:', currentRace.id);
-  if (currentRace.status === 'completed') return { error: 'Race already completed.' };
   
   const raceIndex = raceSessions.findIndex(r => r.id === currentRace.id);
-  if (raceIndex !== -1) {  
+  if (raceIndex === -1) {
+    console.error(`Race with ID ${currentRace.id} not found in raceSessions.`);
+    return { error: 'Race not found in raceSessions.' };
+  }  
   currentRace[raceIndex].isRunning = false; 
   currentRace[raceIndex].endTime = new Date().toISOString(); // log the end time
   currentRace[raceIndex].status = 'completed'; // mark the race as completed
-  }  else {
-    console.error(`Race with ID ${currentRace.id} not found in raceSessions.`);
-    return { error: 'Race not found in raceSessions.' };
-  }
-  emitEvent('raceCompleted', raceSessions[raceIndex]); // emit the event to all connected clients
+     
+  //emitEvent('raceCompleted', raceSessions[raceIndex]); // emit the event to all connected clients
   //const completedRace = currentRace.id; // save the completed race
   saveRaceSessions(); 
   currentRace = null; // reset the current race
@@ -255,13 +257,20 @@ function markRaceAsCompleted() {
 function getNextRace() { 
       raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
       const nextRace = raceSessions.find((session) => session.status === 'pending');
+      if (!nextRace) {
+        console.log("No pending races found.");
+      } else {
+        console.log("Next race found:", nextRace);
+      }
       return nextRace || null;
     } 
   
 function transitionToNextRace() {
     const nextRace = getNextRace();
-    if (!nextRace) return null;
-
+    if (!nextRace) {
+      console.log("No next race available.");
+      return null;
+    }
     currentRace = {
     ...nextRace,
     mode: 'Safe',
@@ -270,15 +279,15 @@ function transitionToNextRace() {
     endTime: null,
     isRunning: true,
   };
-  nextRace.status = 'active';
-  emitEvent('nextRaceActivated', nextRace);//currentRace
-  return nextRace;//currentRace
+  //nextRace.status = 'active';
+  const raceIndex = raceSessions.findIndex((race) => race.id === nextRace.id);
+  if (raceIndex !== -1) {
+    raceSessions[raceIndex].status = 'active';
   }
-
-  
-
-
-
+  saveRaceSessions();
+  emitEvent('nextRaceActivated', currentRace, nextRace);//nextRace
+  return currentRace; //nextRace
+  }
 
   // the functions for use in other modules
   
