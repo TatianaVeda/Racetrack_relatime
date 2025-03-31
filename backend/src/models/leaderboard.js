@@ -1,159 +1,166 @@
 // backend/src/models/leaderboard.js
 
-let leaderboard = [];
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import { getSocketInstance } from '../sockets/socketServer.js';
 
-const __filename = fileURLToPath(import.meta.url); //Converts the import.meta.url to a file path.
-const __dirname = path.dirname(__filename); //Extracts the directory name (equivalent to __dirname in CommonJS).
+const __filename = fileURLToPath(import.meta.url); 
+const __dirname = path.dirname(__filename);
+const leaderboardFile = path.resolve(__dirname, '../../data/leaderboard.json'); // Changed to leaderboard.json
 
-const leaderboardFile = path.resolve(__dirname, '../../data/raceSessions.json'); //Resolves the correct path to raceSessions.json.
+// State variables
+let leaderboard = [];
+const DUPLICATE_LAP_INTERVAL = 5000; // 5 seconds
 
- let ioInstance = null;
-function attachSocketIO(ioInstance) {
-  if (!ioInstance) {
-    ioInstance = ioInstance;
-    console.log("socket attached to leaderboard.");
-  }
-}   
-/*  let ioInstance = null;
-function attachSocketIO(ioInstance) {
-    ioInstance = io;
-}  */  
-function emitEvent(eventName, data) {
-    if (ioInstance) ioInstance.emit(eventName, data);
-    else console.error("ioInstance is null! Event not emitted.");
-} 
-function loadLeaderboard() {
-  if (fs.existsSync(leaderboardFile)) { // check if file exists
-      try {
-          const data = fs.readFileSync(leaderboardFile, "utf-8"); // read file contents as string
-          leaderboard = JSON.parse(data); // parse JSON string to object
-      } catch (err) {
-          console.error("Error reading leaderboard.json:", err.message);
-      }
-  }
-}
- function saveLeaderboard() {
-  console.log(`Saving Leaderboard:`, JSON.stringify(leaderboard, null, 2));
-  try {
-      fs.writeFileSync(leaderboardFile, JSON.stringify(leaderboard, null, 2));
-      console.log(`Leaderboard saved successfully!`);
-    } catch (err) {
-      console.error("Error saving leaderboard.json:", err.message);
-  }
-}
-
+// Load leaderboard data initially
 loadLeaderboard();
 
-function resetLeaderboard() {
-    //leaderboard = { laps: [] };
-    //emitEvent('leaderboardReset', leaderboard);    
-    //return leaderboard;
-    leaderboard = [];
-    try {
-      fs.writeFileSync(leaderboardFile, JSON.stringify([], null, 2)); // 🔥 Clear leaderboard.json
-      console.log("Leaderboard reset and saved to file.");
-    } catch (err) {
-      console.error("Error resetting leaderboard.json:", err.message);
-    }
-    emitEvent("leaderboardUpdated", leaderboard);
-    console.log("Leaderboard Reset:", leaderboard);
-}
-  
-function addLap(driver, car, lapTime) {
-  const entry = leaderboard.laps.find((lap) =>lap.car === car && lap.driver === driver  );
-    
-    if (entry) {
-      entry.lapTimes.push(lapTime);
-      entry.fastestLap = Math.min(entry.fastestLap, lapTime);
-      entry.currentLap += 1;
-    } else {
-      leaderboard.laps.push({
-        car,
-        driver,
-        lapTimes: [lapTime],
-        fastestLap: lapTime,
-        currentLap: 1,
-      });
-    }
-    leaderboard.laps.sort((a, b) => a.fastestLap - b.fastestLap); // sort by fastest lap
-    emitEvent('leaderboardUpdated', leaderboard);
-
-  return entry;
+// Function to emit events to socket clients
+function emitEvent(eventName, data) {
+  const ioInstance = getSocketInstance();
+  if (ioInstance) {
+    ioInstance.emit(eventName, data);
+    console.log(`WebSocket Event Emitted: ${eventName}`);
+  } else {
+    console.warn("Socket instance is not available for event:", eventName);
   }
-   
+}
 
-
- function updateLeaderboard(car, driver, lapTime) {
-    console.log(`Updating Leaderboard:`, { car, driver, lapTime });
-
-    if (!Array.isArray(leaderboard)) {
-        console.error("Leaderboard is not an array. Resetting...");
+// Load leaderboard data from disk
+export function loadLeaderboard() {
+  try {
+    if (fs.existsSync(leaderboardFile)) {
+      const data = fs.readFileSync(leaderboardFile, "utf-8");
+      leaderboard = JSON.parse(data);
+      console.log("Leaderboard loaded from file:", leaderboard.length, "entries");
+      
+      // Ensure leaderboard is always an array
+      if (!Array.isArray(leaderboard)) {
+        console.warn("Leaderboard data is not an array, resetting...");
         leaderboard = [];
+      }
+    } else {
+      console.log("No leaderboard file found, creating new leaderboard.");
+      leaderboard = [];
+      saveLeaderboard();
     }
+  } catch (err) {
+    console.error("Error reading leaderboard file:", err.message);
+    leaderboard = [];
+  }
+  
+  return leaderboard;
+}
 
-    console.log(`Current Leaderboard (Before Update):`, JSON.stringify(leaderboard, null, 2));
+// Save leaderboard data to disk
+export function saveLeaderboard() {
+  try {
+    fs.writeFileSync(leaderboardFile, JSON.stringify(leaderboard, null, 2));
+    console.log("Leaderboard saved successfully");
+  } catch (err) {
+    console.error("Error saving leaderboard:", err.message);
+  }
+}
 
-    const now = Date.now();
-    const DUPLICATE_LAP_INTERVAL = 5000;
+// Reset the leaderboard
+export function resetLeaderboard() {
+  leaderboard = [];
+  saveLeaderboard();
+  emitEvent("leaderboardUpdated", []);
+  console.log("Leaderboard reset");
+  return [];
+}
 
-    let entry = leaderboard.find(lap => lap.car === car && lap.driver === driver);
-
-    if (!entry) {  
-        console.log(`Adding NEW driver ${driver} with ${car} to the leaderboard.`);
-        entry = {
-            car,
-            driver,
-            lapTimes: [],
-            fastestLap: lapTime,
-            currentLap: 1,
-            lastLapTimestamp: now,
-        };
-        leaderboard.push(entry);
-    }
-
+// Add a new lap
+export function addLap(driver, car, lapTime) {
+  if (!Array.isArray(leaderboard)) {
+    console.error("Leaderboard is not an array. Resetting...");
+    leaderboard = [];
+  }
+  
+  const entry = leaderboard.find(lap => lap.car === car && lap.driver === driver);
+  const now = Date.now();
+  
+  if (entry) {
+    // Check for duplicate laps
     if (entry.lastLapTimestamp && (now - entry.lastLapTimestamp) < DUPLICATE_LAP_INTERVAL) { 
-        console.warn(`Duplicate lap detected within 5 seconds. Ignoring.`);
-        return;
+      console.warn(`Duplicate lap detected within 5 seconds. Ignoring.`);
+      return entry;
+    }
+    
+    entry.lapTimes.push(lapTime);
+    entry.fastestLap = Math.min(entry.fastestLap, lapTime);
+    entry.currentLap += 1;
+    entry.lastLapTimestamp = now;
+  } else {
+    leaderboard.push({
+      car,
+      driver,
+      lapTimes: [lapTime],
+      fastestLap: lapTime,
+      currentLap: 1,
+      lastLapTimestamp: now
+    });
+  }
+  
+  saveLeaderboard();
+  emitEvent('leaderboardUpdated', getLeaderboard());
+  
+  return entry || leaderboard[leaderboard.length - 1];
+}
+
+// Update the leaderboard with a new lap
+export function updateLeaderboard(car, driver, lapTime) {
+  console.log(`Updating Leaderboard:`, { car, driver, lapTime });
+
+  if (!Array.isArray(leaderboard)) {
+    console.error("Leaderboard is not an array. Resetting...");
+    leaderboard = [];
+  }
+
+  const now = Date.now();
+  
+  let entry = leaderboard.find(lap => lap.car === car && lap.driver === driver);
+
+  if (!entry) {  
+    console.log(`Adding NEW driver ${driver} with ${car} to the leaderboard.`);
+    entry = {
+      car,
+      driver,
+      lapTimes: [],
+      fastestLap: lapTime,
+      currentLap: 1,
+      lastLapTimestamp: now,
+    };
+    leaderboard.push(entry);
+  } else {
+    // Check for duplicate laps
+    if (entry.lastLapTimestamp && (now - entry.lastLapTimestamp) < DUPLICATE_LAP_INTERVAL) { 
+      console.warn(`Duplicate lap detected within 5 seconds. Ignoring.`);
+      return;
     }
 
     entry.lapTimes.push(lapTime);
     entry.fastestLap = Math.min(entry.fastestLap, lapTime);
     entry.currentLap += 1;
     entry.lastLapTimestamp = now;
-
-    console.log(`Leaderboard (After Update):`, JSON.stringify(leaderboard, null, 2));
-    saveLeaderboard();
-    emitEvent('leaderboardUpdated', getLeaderboard());
   }
 
-  function getLeaderboard() {
-    console.log(`Fetching Leaderboard...`);
-  console.log(`Raw Leaderboard:`, JSON.stringify(leaderboard, null, 2));
+  saveLeaderboard();
+  emitEvent('leaderboardUpdated', getLeaderboard());
+  return entry;
+}
+
+// Get the current leaderboard
+export function getLeaderboard() {
   if (!Array.isArray(leaderboard)) {
     console.error("Leaderboard is not an array! Resetting...");
     leaderboard = [];
   }
-  const filtered = leaderboard
-        .filter(entry => entry.fastestLap !== undefined) // Avoid undefined values
-        .sort((a, b) => Number(a.fastestLap) - Number(b.fastestLap)); // Sort by fastest lap time
-
-    console.log(`Filtered Leaderboard:`, JSON.stringify(filtered, null, 2));
-    return filtered;
-   /*  return leaderboard.laps.map((entry) => ({ // map the leaderboard entries
-      car: entry.car,
-      driver: entry.driver,
-      fastestLap: entry.fastestLap,
-      currentLap: entry.currentLap,
-    })); */
-  } 
-export {
-    resetLeaderboard,
-    getLeaderboard,
-    attachSocketIO,
-    saveLeaderboard,
-    updateLeaderboard,
-    loadLeaderboard
-    };  
+  
+  // Filter and sort the leaderboard
+  return leaderboard
+    .filter(entry => entry.fastestLap !== undefined) 
+    .sort((a, b) => Number(a.fastestLap) - Number(b.fastestLap));
+}

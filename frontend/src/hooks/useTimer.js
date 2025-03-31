@@ -1,4 +1,4 @@
-// fronetnd/src/hooks/useTimer.js
+// frontend/src/hooks/useTimer.js
 
 import { useEffect, useState } from 'react';
 import socket from '../config/socket.js';
@@ -64,12 +64,14 @@ const useTimer = () => {
 
     socket.on('raceFinished', () => {
       //setTimer(0);  reset timer when race is finished 
+      setRaceTime(0);
       alert('Race completed!');
     });
 
     return () => {
       /* socket.off('timerUpdate');
-      socket.off('timerStopped'); */
+      socket.off('timerStopped'); 
+      */
       socket.off('timer-update');
       socket.off('lap-finished');
       socket.off('timer-finished');
@@ -85,7 +87,7 @@ const formatTime = (seconds) => {
 
 console.log("Formatted time") 
   return {
-  raceTime: 0, 
+  raceTime, 
   formattedRaceTime: formatTime(raceTime),
   isRaceRunning,
   lapTime: formatTime(lapTime),

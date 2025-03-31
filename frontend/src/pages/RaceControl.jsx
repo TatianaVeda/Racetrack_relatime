@@ -4,19 +4,19 @@ import React, { useState, useEffect } from 'react';
 import useTimer from '../hooks/useTimer.js';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
-//import FrontDesk from  '../FrontDesk.jsx';
 //import '../index.css';
 
 //const socket = io(process.env.REACT_APP_RACE_CONTROL_KEY); //server connect
 
 const RaceControl = () => {
     const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-    const [nextRace, setNextRace] = useState(null);
+    const [ setNextRace] = useState(null);
     const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     const [timer] = useState(600); //();
-    const { races, currentRace } = useRaceUpdates();
-    //const [currentRace, setCurrenttRace] = useState(null);
+    //const [races, setRaces] = useState([]);
+    //const { currentRace, nextRace } = useRaceUpdates();
+   const { races, currentRace, nextRace } = useRaceUpdates();
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
     const timerValue = useTimer() ?? {}; // оператор nullish coalescing (?? {}), который подставляет пустой объект, если useTimer() вернёт null или undefined.
@@ -39,23 +39,12 @@ const RaceControl = () => {
         }
         console.log("emitting Stop Timer")
       } else {
-        // if raceMode changed  
         setRaceEnded(false);
       }
-    }, [flagMode]); 
-  
-    /* useEffect(() => {  
-      if (timer === 0 && raceInProgress) {
-      setRaceEnded(true);
-    }
-  }, [timer, raceInProgress]); */
+    }, [flagMode]);  
   
   useEffect(() => {       
     // Listen for race mode updates from the server
-
-   /*  if (!socket.connected) {
-      socket.connect();
-      };  */
 
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
@@ -72,7 +61,7 @@ const RaceControl = () => {
   
     socket.on('nextRaceActivated', (race) => {
       setNextRace(race);
-     }); 
+     });
     socket.on("leaderboardUpdated", (data) => console.log("Leaderboard:", data));
     socket.on("raceCompleted", (data) => console.log("Race Over:", data));
     
@@ -98,7 +87,7 @@ const RaceControl = () => {
 
   return () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
-      socket.off('currentRaceUpdated'); 
+      //socket.off('currentRaceUpdated'); 
       socket.off('nextRaceActivated');
       socket.off("leaderboardUpdated");
       socket.off("raceCompleted");
@@ -163,8 +152,9 @@ const RaceControl = () => {
     setFlagMode(mode);
   };
 
-  const handleFinishRace = (mode) => {
-      currentMode === 'Finish'
+    const handleFinishRace = (mode) => {
+      currentMode === 'Finish';
+      console.log(`Finishing race with mode: ${mode}`);
       socket.emit('raceFinished', mode);
     }; 
     

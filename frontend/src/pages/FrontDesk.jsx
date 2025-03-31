@@ -19,70 +19,16 @@ const FrontDesk = () => {
   const [editCarNumber, setEditCarNumber] = useState('');  
   const [editDriver, setEditDriver] = useState(''); // Condition for car assignment: object, where key is entered car, value is driver's name
   const [assignments, setAssignments] = useState({});
-  
+  const [errorMessage, setErrorMessage] = useState('');
   console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
   console.log("Front Desk Key (state):", accessKey);
   
-  // const handleSetAccessKey = (key) => {
-  //   console.log("New Access Key Set:", key);
-  //   localStorage.setItem("accessKey", key);
-  //   setAccessKey(key);
-  // };
+   const handleSetAccessKey = (key) => {
+    console.log("New Access Key Set:", key);
+    localStorage.setItem("accessKey", key);
+    setAccessKey(key);
+  };
  
-    //sockets subscriptions, real-time races updating 
-  // useEffect(() => {
-    // socket.emit("requestRaces");
-    // if (!socket.connected) {
-    //   socket.connect();
-    // }  
-    // console.log("Initial races value:", races);
-
-  // socket.on("initialRaceData", (data) => {
-  //   console.log('Received initial race data:', data);
-  // });
-
-    /*  socket.on('raceAdded', (newSession) => {
-     setRaces(prev => [...prev, newSession]); // update state with new race
-     console.log("Race added:", newSession);  
-    }); 
-    
-      socket.on('raceUpdated', updated => {
-        if (!updated || !updated.id) return;
-        console.log("Race updated:", updated);
-        setRaces(prev =>
-           prev.map(r => r.id === updated.id ? updated : r));
-           console.log("Race updated:", updated);
-      });
-      
-      socket.on('raceDeleted', ({ id }) => {
-        setRaces((prev) => prev.filter((race) => race.id !== id));
-        console.log("Race deleted, id:", id);
-      });*/
-    /*   socket.on("currentRaceUpdated", (race) => {
-        setCurrentRace(race);
-        console.log("currentRaceUpdated:", race);
-      });
-
-      socket.on('currentRaceUpdated', (currentRace) => {
-      race((prev) => [...prev, race]); // update state with new race
-       });    
-          
-      socket.on("nextRaceActivated", (race) => {
-        setNextRace(race);
-        console.log("nextRaceActivated:", race);
-      });*/
-    
-  // return () => {
-  //     socket.off("initialRaceData");
-  //     socket.off('raceAdded');
-  //     //socket.off('raceUpdated');
-  //     socket.off('raceDeleted');
-  //     //socket.off("currentRaceUpdated");
-  //     //socket.off("nextRaceActivated");
-  //     socket.disconnect();
-  //     };
-  // }, []);
-
   // adding a new race
   const handleAddRace = () => {
     if (!accessKey) {
@@ -201,6 +147,7 @@ const handleAddCar = () => {
     setEditingRaceId(null);
     setEditSessionName('');
     setAssignments({});
+    setErrorMessage('');
   }; 
 
   const handleDriverAssignment = (carNumber, driverName) => {
