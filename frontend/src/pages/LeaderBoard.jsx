@@ -105,21 +105,6 @@ const Leaderboard = () => {
     // Ensure lap count is never negative
     const lapCount = Math.max(0, entry.currentLap || 0);
     
-    if (lapCount >= 4) {
-      return (
-        <span style={{ 
-          color: 'white', 
-          background: 'green', 
-          padding: '2px 5px',
-          borderRadius: '3px',
-          fontSize: '0.9em',
-          fontWeight: 'bold'
-        }}>
-          FINISHED
-        </span>
-      );
-    }
-    
     return lapCount;
   };
 
