@@ -118,10 +118,12 @@ export function initSocket(server) {
       }
       stopRaceTimer(ioInstance);  
        console.log("Race finished!");
-          /*ioInstance.emit("raceCompleted", {
+          ioInstance.emit("raceCompleted", {
              message: "Race is finished!", 
-             raceId: completedRace.id,});
-           */
+             raceId: completedRace.id,
+             sessionName: completedRace.sessionName,
+             status: completedRace.status,
+           });
           const nextRace = transitionToNextRace();
           if (nextRace) {
             console.log("Transitioned to next race:", nextRace.id);
@@ -130,6 +132,7 @@ export function initSocket(server) {
             console.log("No next race available.");
           }        
       });
+
     socket.on("stopRace", () => {
         if (isRaceRunning) { 
         stopRaceTimer(ioInstance);
@@ -275,12 +278,9 @@ export function initSocket(server) {
     
     socket.on('stop-timer', () => {
       console.log("Received stop-timer event");
-     /*  if (mode === "Finish") {
-        console.log("Race has finished. Stopping all timers.");
-      stopRaceTimer(ioInstance); // Ensure this function stops the race timer
-      stopLapTimer(ioInstance); // Stop the lap timer as well
-      isRaceRunning = false; // Update the race running state };*/
-      //ioInstance.emit("timer-update", { type: 'race', time: 0, isRunning: false }); // Notify clients
+      stopRaceTimer(ioInstance);
+      isRaceRunning = false;
+      ioInstance.emit("timer-update", { running: false });
       console.log("Race timer stopped and update emitted");
        });
 

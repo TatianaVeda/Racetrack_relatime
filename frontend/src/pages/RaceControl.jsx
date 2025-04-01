@@ -74,6 +74,7 @@ const RaceControl = () => {
           race.id === data.raceId ? { ...race, status: 'completed' } : race
         )
       );
+      setRaceEnded(true); // Mark the race as ended
     }); 
   
   return () => {
@@ -110,9 +111,8 @@ const RaceControl = () => {
     }; 
 
     const handleFinishRace = (mode) => {
-      currentMode === 'Finish';
       console.log(`Finishing race with mode: ${mode}`);
-      socket.emit('raceFinished', mode);
+      socket.emit('raceFinished', mode); // Notify the server that the race is finished
     }; 
     
   const startRace = () => {

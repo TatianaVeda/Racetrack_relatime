@@ -114,14 +114,11 @@ useEffect(() => {
       localStorage.setItem("currentRace", JSON.stringify(updatedRace));
     });
     
-  /*   socket.on("raceCompleted", (data) => {
+    socket.on("raceCompleted", (data) => {
       console.log("Race completed:", data);
-      setRaces((prevRaces) =>
-        prevRaces.map((race) =>
-          race.id === data.raceId ? { ...race, status: 'completed' } : race
-        )
-      );
-    });  */  
+      setCurrentRace(null); // Clear the current race
+      setNextRace((prev) => (prev && prev.id === data.raceId ? null : prev)); // Update next race if needed
+    });  
   
     const handleNextRaceActivated = (race) => {
       setNextRace(race);
@@ -144,7 +141,7 @@ useEffect(() => {
       socket.off('raceModeUpdate');
       socket.off('currentRaceUpdated');
       socket.off("raceStarted"); 
-      //socket.off("raceCompleted"); 
+      socket.off("raceCompleted"); 
       socket.off('nextRaceActivated', handleNextRaceActivated);
       socket.off("timer-update");
       //socket.disconnect();

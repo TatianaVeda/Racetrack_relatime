@@ -266,25 +266,50 @@
       "status": "completed",
       "isRunning": false,
       "endTime": "2025-04-01T08:05:25.286Z"
+    },
+    {
+      "id": 18,
+      "sessionName": "ee",
+      "cars": [
+        {
+          "number": 33,
+          "driver": "33"
+        },
+        {
+          "number": 44,
+          "driver": "44"
+        },
+        {
+          "number": 55,
+          "driver": "55"
+        }
+      ],
+      "status": "completed",
+      "isRunning": false,
+      "endTime": "2025-04-01T10:54:17.130Z"
     }
   ],
   "currentRace": {
-    "id": 17,
-    "sessionName": "45",
+    "id": 18,
+    "sessionName": "ee",
     "cars": [
       {
-        "number": 7,
-        "driver": "88888"
+        "number": 33,
+        "driver": "33"
+      },
+      {
+        "number": 44,
+        "driver": "44"
       },
       {
         "number": 55,
-        "driver": "5"
+        "driver": "55"
       }
     ],
     "status": "completed",
     "mode": "Finish",
     "timer": 600,
-    "startTime": "2025-04-01T07:56:41.419Z",
+    "startTime": "2025-04-01T10:53:52.376Z",
     "endTime": null,
     "isRunning": true
   },
