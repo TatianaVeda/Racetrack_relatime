@@ -1,5 +1,4 @@
 // frontend/src/hooks/useRaceUpdates.js
-
 import { useEffect, useState } from 'react';
 import socket from '../config/socket.js';
 //const socket = io(process.env.REACT_APP_WS_URL);
@@ -64,6 +63,12 @@ useEffect(() => {
     socket.on("initialRaceData",  handleInitialRaceData);
     console.log("Updated currentRace:", currentRace);
 
+     socket.on('raceAdded', (newRace) => {  // listen for raceAdded events
+      setRaces((prev) => [...prev, newRace]); // add the new
+      localStorage.setItem("races", JSON.stringify(newRace));
+      console.log("Race added:", newRace);
+    });
+    
     socket.on("raceStarted", ({status}) => { //updatedRace
       console.log("Race started update received");
       setCurrentRace((prev) => {
@@ -73,13 +78,7 @@ useEffect(() => {
         }
         return { ...prev, status };
       });
-    });
-
-    socket.on('raceAdded', (newRace) => {  // listen for raceAdded events
-      setRaces((prev) => [...prev, newRace]); // add the new
-      localStorage.setItem("races", JSON.stringify(newRace));
-      console.log("Race added:", newRace);
-    });
+    });   
  
     socket.on('raceUpdated', (updated) => { 
       if (!updated || !updated.id) {
@@ -153,8 +152,7 @@ useEffect(() => {
   }, []);
   
 console.log("Current races value:", races);
-return { races, flagMode, currentRace, nextRace };
+return { races, setRaces, flagMode, currentRace, nextRace };
 };
-export default useRaceUpdates;  
+export default useRaceUpdates;
 
- 

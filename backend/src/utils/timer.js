@@ -16,10 +16,7 @@ function attachSocketIO(ioInstance) {
    }
    
 export const startRaceTimer = (ioInstance, raceDuration) => {
-  if (raceTimerInterval) {
-    clearInterval(raceTimerInterval);
-    }
-  if (!isRaceRunning) {
+   if (!isRaceRunning) {
     raceTimer = raceDuration;
     isRaceRunning = true;
     broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRaceRunning);

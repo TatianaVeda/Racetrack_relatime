@@ -197,7 +197,7 @@ function assignCarsToDrivers(raceId, assignments) {
   race.status = 'active';
 
   currentRace = { 
-    ...race,
+    ...race, // Копирование свойств объекта race в новый объект currentRace
     status: 'active',
     mode,
     timer: 600,
@@ -243,16 +243,17 @@ function markRaceAsCompleted() {
     console.error(`Race with ID ${currentRace.id} not found in raceSessions.`);
     return { error: 'Race not found in raceSessions.' };
   }  
-  currentRace[raceIndex].isRunning = false; 
-  currentRace[raceIndex].endTime = new Date().toISOString(); // log the end time
-  currentRace[raceIndex].status = 'completed'; // mark the race as completed
+
+  // Update the race in raceSessions
+  raceSessions[raceIndex].isRunning = false; 
+  raceSessions[raceIndex].endTime = new Date().toISOString(); // log the end time
+  raceSessions[raceIndex].status = 'completed'; // mark the race as completed
      
-  //emitEvent('raceCompleted', raceSessions[raceIndex]); // emit the event to all connected clients
-  //const completedRace = currentRace.id; // save the completed race
-  saveRaceSessions(); 
-  currentRace = null; // reset the current race
-  return raceSessions[raceIndex]; 
-} 
+  saveRaceSessions(); // Save the updated state
+  const completedRace = raceSessions[raceIndex]; // Get the completed race
+  currentRace = null; // Reset the current race
+  return completedRace; 
+}
   
 function getNextRace() { 
       raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
@@ -283,6 +284,7 @@ function transitionToNextRace() {
   const raceIndex = raceSessions.findIndex((race) => race.id === nextRace.id);
   if (raceIndex !== -1) {
     raceSessions[raceIndex].status = 'active';
+    //raceSessions[raceIndex].mode = 'Danger';
   }
   saveRaceSessions();
   emitEvent('nextRaceActivated', currentRace, nextRace);//nextRace

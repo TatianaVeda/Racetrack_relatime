@@ -125,7 +125,7 @@ export function initSocket(server) {
           const nextRace = transitionToNextRace();
           if (nextRace) {
             console.log("Transitioned to next race:", nextRace.id);
-            //ioInstance.emit("nextRaceActivated", nextRace);
+            ioInstance.emit("nextRaceActivated", nextRace);
           } else {
             console.log("No next race available.");
           }        
