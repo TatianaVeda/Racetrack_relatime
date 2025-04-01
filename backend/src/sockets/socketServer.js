@@ -21,9 +21,6 @@ import {
 import { lapCompleted } from './raceControl.js';
 import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from '../utils/timer.js';
 
-// Loading state on server start
-loadRaceSessions();
-
 let ioInstance = null;
 let raceData = [];
 let flagMode = null;
@@ -31,6 +28,9 @@ let currentRace = null;
 let nextRace = null;
 let raceSessions = [];
 let isRaceRunning = false;
+// Loading state on server start
+//loadRaceSessions();
+raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
 
 // Saving state when server terminates
 process.on('SIGINT', () => {
@@ -73,7 +73,7 @@ export function initSocket(server) {
         const currentRace = getCurrentRace();
         const nextRace = getNextRace();
         //let currentRace = raceSessions.find(race => race.status === "active");
-        raceData.find(race => race.status === "active");
+        //raceData.find(race => race.status === "active");
         console.log("Current raceSessions:", raceSessions);
         console.log("Current currentRace:", currentRace);
         
@@ -118,7 +118,8 @@ export function initSocket(server) {
       }
       stopRaceTimer(ioInstance);  
        console.log("Race finished!");
-          ioInstance.emit("raceCompleted", {
+
+       ioInstance.emit("raceCompleted", {
              message: "Race is finished!", 
              raceId: completedRace.id,
              sessionName: completedRace.sessionName,

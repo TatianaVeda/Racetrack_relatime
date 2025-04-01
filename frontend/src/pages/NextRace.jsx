@@ -38,6 +38,8 @@ const NextRace = () => {
 {/* Current Race Section */}
 <div>
   <h2>Current Race</h2>
+  {currentRace ? (
+    <>
   <p><strong>Session Name:</strong> {currentRace.sessionName || 'Unnamed Race'}</p>
   <p><strong>Status:</strong> {currentRace.status}</p>
   <ul>
@@ -45,12 +47,16 @@ const NextRace = () => {
       <li key={car.number}>
         Car #{car.number} - Driver: {car.driver || 'N/A'}
       </li>
-    ))}
-  </ul>
+      ))}
+    </ul>
+  </>
+  ) : (
+    <p>No current race available.</p>
+  )}
 </div> 
    
      {/* Next Race Section */}
-       {nextRace && (
+       {nextRace ? (
         <div style={{  border: '2px solid green',
                     padding: '15px',
                     /*width: '50px', 
@@ -68,6 +74,8 @@ const NextRace = () => {
             ))}
           </ul>
         </div>
+        ) : (
+          <p>No next race available at the moment.</p>
       )}                
    { flagMode === 'Finish' && (
       <>

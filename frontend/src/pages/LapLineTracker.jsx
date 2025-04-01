@@ -16,8 +16,7 @@ const LapLineTracker = () => { //isLapRunning
     useEffect(() => {
       if (!currentRace && races.length > 0) {
           console.log("No currentRace found, checking for a started/active race...");
-          const started = races.find(race => 
-            race.status === "active");
+          const started = races.find(race => race.status === "active");
         if (started) {          
           console.log("Found a started/active race:", started);
           socket.emit("currentRaceUpdated", started);

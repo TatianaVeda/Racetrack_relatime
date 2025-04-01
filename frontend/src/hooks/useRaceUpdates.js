@@ -103,7 +103,7 @@ useEffect(() => {
       setFlagMode(data.mode); // update flag mode
     });
          
-    socket.on('currentRaceUpdated', (updatedRace) => {
+     socket.on('currentRaceUpdated', (updatedRace) => {
       setCurrentRace(updatedRace || null);
       setRaces((prevRaces) =>
         prevRaces.map((race) =>
@@ -112,7 +112,7 @@ useEffect(() => {
       );
       console.log("currentRaceUpdated:", updatedRace);
       localStorage.setItem("currentRace", JSON.stringify(updatedRace));
-    });
+    }); 
     
     socket.on("raceCompleted", (data) => {
       console.log("Race completed:", data);

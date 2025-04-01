@@ -207,6 +207,7 @@ function assignCarsToDrivers(raceId, assignments) {
   };
   saveRaceSessions(); 
   emitEvent('currentRaceUpdated', currentRace);
+  console.log('Current race set and emitted:', currentRace);
   return currentRace;
 }
 
@@ -223,13 +224,23 @@ function updateRaceMode(mode) {
 
 function getCurrentRace() {
   if (!currentRace) {
+    const activeRace = raceSessions.find((race) => race.status === "active");
+    if (activeRace) {
+      currentRace = { ...activeRace };
+      console.log("Active race found:", currentRace);
+    } else {
+    console.warn("No active race found in raceSessions.");
     const pendingRace = raceSessions.find((race) => race.status === "pending");
     if (pendingRace) {
       currentRace = { ...pendingRace };
+      console.log("Pending race set as currentRace:", currentRace);
     }
-  }
+   }
+ }
+  console.log("Returning current race:", currentRace);
   return currentRace || null;
-}
+  
+}  
 
 function markRaceAsCompleted() {
   if (!currentRace) {
@@ -252,6 +263,7 @@ function markRaceAsCompleted() {
   saveRaceSessions(); // Save the updated state
   const completedRace = raceSessions[raceIndex]; // Get the completed race
   currentRace = null; // Reset the current race
+  console.log("Race marked as completed:", completedRace);
   return completedRace; 
 }
   
@@ -290,6 +302,7 @@ function transitionToNextRace() {
   emitEvent('nextRaceActivated', currentRace, nextRace);//nextRace
   return currentRace; //nextRace
   }
+
 
   // the functions for use in other modules
   

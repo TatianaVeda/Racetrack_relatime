@@ -18,7 +18,7 @@ import { initSocket } from './sockets/socketServer.js';
 import { lapCompleted } from './sockets/raceControl.js';
 //import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './utils/timer.js';
 import cors from 'cors';
-
+ 
 import {
   getAllRaceSessions,
   assignCarsToDrivers,
@@ -32,7 +32,7 @@ import {
   markRaceAsCompleted,
   getNextRace,
   transitionToNextRace,
-} from './models/raceSessions.js';
+} from './models/raceSessions.js'; 
 
 const app = express();
 const server = createServer(app);
