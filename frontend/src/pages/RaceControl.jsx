@@ -14,8 +14,8 @@ const RaceControl = () => {
     const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     const [timer] = useState(600); //();
-    const [races, setRaces] = useState([]);
-    const [currentRace, setCurrentRace] = useState([]);
+    //const [races, setRaces] = useState([]);
+    //const [currentRace, setCurrentRace] = useState([]);
     const { races, currentRace, nextRace } = useRaceUpdates();
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
@@ -52,7 +52,7 @@ const RaceControl = () => {
       setCurrentMode(data.mode);   
       });  
       
-   socket.on('currentRaceUpdated', (updated) => {
+   /* socket.on('currentRaceUpdated', (updated) => {
       console.log("Current race updated:", updated);
       setRaces((prevRaces) =>
         prevRaces.map((race) =>
@@ -83,7 +83,7 @@ const RaceControl = () => {
         );
     });
       setRaceEnded(true); // Mark the race as ended
-    }); 
+    });  */
   
   return () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
@@ -93,7 +93,7 @@ const RaceControl = () => {
       socket.off("raceCompleted");
       //socket.disconnect();
     };
-   }, [ setCurrentMode, setNextRace ]); 
+   }, [ setCurrentMode]); 
       
     //define flag color depending on mode
    const getFlagStyle = (mode) => {

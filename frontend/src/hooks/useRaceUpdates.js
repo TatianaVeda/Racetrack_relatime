@@ -115,7 +115,20 @@ useEffect(() => {
     }); 
     
     socket.on("raceCompleted", (data) => {
+      if (!data || !data.raceId) {
+        console.error("Invalid raceCompleted data:", data);
+        return;
+      }
       console.log("Race completed:", data);
+      setRaces((prevRaces) => {
+        if (!Array.isArray(prevRaces)) {
+          console.error("Races is not an array:", prevRaces);
+          return prevRaces;
+        }
+        return prevRaces.map((race) =>
+          race.id === data.raceId ? { ...race, status: "completed" } : race
+        );
+      });
       setCurrentRace(null); // Clear the current race
       setNextRace((prev) => (prev && prev.id === data.raceId ? null : prev)); // Update next race if needed
     });  
@@ -126,8 +139,16 @@ useEffect(() => {
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
 
+    socket.on("leaderboardUpdated", (data) => {
+      console.log("Leaderboard:", data);
+    });
     socket.on("timer-update", (data) => {
+      if (typeof data.running !== "boolean") {
+        console.error("Invalid timer-update data:", data);
+        return;
+      }
       console.log("Race timer update received:", data);
+      setIsRaceRunning(data.running);
       if (!data.running) {
         setCurrentRace((prev) => (prev ? { ...prev, status: "stopped" } : prev));
       }
@@ -140,6 +161,7 @@ useEffect(() => {
       socket.off('raceDeleted');
       socket.off('raceModeUpdate');
       socket.off('currentRaceUpdated');
+      socket.off("leaderboardUpdated");
       socket.off("raceStarted"); 
       socket.off("raceCompleted"); 
       socket.off('nextRaceActivated', handleNextRaceActivated);
@@ -149,7 +171,7 @@ useEffect(() => {
   }, []);
   
 console.log("Current races value:", races);
-return { races, setRaces, flagMode, currentRace, nextRace };
+return { races, flagMode, currentRace, nextRace };
 };
 export default useRaceUpdates;
 

@@ -238,25 +238,19 @@ function getCurrentRace() {
    }
  }
   console.log("Returning current race:", currentRace);
-  return currentRace || null;
-  
+  return currentRace || null;  
 }  
 
 function markRaceAsCompleted() {
-  if (!currentRace) {
-    console.error("No active race to complete.");
-    return { error: "No active race to complete." }; 
-  }
+  if (!currentRace) return { error: "No active race to complete." }; 
   console.log('Marking race as completed:', currentRace.id);
   
   const raceIndex = raceSessions.findIndex(r => r.id === currentRace.id);
   if (raceIndex === -1) {
     console.error(`Race with ID ${currentRace.id} not found in raceSessions.`);
     return { error: 'Race not found in raceSessions.' };
-  }  
-
-  // Update the race in raceSessions
-  raceSessions[raceIndex].isRunning = false; 
+  }   // Update the race in raceSessions
+  //raceSessions[raceIndex].isRunning = false; 
   raceSessions[raceIndex].endTime = new Date().toISOString(); // log the end time
   raceSessions[raceIndex].status = 'completed'; // mark the race as completed
      

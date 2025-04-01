@@ -2,463 +2,51 @@
   "raceSessions": [
     {
       "id": 1,
-      "sessionName": "",
+      "sessionName": "12345",
       "cars": [],
-      "status": "active"
+      "status": "completed",
+      "endTime": "2025-04-01T21:01:27.136Z"
     },
     {
       "id": 2,
-      "sessionName": "33333333",
-      "cars": [
-        {
-          "number": 33,
-          "driver": "33"
-        },
-        {
-          "number": 44,
-          "driver": "44"
-        },
-        {
-          "number": 55,
-          "driver": "55"
-        },
-        {
-          "number": 66,
-          "driver": "66"
-        }
-      ],
+      "sessionName": "",
+      "cars": [],
       "status": "active"
     },
     {
       "id": 3,
-      "sessionName": "",
-      "cars": [],
-      "status": "active"
-    },
-    {
-      "id": 4,
-      "sessionName": "333",
+      "sessionName": "werty",
       "cars": [
         {
-          "number": 44,
-          "driver": "444"
+          "number": 234,
+          "driver": "34"
         },
         {
-          "number": 55,
-          "driver": "555"
-        },
-        {
-          "number": 7777,
-          "driver": "6666"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 5,
-      "sessionName": "уууу",
-      "cars": [
-        {
-          "number": 1,
-          "driver": "1"
-        },
-        {
-          "number": 2,
-          "driver": "2"
-        },
-        {
-          "number": 3,
-          "driver": "3"
-        },
-        {
-          "number": 4,
-          "driver": "4"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 6,
-      "sessionName": "дддддддд",
-      "cars": [
-        {
-          "number": 5,
-          "driver": "5"
-        },
-        {
-          "number": 55,
-          "driver": "55"
-        },
-        {
-          "number": 66,
-          "driver": "66"
-        },
-        {
-          "number": 555,
-          "driver": "555"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 7,
-      "sessionName": "tututu",
-      "cars": [
-        {
-          "number": 7,
-          "driver": "7"
-        },
-        {
-          "number": 77,
-          "driver": "77"
-        },
-        {
-          "number": 8787,
-          "driver": "7788"
-        },
-        {
-          "number": 7777777,
-          "driver": "777"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 8,
-      "sessionName": "zzzzz",
-      "cars": [
-        {
-          "number": 3,
-          "driver": "33"
-        },
-        {
-          "number": 444,
-          "driver": "3"
-        },
-        {
-          "number": 55555,
-          "driver": "6"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 9,
-      "sessionName": "455",
-      "cars": [
-        {
-          "number": 4,
-          "driver": "44"
-        },
-        {
-          "number": 44,
-          "driver": "444"
-        },
-        {
-          "number": 45,
-          "driver": "455"
-        },
-        {
-          "number": 554,
-          "driver": "55"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 10,
-      "sessionName": "lflfll",
-      "cars": [
-        {
-          "number": 2,
-          "driver": "eee"
-        },
-        {
-          "number": 4,
-          "driver": "yyyy"
+          "number": 1234,
+          "driver": "234"
         }
       ],
       "status": "completed",
-      "isRunning": false,
-      "endTime": "2025-04-01T07:43:03.800Z"
-    },
-    {
-      "id": 11,
-      "sessionName": "tttyyyyyuuuunnnnnnnn",
-      "cars": [
-        {
-          "number": 444,
-          "driver": "tttttttttttt"
-        },
-        {
-          "number": 4555,
-          "driver": "gghhh"
-        },
-        {
-          "number": 5566,
-          "driver": "ggggggggggggg"
-        }
-      ],
-      "status": "completed",
-      "isRunning": false,
-      "endTime": "2025-04-01T07:51:49.229Z"
-    },
-    {
-      "id": 12,
-      "sessionName": "",
-      "cars": [
-        {
-          "number": 1,
-          "driver": "1"
-        },
-        {
-          "number": 2,
-          "driver": "2"
-        },
-        {
-          "number": 15,
-          "driver": "55"
-        },
-        {
-          "number": 555,
-          "driver": "555"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 13,
-      "sessionName": "",
-      "cars": [],
-      "status": "active"
-    },
-    {
-      "id": 14,
-      "sessionName": "",
-      "cars": [],
-      "status": "active"
-    },
-    {
-      "id": 15,
-      "sessionName": "",
-      "cars": [],
-      "status": "active"
-    },
-    {
-      "id": 16,
-      "sessionName": "",
-      "cars": [],
-      "status": "active"
-    },
-    {
-      "id": 17,
-      "sessionName": "45",
-      "cars": [
-        {
-          "number": 7,
-          "driver": "88888"
-        },
-        {
-          "number": 55,
-          "driver": "5"
-        }
-      ],
-      "status": "completed",
-      "isRunning": false,
-      "endTime": "2025-04-01T08:05:25.286Z"
-    },
-    {
-      "id": 18,
-      "sessionName": "ee",
-      "cars": [
-        {
-          "number": 33,
-          "driver": "33"
-        },
-        {
-          "number": 44,
-          "driver": "44"
-        },
-        {
-          "number": 55,
-          "driver": "55"
-        }
-      ],
-      "status": "completed",
-      "isRunning": false,
-      "endTime": "2025-04-01T15:39:37.474Z"
-    },
-    {
-      "id": 19,
-      "sessionName": "iiii",
-      "cars": [
-        {
-          "number": 1,
-          "driver": "1"
-        },
-        {
-          "number": 2,
-          "driver": "2"
-        },
-        {
-          "number": 3,
-          "driver": "3"
-        }
-      ],
-      "status": "completed",
-      "isRunning": false,
-      "endTime": "2025-04-01T15:43:11.346Z"
-    },
-    {
-      "id": 20,
-      "sessionName": "344",
-      "cars": [
-        {
-          "number": 12,
-          "driver": "22"
-        },
-        {
-          "number": 13,
-          "driver": "df"
-        },
-        {
-          "number": 23,
-          "driver": "fdfg"
-        },
-        {
-          "number": 2334,
-          "driver": "ddfg"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 21,
-      "sessionName": "345",
-      "cars": [
-        {
-          "number": 23,
-          "driver": "23"
-        },
-        {
-          "number": 43,
-          "driver": "43"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 22,
-      "sessionName": "555",
-      "cars": [
-        {
-          "number": 444,
-          "driver": "444"
-        },
-        {
-          "number": 777,
-          "driver": "777"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 23,
-      "sessionName": "67890",
-      "cars": [
-        {
-          "number": 88,
-          "driver": "888"
-        },
-        {
-          "number": 888,
-          "driver": "888888"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 24,
-      "sessionName": "",
-      "cars": [],
-      "status": "active"
-    },
-    {
-      "id": 25,
-      "sessionName": "",
-      "cars": [],
-      "status": "active"
-    },
-    {
-      "id": 26,
-      "sessionName": "345678",
-      "cars": [
-        {
-          "number": 3456789,
-          "driver": "5"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 27,
-      "sessionName": "111111111111",
-      "cars": [
-        {
-          "number": 11111111111,
-          "driver": "111111111111"
-        },
-        {
-          "number": 22222222222222,
-          "driver": "22222222222222"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 28,
-      "sessionName": "666666665",
-      "cars": [
-        {
-          "number": 6,
-          "driver": "7"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 29,
-      "sessionName": "67890",
-      "cars": [
-        {
-          "number": 45,
-          "driver": "45"
-        },
-        {
-          "number": 54,
-          "driver": "54"
-        }
-      ],
-      "status": "active"
+      "endTime": "2025-04-01T21:05:04.809Z"
     }
   ],
   "currentRace": {
-    "id": 29,
-    "sessionName": "67890",
+    "id": 3,
+    "sessionName": "werty",
     "cars": [
       {
-        "number": 45,
-        "driver": "45"
+        "number": 234,
+        "driver": "34"
       },
       {
-        "number": 54,
-        "driver": "54"
+        "number": 1234,
+        "driver": "234"
       }
     ],
     "status": "completed",
     "mode": "Finish",
     "timer": 600,
-    "startTime": "2025-04-01T18:39:43.029Z",
+    "startTime": "2025-04-01T21:03:16.042Z",
     "endTime": null,
     "isRunning": true
   },
