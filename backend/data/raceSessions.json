@@ -2,52 +2,80 @@
   "raceSessions": [
     {
       "id": 1,
-      "sessionName": "12345",
-      "cars": [],
+      "sessionName": "1234",
+      "cars": [
+        {
+          "number": 34,
+          "driver": "4"
+        },
+        {
+          "number": 345,
+          "driver": "34"
+        }
+      ],
       "status": "completed",
-      "endTime": "2025-04-01T21:01:27.136Z"
+      "isRunning": false,
+      "endTime": "2025-04-02T11:30:46.247Z"
     },
     {
       "id": 2,
-      "sessionName": "",
-      "cars": [],
-      "status": "active"
-    },
-    {
-      "id": 3,
-      "sessionName": "werty",
+      "sessionName": "123456",
       "cars": [
         {
           "number": 234,
           "driver": "34"
         },
         {
-          "number": 1234,
-          "driver": "234"
+          "number": 2345,
+          "driver": "3"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "sessionName": "4567",
+      "cars": [
+        {
+          "number": 3,
+          "driver": "3"
+        },
+        {
+          "number": 4,
+          "driver": "4"
+        },
+        {
+          "number": 5,
+          "driver": "5"
         }
       ],
       "status": "completed",
-      "endTime": "2025-04-01T21:05:04.809Z"
+      "isRunning": false,
+      "endTime": "2025-04-02T11:32:09.040Z"
     }
   ],
   "currentRace": {
     "id": 3,
-    "sessionName": "werty",
+    "sessionName": "4567",
     "cars": [
       {
-        "number": 234,
-        "driver": "34"
+        "number": 3,
+        "driver": "3"
       },
       {
-        "number": 1234,
-        "driver": "234"
+        "number": 4,
+        "driver": "4"
+      },
+      {
+        "number": 5,
+        "driver": "5"
       }
     ],
     "status": "completed",
     "mode": "Finish",
     "timer": 600,
-    "startTime": "2025-04-01T21:03:16.042Z",
-    "endTime": null,
+    "startTime": "2025-04-02T11:31:02.248Z",
+    "endTime": "2025-04-02T11:32:21.755Z",
     "isRunning": true
   },
   "nextRace": null,

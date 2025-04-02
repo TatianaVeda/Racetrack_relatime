@@ -34,7 +34,7 @@ function loadLaps() {
 
 function saveLaps() {
     try {
-        const existingData = fs.existsSync(lapsFilePath) ? JSON.parse(fs.readFileSync(lapsFilePath, "utf-8")) : [];
+        /* const existingData = fs.existsSync(lapsFilePath) ? JSON.parse(fs.readFileSync(lapsFilePath, "utf-8")) : [];
         const mergedLaps = [...existingData, ...laps].filter((lap, index, self) =>
             index === self.findIndex((t) => (
                 t.raceId === lap.raceId && t.driver === lap.driver && t.car === lap.car && t.timestamp === lap.timestamp
@@ -43,7 +43,14 @@ function saveLaps() {
         fs.writeFileSync(lapsFilePath, JSON.stringify(laps, null, 2));
     } catch (err) {
         console.error('Error saving laps.json:', err.message);
-    }
+    } */
+        const existingData = JSON.parse(fs.readFileSync('laps.json', 'utf8')) || [];
+        if (!Array.isArray(existingData)) throw new Error("laps.json is not an array");
+        existingData.push(newLap);
+        fs.writeFileSync('laps.json', JSON.stringify(existingData, null, 2));
+      } catch (error) {
+        console.error("Error processing laps.json:", error.message);
+      }
 }
 
 function addLap(raceId, car, driver, lapTime) {

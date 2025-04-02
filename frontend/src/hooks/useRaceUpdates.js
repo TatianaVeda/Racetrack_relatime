@@ -143,14 +143,14 @@ useEffect(() => {
       console.log("Leaderboard:", data);
     });
     socket.on("timer-update", (data) => {
-      if (typeof data.running !== "boolean") {
+      if (typeof data.time !== "number" || typeof data.isRunning !== "boolean") {
         console.error("Invalid timer-update data:", data);
         return;
       }
       console.log("Race timer update received:", data);
-      setIsRaceRunning(data.running);
-      if (!data.running) {
-        setCurrentRace((prev) => (prev ? { ...prev, status: "stopped" } : prev));
+      setIsRaceRunning(data.isRunning);
+      if (!data.isRunning) {
+        setCurrentRace((prev) => (prev ? { ...prev, status: "stopped", status: "stopped", endTime: new Date().toISOString() } : prev));
       }
     }); 
 

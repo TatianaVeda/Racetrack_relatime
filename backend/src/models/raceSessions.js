@@ -237,6 +237,12 @@ function getCurrentRace() {
     }
    }
  }
+ if (currentRace && currentRace.status === "completed") {
+  const completedRace = raceSessions.find((race) => race.id === currentRace.id);
+  if (completedRace) {
+    currentRace.endTime = completedRace.endTime;
+  }
+}
   console.log("Returning current race:", currentRace);
   return currentRace || null;  
 }  
@@ -250,7 +256,7 @@ function markRaceAsCompleted() {
     console.error(`Race with ID ${currentRace.id} not found in raceSessions.`);
     return { error: 'Race not found in raceSessions.' };
   }   // Update the race in raceSessions
-  //raceSessions[raceIndex].isRunning = false; 
+  raceSessions[raceIndex].isRunning = false; 
   raceSessions[raceIndex].endTime = new Date().toISOString(); // log the end time
   raceSessions[raceIndex].status = 'completed'; // mark the race as completed
      
