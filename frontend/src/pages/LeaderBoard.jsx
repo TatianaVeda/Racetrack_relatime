@@ -20,8 +20,9 @@ const Leaderboard = () => {
   useEffect(() => {
     // listening for leaderboard updates
      socket.on('leaderboardUpdated', (data) => {
+      console.log("Leaderboard Data Received:", data);
 
-      consttransformedDrivers = data.laps.map((lap) => ({
+      const transformedDrivers = data.laps.map((lap) => ({
         car: lap.car,
         name: lap.driver,
         currentLap: lap.currentLap,

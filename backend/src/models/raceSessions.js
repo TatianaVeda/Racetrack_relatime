@@ -243,7 +243,7 @@ function getCurrentRace() {
     currentRace.endTime = completedRace.endTime;
   }
 }
-  console.log("Returning current race:", currentRace);
+  //console.log("Returning current race:", currentRace);
   return currentRace || null;  
 }  
 

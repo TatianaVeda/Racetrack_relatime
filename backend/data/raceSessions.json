@@ -98,30 +98,49 @@
       "status": "completed",
       "isRunning": false,
       "endTime": "2025-04-02T12:27:51.242Z"
+    },
+    {
+      "id": 8,
+      "sessionName": "rrr",
+      "cars": [
+        {
+          "number": 2,
+          "driver": "redf"
+        },
+        {
+          "number": 3,
+          "driver": "ewes"
+        },
+        {
+          "number": 4,
+          "driver": "tfdwe"
+        }
+      ],
+      "status": "active"
     }
   ],
   "currentRace": {
-    "id": 7,
-    "sessionName": "76543",
+    "id": 8,
+    "sessionName": "rrr",
     "cars": [
       {
+        "number": 2,
+        "driver": "redf"
+      },
+      {
+        "number": 3,
+        "driver": "ewes"
+      },
+      {
         "number": 4,
-        "driver": "4"
-      },
-      {
-        "number": 43,
-        "driver": "54"
-      },
-      {
-        "number": 44,
-        "driver": "44"
+        "driver": "tfdwe"
       }
     ],
-    "status": "completed",
-    "mode": "Finish",
+    "status": "active",
+    "mode": "Safe",
     "timer": 600,
-    "startTime": "2025-04-02T12:27:36.216Z",
-    "endTime": "2025-04-02T12:27:59.362Z",
+    "startTime": "2025-04-02T15:06:36.863Z",
+    "endTime": null,
     "isRunning": true
   },
   "nextRace": null,

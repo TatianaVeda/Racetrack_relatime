@@ -53,7 +53,7 @@ export function initSocket(server) {
     //console.log("Loaded races into WebSocket memory:", raceData);
     raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());     
     //raceData = getAllRaceSessions();
-    console.log("Loaded races into WebSocket memory:", JSON.stringify(raceSessions, null, 2));
+    //console.log("Loaded races into WebSocket memory:", JSON.stringify(raceSessions, null, 2));
 
     ioInstance.on("connection", (socket) => {
         console.log(`Socket connected🔌: ${socket.id}`);
@@ -74,7 +74,7 @@ export function initSocket(server) {
         const nextRace = getNextRace();
         //let currentRace = raceSessions.find(race => race.status === "active");
         //raceData.find(race => race.status === "active");
-        console.log("Current raceSessions:", raceSessions);
+        //console.log("Current raceSessions:", raceSessions);
         console.log("Current currentRace:", currentRace);
         
         socket.emit("initialRaceData", {
