@@ -94,7 +94,7 @@ if (!frontDeskKey || !raceControlKey || !lapLineTrackerKey) {
   process.exit(1);
 }
 console.log("Backend Loaded Keys:", { frontDeskKey, raceControlKey, lapLineTrackerKey });
-console.log('Backend DEV_MODE:', devMode);
+//console.log('Backend DEV_MODE:', devMode);
 
 //const raceControlRoutes = createRaceControlRouter(devMode);
 //switching between dev/prod:
@@ -260,7 +260,7 @@ ioInstance.on('connection', (socket) => {
         
         // Get available races after status update
         const availableRaces = getAllRaceSessions().filter(r => r.status === 'pending');
-        console.log('Available races after finish:', availableRaces);
+        //console.log('Available races after finish:', availableRaces);
         
         if (availableRaces.length > 0) {
           ioInstance.emit('nextRaceActivated', availableRaces[0]);

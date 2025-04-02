@@ -60,7 +60,7 @@ function loadRaceSessions() {
         status: session.status === 'finished' ? 'finished' : 'pending'
       }));
       
-      console.log('Loaded race sessions:', raceSessions);
+     //console.log('Loaded race sessions:', raceSessions);
       saveRaceSessions(raceSessions);
       return raceSessions;
     }
@@ -99,7 +99,7 @@ function updateRaceStatus(raceId, status) {
         }));
 
       if (nextAvailableRaces.length > 0) {
-        console.log('Available races after finish:', nextAvailableRaces);
+        //console.log('Available races after finish:', nextAvailableRaces);
         const nextRace = nextAvailableRaces[0];
         const ioInstance = getSocketInstance();
         
@@ -149,7 +149,7 @@ function saveRaceSessions(sessions) {
 }
 
 function getAllRaceSessions() {
-  console.log("Returning all races from memory:", raceSessions);
+ // console.log("Returning all races from memory:", raceSessions);
   const loadedRaces = loadRaceSessions();
   if (!Array.isArray(loadedRaces)) {
       console.error("loadRaceSessions() did not return an array!");
@@ -316,7 +316,7 @@ function markRaceAsCompleted() {
 
 function getNextRace() { 
   const pendingRaces = raceSessions.filter(race => race.status === 'pending');
-  console.log('Available pending races:', pendingRaces);
+  //console.log('Available pending races:', pendingRaces);
   return pendingRaces[0] || null;
 }
 

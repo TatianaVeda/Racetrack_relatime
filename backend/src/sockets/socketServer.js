@@ -36,7 +36,7 @@ export function initSocket(server) {
     },
   });
 
-  console.log("WebSocket initialized successfully!");
+  //console.log("WebSocket initialized successfully!");
 
   ioInstance.on("connection", (socket) => {
     console.log(`Socket connected: ${socket.id}`);   
@@ -114,7 +114,7 @@ export function initSocket(server) {
           // Save all races
           saveRaceSessions(allRaces);
           
-          console.log("Updated race:", allRaces[raceIndex]);
+          //console.log("Updated race:", allRaces[raceIndex]);
           
           // Send individual race update
           ioInstance.emit("raceUpdated", allRaces[raceIndex]);
@@ -131,14 +131,14 @@ export function initSocket(server) {
     socket.on('requestRaces', () => {
       try {        
         const allRaces = getAllRaceSessions();
-        console.log("All races from database:", allRaces);
+        //console.log("All races from database:", allRaces);
         
         const activeRace = allRaces.find(race => race.status === 'started');
         
         const pendingRaces = allRaces.filter(race => race.status === 'pending');
         
-        console.log("Active race:", activeRace);
-        console.log("Pending races:", pendingRaces);
+        //console.log("Active race:", activeRace);
+        //console.log("Pending races:", pendingRaces);
         
         socket.emit('initialRaceData', {
           races: allRaces,
