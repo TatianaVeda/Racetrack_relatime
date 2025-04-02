@@ -185,8 +185,8 @@ const RaceControl = () => {
                      ...getFlagStyle (flagMode), 
                 }}></div>
             <p>Current Race Mode:{flagMode}</p> {/* currentMode */}
-            <p>{isRaceRunning ? `Race ongoing: ${raceTime} seconds remaining` : 'No Active Races'}</p> 
-            {/* <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>*/}
+           {/* <p>{isRaceRunning ? `Race ongoing: ${raceTime} seconds remaining` : 'No Active Races'}</p>*/} 
+             <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
             <strong>Race Timer: {formattedRaceTime}</strong>
             <br></br>
           {/* current race info *//*  */}
