@@ -10,7 +10,7 @@ import socket from '../config/socket.js';
   
 const useTimer = () => {
   const [raceTime, setRaceTime] = useState(0);
-  const [isRaceRunning, setIsRaceRunning] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
   const [lapTime, setLapTime] = useState(0);
   const [isLapRunning, setIsLapRunning] = useState(false);
   const [lapTimes, setLapTimes] = useState([]);
@@ -28,7 +28,7 @@ const useTimer = () => {
         if (type === 'race') {
           console.log("Race timer update:", time, isRunning);
           setRaceTime(time);
-          setIsRaceRunning(isRunning);
+          setIsRunning(isRunning);
           
           // Clear any existing timer and start a new countdown if race is running
         //if (isRunning && time > 0) {
@@ -46,10 +46,12 @@ const useTimer = () => {
           }, 1000);
          } */
         } else if (type === 'lap') {
+          console.log("Lap timer update:", time, isRunning);
           setLapTime(time);
           setIsLapRunning(isRunning);
         }
       } catch (err) {
+        console.error("Error handling timer update:", err);
         setError('Error updating timer');
       }
     };
@@ -57,7 +59,7 @@ const useTimer = () => {
     const handleTimerFinished = () => {
       alert('Race Finished!');
       console.log("Race finished");
-      setIsRaceRunning(false);
+      setIsRunning(false);
       //setRaceTime(0);
       //setRaceFinished(true);
      /*  if (raceTimerRef.current) {
@@ -75,7 +77,7 @@ const useTimer = () => {
         clearInterval(lapTimerRef.current);
       } */
       // Reset race time to 0 and stop running state
-      setIsRaceRunning(false);
+      setIsRunning(false);
       setRaceTime(0);
     };
     
@@ -86,6 +88,7 @@ const useTimer = () => {
     }; */
 
     const handleLapFinished = (lapDuration) => {
+      console.log("Lap finished:", lapDuration);
       setLapTimes((prevLapTimes) => [...prevLapTimes, lapDuration]); // Save finished lap time
       setLapTime(0); // Reset lap timer for next lap
     };
@@ -128,7 +131,6 @@ const useTimer = () => {
       socket.off('lap-finished');
       socket.off('timer-finished');
       socket.off('stop-timer');
-      socket.off('timer-finished');
       socket.off('raceFinished');
 
       // Clean up any running timers
@@ -147,7 +149,7 @@ const formatTime = (seconds) => {
   return {
   raceTime: raceTime || 0, 
   formattedRaceTime: formatTime(raceTime),
-  isRaceRunning,
+  isRunning,
   lapTime: formatTime(lapTime),
   isLapRunning,
   lapTimes: lapTimes.map(formatTime),

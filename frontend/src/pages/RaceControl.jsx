@@ -13,16 +13,17 @@ const RaceControl = () => {
     const [ setNextRace] = useState(null);
     const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
-    const [timer] = useState(600); //();
+    //const [timer] = useState(600); //();
     //const [races, setRaces] = useState([]);
     //const [currentRace, setCurrentRace] = useState([]);
     const { races, currentRace, nextRace } = useRaceUpdates();
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
-    /* const timerValue = useTimer() ?? {}; // оператор nullish coalescing (?? {}), который подставляет пустой объект, если useTimer() вернёт null или undefined.
-    const { raceTime, formattedRaceTime } = timerValue; */
+    //const timerValue = useTimer() ?? {}; // оператор nullish coalescing (?? {}), который подставляет пустой объект, если useTimer() вернёт null или undefined.
+    //const { raceTime, formattedRaceTime } = timerValue; 
+   const {formattedRaceTime, error, isRunning,  raceTime } = useTimer();
     //alternative - const { raceTime = 0, formattedRaceTime = '' } = useTimer() || {};
-    const { raceTime, isRaceRunning, formattedRaceTime } = useTimer();  //
+    //const { raceTime, isRunning, formattedRaceTime } = useTimer();  //
     //console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
     //console.log("Front Desk Key (state):", accessKey);
   
@@ -124,17 +125,22 @@ const RaceControl = () => {
     }; 
     
   const startRace = () => {
-      //socket.emit('timerUpdate');
-      const raceDuration = 600; // 10 minutes (600 seconds)
+    if (!currentRace) {
+      console.error("No current race to start!");
+      return;
+    } 
       socket.emit("startRace");
-      socket.emit('raceUpdated');
+      socket.emit('timerUpdate');
+      //socket.emit('raceUpdated');
       setRaceInProgress(true);
+      setRaceEnded(false);
+      setFlagMode('Safe');
+      setCurrentMode("Safe");
       console.log("Race started!");
-      //socket.emit('startTimer', 600);
+      //socket.emit('startTimer', 600);// 10 minutes (600 seconds)
       
-      socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
+      socket.emit('start-timer', 600); // Emit the 'start-timer' event
       socket.emit('start-lap-timer'); // Start the lap timer
-    
       console.log("DEBUG Current Race:", currentRace);
     };
 
@@ -143,6 +149,8 @@ const RaceControl = () => {
       console.log("Next race is ready to go");
       setRaceInProgress(true);
       setRaceEnded(false);
+      setFlagMode('Safe');
+      setCurrentMode("Safe");
       updateRaceMode('Danger');
       socket.emit('start-timer', 600);
   }; 
@@ -185,8 +193,8 @@ const RaceControl = () => {
                      ...getFlagStyle (flagMode), 
                 }}></div>
             <p>Current Race Mode:{flagMode}</p> {/* currentMode */}
-           {/* <p>{isRaceRunning ? `Race ongoing: ${raceTime} seconds remaining` : 'No Active Races'}</p>*/} 
-             <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
+          <p>{ isRunning ? `Race ongoing: ${raceTime} seconds remaining` : 'No Active Races'}</p>
+              {/* <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>*/} 
             <strong>Race Timer: {formattedRaceTime}</strong>
             <br></br>
           {/* current race info *//*  */}
@@ -210,7 +218,7 @@ const RaceControl = () => {
               <button onClick={() => {
                 startRace();
                   }}>Start Race</button>      
-               /*<button onClick={startRace}>
+              /* <button onClick={startRace}>
                 Start Race: {races.length > 0 ? races[0].sessionName : "No Race Available"}
                </button> */
             )}         

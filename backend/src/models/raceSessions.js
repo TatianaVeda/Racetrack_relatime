@@ -186,7 +186,7 @@ function assignCarsToDrivers(raceId, assignments) {
   emitEvent('raceUpdated', session);
   return session;
 }
- function setCurrentRace(raceId, mode = 'Safe') {
+function setCurrentRace(raceId, mode = 'Safe') {
   const race = raceSessions.find((race) => Number(race.id) === Number(raceId));
   if (!race) {
     console.error(`Race with ID ${raceId} not found.`);
@@ -298,7 +298,7 @@ function transitionToNextRace() {
     //raceSessions[raceIndex].mode = 'Danger';
   }
   saveRaceSessions();
-  emitEvent('nextRaceActivated', currentRace, nextRace);//nextRace
+  emitEvent('nextRaceActivated', currentRace, { ...nextRace, source: "transitionToNextRace" });//nextRace
   return currentRace; //nextRace
   }
 

@@ -27,7 +27,7 @@ let flagMode = null;
 let currentRace = null;
 let nextRace = null;
 let raceSessions = [];
-let isRaceRunning = false;
+let isRunning = false;
 // Loading state on server start
 //loadRaceSessions();
 raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
@@ -64,7 +64,7 @@ export function initSocket(server) {
 
       socket.on("get-timer-status", () => {
         socket.emit("timer-update", {
-          isRunning: isRaceRunning
+          isRunning: isRunning
         });
       });
 
@@ -103,22 +103,26 @@ export function initSocket(server) {
            currentRace.status = "active";
            saveRaceSessions();
          } 
-        isRaceRunning = true; 
+        isRunning = true; 
         const raceDuration = 600;
         console.log("Race started, emitting currentRaceUpdated:", currentRace);
         ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
-// ioInstance.emit("timer-update", { isRunning: true });
+         ioInstance.emit("timer-update", { isRunning: true });
         startRaceTimer(ioInstance, raceDuration);
       });
          
     socket.on('raceFinished', () => {
+      if (currentRace && currentRace.status === "completed") {
+        console.log("Race already completed. Skipping transition.");
+        return;
+      }      
       const completedRace = markRaceAsCompleted();
       if (completedRace.error) {
         console.error(completedRace.error);
         return;
       }
       stopRaceTimer(ioInstance);  
-       console.log("Race finished!");
+      console.log("Race finished!");
 
        ioInstance.emit("raceCompleted", {
              message: "Race is finished!", 
@@ -128,17 +132,17 @@ export function initSocket(server) {
            });
           const nextRace = transitionToNextRace();
           if (nextRace) {
-            console.log("Transitioned to next race:", nextRace.id);
-            ioInstance.emit("nextRaceActivated", nextRace);
+            console.log("SOCKET: raceFinished triggered.Transitioned to next race:", nextRace.id);
+            ioInstance.emit("nextRaceActivated", { ...nextRace, source: "raceFinished" });
           } else {
             console.log("No next race available.");
           }        
       });
 
     socket.on("stopRace", () => {
-        if (isRaceRunning) { 
+        if (isRunning) { 
         stopRaceTimer(ioInstance);
-        isRaceRunning = false;
+        isRunning = false;
         ioInstance.emit("timer-update", {
           isRunning: false
         });    
@@ -233,7 +237,8 @@ export function initSocket(server) {
         } else {
           console.warn("No current race to mark as completed.");
         }
-      ioInstance.emit("timer-update", { type: 'race', time: 0, isRunning: false });
+      ioInstance.emit("timer-update", {
+        type: 'race', time: 0, isRunning: false });
       } 
       console.log(`Changing RaceMode from client to: ${mode}`);
     ioInstance.emit("raceModeUpdate", { mode }); // Emit only once
@@ -254,7 +259,7 @@ export function initSocket(server) {
                 
     socket.on('lapCompleted', (data) => {
         const { raceId, car, driver, lapTime } = data;
-        if (!isRaceRunning) {
+        if (!isRunning) {
           console.warn(`Race ${raceId} is not started yet. Ignoring lap.`);
           return;
         }
@@ -292,7 +297,7 @@ export function initSocket(server) {
     socket.on('stop-timer', () => {
       console.log("Received stop-timer event");
       stopRaceTimer(ioInstance);
-      isRaceRunning = false;
+      isRunning = false;
       ioInstance.emit("timer-update", { isRunning: false });
       console.log("Race timer stopped and update emitted");
        });
@@ -308,7 +313,7 @@ export function initSocket(server) {
       });
       
     socket.on('transitionToNextRace', () => {
-        console.log("Transitioning to next race...");
+        console.log("SOCKET: transitionToNextRace triggered");
         const nextRace = transitionToNextRace(); // raceSessions.js
       if (!nextRace) {
           console.log("No next race available.");
@@ -318,7 +323,7 @@ export function initSocket(server) {
       });     
  
     socket.on("get-timer-status", () => {
-        socket.emit("timer-update", { isRunning: isRaceRunning });
+        socket.emit("timer-update", { isRunning: isRunning });
         });   
          
     socket.on("connect_error", (err) => {

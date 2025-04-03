@@ -44,6 +44,7 @@ function useRaceUpdates() {
   }  
   });
   
+  
 useEffect(() => { 
     console.log("Initial races value:", races);
    
@@ -133,26 +134,27 @@ useEffect(() => {
       setNextRace((prev) => (prev && prev.id === data.raceId ? null : prev)); // Update next race if needed
     });  
   
-    const handleNextRaceActivated = (race) => {
-      setNextRace(race);
-      localStorage.setItem("nextRace", JSON.stringify(race));
+    const handleNextRaceActivated = (data) => {
+      setNextRace(data.nextRace);
+      localStorage.setItem("nextRace", JSON.stringify(data.nextRace));
+      console.log("Next race activated by:", data.source);
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
 
     socket.on("leaderboardUpdated", (data) => {
       console.log("Leaderboard:", data);
     });
-    socket.on("timer-update", (data) => {
+    /* socket.on("timer-update", (data) => {
       if (typeof data.time !== "number" || typeof data.isRunning !== "boolean") {
         console.error("Invalid timer-update data:", data);
         return;
       }
       console.log("Race timer update received:", data);
-      setIsRaceRunning(data.isRunning);
+      setIsRunning(data.isRunning);
       if (!data.isRunning) {
-        setCurrentRace((prev) => (prev ? { ...prev, status: "stopped", status: "stopped", endTime: new Date().toISOString() } : prev));
+        setCurrentRace((prev) => (prev ? { ...prev, status: "stopped", endTime: new Date().toISOString() } : prev));
       }
-    }); 
+    });  */
 
     return () => { // cleanup on unmount
       socket.off('initialRaceData', handleInitialRaceData);
@@ -165,7 +167,7 @@ useEffect(() => {
       socket.off("raceStarted"); 
       socket.off("raceCompleted"); 
       socket.off('nextRaceActivated', handleNextRaceActivated);
-      socket.off("timer-update");
+      
       //socket.disconnect();
     };
   }, []);
