@@ -103,7 +103,7 @@ export function initSocket(server) {
            currentRace.status = "active";
            saveRaceSessions();
          } 
-        isRaceRunning = true; 
+        //isRaceRunning = true; 
         const raceDuration = 600;
         console.log("Race started, emitting currentRaceUpdated:", currentRace);
         ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
