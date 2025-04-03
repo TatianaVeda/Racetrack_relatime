@@ -20,7 +20,6 @@ let ioInstance = null;
 
 function attachSocketIO(ioInstance) {
   initSocket(ioInstance);
-  console.log("WebSocket attached to Race Sessions via initSocket");
   if (!ioInstance) {
     ioInstance = io;
     console.log("WebSocket attached to Race Sessions");
@@ -35,7 +34,7 @@ function emitEvent(eventName, data) {
     ioInstance.emit(eventName, data);
     console.log(`WebSocket Event Emitted: ${eventName}`, data);
   } else {
-    console.warn("Socket instance is not available");
+    console.error("ioInstance is null! Event not emitted.");
   } 
 } 
 /* setTimeout(() => {

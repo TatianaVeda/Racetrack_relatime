@@ -70,7 +70,7 @@ The project consists of several interfaces designed for different user roles:
 
 - **Leaderboard**
   - Orders racers by **fastest lap time**.
-  - Displays **driver name, car number, and lap progress**.
+  - Displays **driver name, car number, and lap progress**.- Displays real-time rankings based on lap times.
 
 - **System Behavior**
   - **Race sessions disappear** from the Front Desk once it's safe to start.
@@ -78,13 +78,41 @@ The project consists of several interfaces designed for different user roles:
   - The **server persists the system state** even after a restart.
 
 ---
+📂 Project Structure
+
+racetrack/
+├── backend/
+│   ├── src/
+│   │   ├── models/          # Core logic for races, laps, and leaderboard
+│   │   ├── sockets/         # WebSocket event handlers
+│   │   ├── utils/           # Utility functions (e.g., timers)
+│   │   ├── middleware/      # Middleware for access control (e.g., accessControl.js)
+│   │   └── index.js         # Backend entry point
+│   ├── data/                # Persistent data storage (e.g., raceSessions.json)
+│   ├── [package.json](http://_vscodecontentref_/1)     # Backend dependencies and scripts
+│   └── .env                 # Backend environment variables
+├── frontend/
+│   ├── src/
+│   │   ├── pages/           # React components for UI (RaceControl, LapLineTracker, Leaderboard)
+│   │   ├── components/      # Shared components (e.g., AccessKeyPrompt, ProtectedRoute)
+│   │   ├── hooks/           # Custom React hooks (useRaceUpdates, useTimer)
+│   │   ├── config/          # WebSocket configuration (socket.js)
+│   │   ├── styles/          # CSS and styling files
+│   │   ├── App.jsx          # Main React application entry point
+│   │   └── index.js         # Frontend entry point
+│   ├── public/              # Static files (e.g., index.html)
+│   ├── build/               # Compiled frontend files
+│   ├── [package.json](http://_vscodecontentref_/2)  # Frontend dependencies and scripts
+│   └── .env                 # Frontend environment variables
+├── .gitignore               # Ignored files and directories
+├── [package.json](http://_vscodecontentref_/3)             # Root dependencies and scripts
+└── [README.md](http://_vscodecontentref_/4)                # Project documentation
 
 ## 🛠️ Installation & Setup
 
 ### Prerequisites
 - **Node.js (v22.8.0 or higher)**
 - **npm**
-- **Docker** (optional, for deployment)
 
 ### 1️⃣ Clone the Repository
 ```sh
@@ -95,6 +123,7 @@ cd racetrack
 sh
 npm install --prefix backend
 npm install --prefix frontend
+
 ```
 3️⃣ Set Up Environment Variables
 Create a .env file inside the backend folder and define:
@@ -105,25 +134,37 @@ DEV_MODE=true
 FRONT_DESK_KEY=xyz789
 RACE_CONTROL_KEY=abc123
 LAP_LINE_TRACKER_KEY=aaaaaa
-PORT=5000
-CLIENT_URL=http://localhost:3000
+PORT=8080
+CLIENT_URL=http://localhost:8080
 ```
 
 4️⃣ Start the Backend Server
 
 ```
 sh
-npm start --prefix backend
+npm update
+npm run dev --prefix backend
+
 ```
-The server will start on http://localhost:5000
+The server will start on http://localhost:8080
 
 5️⃣ Start the Frontend
 ```
 sh
-npm start --prefix frontend
-```
-The frontend will be available at http://localhost:3000
+npm run build --prefix frontend
 
+```
+The frontend will be available at http://localhost:8080
+
+📝Notes
+Data Persistence:
+
+Race sessions and leaderboard data are stored in backend/data/raceSessions.json.
+Development Mode:
+
+The application runs in development mode by default. To switch to production, update the .env files in both frontend and backend.
+
+<!-- 
 🔗 API Endpoints
 REST API (Express.js)
 Method	Endpoint	Description
@@ -133,46 +174,23 @@ POST	/api/race/stop	Stop the race
 POST	/api/race/mode	Change race mode
 GET	/api/laps	Retrieve lap data
 Example usage:
-```
 sh
-curl -X POST http://localhost:5000/api/race/mode -H "Content-Type: application/json" -d '{"mode": "Danger"}'
-```
-WebSocket Events (Socket.io)
-Event Name	Trigger	Description
-connect	On client connection	Registers a new WebSocket connection
-changeRaceMode	On mode change	Updates the race mode
-raceModeUpdate	Broadcast	Notifies all clients of mode changes
-startRace	On race start	Signals the race start
-raceStarted	Broadcast	Notifies clients that race started
-Example usage:
-```
-javascript
-socket.emit("changeRaceMode", "Hazard");
-```
-🐞 Troubleshooting
-❌ Connection Errors (ERR_CONNECTION_REFUSED)
-Ensure the backend is running on the correct port (5000).
-Check WebSocket connection in RaceControl.jsx:
-```
-javascript
-const socket = io("http://localhost:5000");
-```
-Restart the server:
+ curl -X POST http://localhost:5000/api/race/mode -H "Content-Type: application/json" -d '{"mode": "Danger"}'
+ -->
+
+🌟 Key WebSocket Events (Socket.io)
+Server-to-Client Events
+currentRaceUpdated: Sends updated race details to all clients.
+timer-update: Sends timer updates (race and lap timers).
+raceCompleted: Notifies clients when a race is completed.
+leaderboardUpdated: Sends updated leaderboard data.
+Client-to-Server Events
+startRace: Starts a new race session.
+lapCompleted: Records a completed lap for a car and driver.
+changeRaceMode: Changes the race mode (e.g., Safe, Hazard, Finish).
 
 ```
-sh
-npm start --prefix backend
-```
-❌ Module Not Found (lapLineTracker.js)
-Ensure the file backend/models/lapLineTracker.js exists.
-If missing, create it and export an empty object:
-```javascript
-module.exports = {};
-````
-Verify the import path in backend/src/routes/lapLineTracker.js:
-```
-const lapLineTracker = require('../../models/lapLineTracker');
-```
+🐞 Troubleshooting
 
 🎯 System Behavior Rules
 All interfaces communicate in real time using WebSockets (Socket.io).

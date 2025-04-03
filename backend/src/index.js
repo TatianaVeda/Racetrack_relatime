@@ -42,7 +42,7 @@ const ioInstance = initSocket(server);
 const corsOptions = {
   cors: {
     //'*' || process.env.REACT_APP_API_URL,   devMode ?:
-    origin: ["http://localhost:3000", "*"],  //process.env.NODE_ENV === 'production' ? process.env.APP_URL : 'http://localhost:3000',
+    origin: ["*"],  //process.env.NODE_ENV === 'production' ? process.env.APP_URL : 'http://localhost:3000',
     methods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE'],
     allowedHeaders: ['Content-Type', 'x-access-key', 'Authorization'],
     credentials: true,

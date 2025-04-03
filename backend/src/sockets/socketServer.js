@@ -107,7 +107,7 @@ export function initSocket(server) {
         const raceDuration = 600;
         console.log("Race started, emitting currentRaceUpdated:", currentRace);
         ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
-        ioInstance.emit("timer-update", { isRunning: true });
+// ioInstance.emit("timer-update", { isRunning: true });
         startRaceTimer(ioInstance, raceDuration);
       });
          

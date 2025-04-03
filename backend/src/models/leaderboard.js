@@ -23,6 +23,10 @@ function emitEvent(eventName, data) {
     if (ioInstance) ioInstance.emit(eventName, data);
     else console.error("ioInstance is null! Event not emitted.");
 } 
+if (!Array.isArray(leaderboard)) {
+  console.error("Leaderboard is not an array. Resetting...");
+  leaderboard = [];
+}
 function loadLeaderboard() {
   if (fs.existsSync(leaderboardFile)) { // check if file exists
       try {
