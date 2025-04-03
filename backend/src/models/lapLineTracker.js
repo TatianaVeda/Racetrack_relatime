@@ -102,12 +102,6 @@ function addLap(raceId, car, driver, lapTime) {
     const cutoffTime = Date.now() - ONE_HOUR;
     laps.splice(0, laps.length, ...laps.filter(lap => lap.timestamp > cutoffTime));
     saveLaps();
-
-    updateLeaderboard(car, driver, lapTime); 
-
-    emitEvent("leaderboardUpdated", getLeaderboard());
-    console.log("Leaderboard after update:", getLeaderboard());
-
     return lapEntry;
 }
 
