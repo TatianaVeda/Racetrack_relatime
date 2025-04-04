@@ -25,11 +25,16 @@ export const startRaceTimer = (ioInstance, raceDuration) => {
       if (raceTimer > 0) {
         raceTimer--;
         broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRaceRunning);
+        ioInstance.emit("timer-update", {
+          type: 'race',
+          time: raceTimer,
+          isRunning: true,
+        });
        } else {
         clearInterval(raceTimerInterval);
         isRaceRunning = false;
         //broadcastTimerUpdate(ioInstance, 'race', 0, isRaceRunning); 
-        ioInstance.emit('race-finished');       
+        ioInstance.emit('timer-finished');       
       }
     }, 1000);
   }

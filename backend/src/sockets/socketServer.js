@@ -62,11 +62,11 @@ export function initSocket(server) {
         console.error(`❌ Connection error Socket: ${err.message}`);
       });
 
-      socket.on("get-timer-status", () => {
+    /*   socket.on("get-timer-status", () => {
         socket.emit("timer-update", {
           isRunning: isRunning
         });
-      });
+      }); */
 
     socket.on("requestRaces", () => {
         raceData = getAllRaceSessions();
@@ -87,7 +87,7 @@ export function initSocket(server) {
     
     socket.on("startRace", () => {
         console.log("Received startRace event. Checking currentRace...");
-    ioInstance.emit("raceStarted", { message: "Race has started!" });
+         ioInstance.emit("raceStarted", { message: "Race has started!" });
                 
         if (!currentRace) {
           const validRace = raceSessions.find((race) => race.status === "pending");
@@ -107,7 +107,8 @@ export function initSocket(server) {
         const raceDuration = 600;
         console.log("Race started, emitting currentRaceUpdated:", currentRace);
         ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
-         ioInstance.emit("timer-update", { isRunning: true });
+         ioInstance.emit("timer-update", { type: 'race',
+          time: raceDuration, isRunning: true });
         startRaceTimer(ioInstance, raceDuration);
       });
          

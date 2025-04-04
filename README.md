@@ -106,7 +106,10 @@ racetrack/
 │   └── .env                 # Frontend environment variables
 ├── .gitignore               # Ignored files and directories
 ├── [package.json](http://_vscodecontentref_/3)             # Root dependencies and scripts
-└── [README.md](http://_vscodecontentref_/4)                # Project documentation
+└── [README.md](http://_vscodecontentref_/4)                # 
+
+---
+Project documentation
 
 ## 🛠️ Installation & Setup
 
@@ -115,9 +118,13 @@ racetrack/
 - **npm**
 
 ### 1️⃣ Clone the Repository
-```sh
+
+```
+sh
 git clone https://github.com/your-username/racetrack.git
 cd racetrack
+```
+
 2️⃣ Install Dependencies
 ```
 sh
@@ -126,16 +133,31 @@ npm install --prefix frontend
 
 ```
 3️⃣ Set Up Environment Variables
-Create a .env file inside the backend folder and define:
-```
-ini
 
-DEV_MODE=true
+## .env file inside the frontend
+```
+# URL API-server
+REACT_APP_URL=http://localhost:8080
+REACT_APP_WS_URL=ws://localhost:8080 
+# access keys for interfaces
+REACT_APP_FRONT_DESK_KEY=xyz789
+REACT_APP_RACE_CONTROL_KEY=abc123
+REACT_APP_LAP_LINE_TRACKER_KEY=aaaaaa
+REACT_APP_DEV_MODE=true
+```
+##.env file inside the backend
+
+```
+# Environment variables for access keys in backend
+PORT=8080
+APP_URL=http://localhost:8080
+# access keys
 FRONT_DESK_KEY=xyz789
 RACE_CONTROL_KEY=abc123
 LAP_LINE_TRACKER_KEY=aaaaaa
-PORT=8080
-CLIENT_URL=http://localhost:8080
+
+DEV_MODE=true
+SKIP_PREFLIGHT_CHECK=true
 ```
 
 4️⃣ Start the Backend Server
@@ -164,20 +186,6 @@ Development Mode:
 
 The application runs in development mode by default. To switch to production, update the .env files in both frontend and backend.
 
-<!-- 
-🔗 API Endpoints
-REST API (Express.js)
-Method	Endpoint	Description
-GET	/api/race/status	Get current race status
-POST	/api/race/start	Start the race
-POST	/api/race/stop	Stop the race
-POST	/api/race/mode	Change race mode
-GET	/api/laps	Retrieve lap data
-Example usage:
-sh
- curl -X POST http://localhost:5000/api/race/mode -H "Content-Type: application/json" -d '{"mode": "Danger"}'
- -->
-
 🌟 Key WebSocket Events (Socket.io)
 Server-to-Client Events
 currentRaceUpdated: Sends updated race details to all clients.
@@ -189,7 +197,6 @@ startRace: Starts a new race session.
 lapCompleted: Records a completed lap for a car and driver.
 changeRaceMode: Changes the race mode (e.g., Safe, Hazard, Finish).
 
-```
 🐞 Troubleshooting
 
 🎯 System Behavior Rules
