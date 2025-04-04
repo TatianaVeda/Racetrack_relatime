@@ -34,17 +34,19 @@ function useRaceUpdates() {
 
   const [nextRace, setNextRace] = useState(() => {
     try {
-    const stored = localStorage.getItem("nextRace");
-    if (!stored) return null;
-    const parsed = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (error) {
-    console.error("Error parsing 'nextRace' from localStorage:", error);
-    return null;
-  }  
+      const stored = localStorage.getItem("nextRace");
+      if (!stored) return null;
+      const parsed = JSON.parse(stored);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      console.error("Error parsing 'nextRace' from localStorage:", error);
+      return null;
+    }  
   });
+
+  const [leaderboard, setLeaderboard] = useState([]); // leaderboard is defined at the top level
   
-useEffect(() => { 
+  useEffect(() => { 
     console.log("Initial races value:", races);
    
     if (!socket.connected) {
@@ -63,7 +65,7 @@ useEffect(() => {
     socket.on("initialRaceData",  handleInitialRaceData);
     console.log("Updated currentRace:", currentRace);
 
-     socket.on('raceAdded', (newRace) => {  // listen for raceAdded events
+    socket.on('raceAdded', (newRace) => {  // listen for raceAdded events
       setRaces((prev) => [...prev, newRace]); // add the new
       localStorage.setItem("races", JSON.stringify(newRace));
       console.log("Race added:", newRace);
@@ -138,10 +140,12 @@ useEffect(() => {
       localStorage.setItem("nextRace", JSON.stringify(race));
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
-
+    
     socket.on("leaderboardUpdated", (data) => {
-      console.log("Leaderboard:", data);
+      console.log("Leaderboard Updated:", data);
+      setLeaderboard(data);
     });
+    
     socket.on("timer-update", (data) => {
       if (typeof data.time !== "number" || typeof data.isRunning !== "boolean") {
         console.error("Invalid timer-update data:", data);
@@ -171,7 +175,7 @@ useEffect(() => {
   }, []);
   
 console.log("Current races value:", races);
-return { races, flagMode, currentRace, nextRace };
+return { races, flagMode, currentRace, nextRace, leaderboard };
 };
 export default useRaceUpdates;
 

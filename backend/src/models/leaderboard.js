@@ -61,14 +61,14 @@ function resetLeaderboard() {
 }
   
 function addLap(driver, car, lapTime) {
-  const entry = leaderboard.laps.find((lap) =>lap.car === car && lap.driver === driver  );
+  const entry = leaderboard.find((lap) =>lap.car === car && lap.driver === driver  );
     
     if (entry) {
       entry.lapTimes.push(lapTime);
       entry.fastestLap = Math.min(entry.fastestLap, lapTime);
       entry.currentLap += 1;
     } else {
-      leaderboard.laps.push({
+      leaderboard.push({
         car,
         driver,
         lapTimes: [lapTime],
@@ -76,19 +76,21 @@ function addLap(driver, car, lapTime) {
         currentLap: 1,
       });
     }
-    leaderboard.laps.sort((a, b) => a.fastestLap - b.fastestLap); // sort by fastest lap
+    leaderboard.sort((a, b) => a.fastestLap - b.fastestLap); // sort by fastest lap
+    saveLeaderboard();
     emitEvent('leaderboardUpdated', leaderboard);
 
   return entry;
   }
- function updateLeaderboard(car, driver, lapTime) {
+  
+  function updateLeaderboard(car, driver, lapTime) {
     console.log(`Updating Leaderboard:`, { car, driver, lapTime });
     
     if (!Array.isArray(leaderboard)) {
       console.error("Leaderboard is not an array. Resetting...");
       leaderboard = [];
     }
-    console.log(`📌 Current Leaderboard (Before Update):`, JSON.stringify(leaderboard, null, 2));
+    console.log(`Current Leaderboard (Before Update):`, JSON.stringify(leaderboard, null, 2));
   
     const now = Date.now();
     const DUPLICATE_LAP_INTERVAL = 5000;
@@ -96,18 +98,19 @@ function addLap(driver, car, lapTime) {
     let entry = leaderboard.find(lap => lap.car === car && lap.driver === driver  );
   
     if (entry) {   
-      console.log(`🔄 Updating existing entry for ${driver} in ${car}`);   
+      console.log(`Updating existing entry for ${driver} in ${car}`);
+      
       if (entry.lastLapTimestamp && (now - entry.lastLapTimestamp) < DUPLICATE_LAP_INTERVAL) { // check if this lap is a duplicate
         console.warn(`Duplicate lap detected within 5 seconds. Ignoring.`);
-          return;
+        return;
       }
         
-        entry.lastLapTimestamp = now;
-        entry.lapTimes.push(lapTime);
-        entry.fastestLap = Math.min(entry.fastestLap, lapTime);
-        entry.currentLap += 1;
+      entry.lastLapTimestamp = now;
+      entry.lapTimes.push(lapTime);
+      entry.fastestLap = Math.min(entry.fastestLap, lapTime);
+      entry.currentLap += 1;
     } else {
-        console.log(`➕ Adding NEW driver ${driver} with ${car} to the leaderboard.`);
+      console.log(`Adding NEW driver ${driver} with ${car} to the leaderboard.`);
           
       entry = {
           car,
@@ -120,24 +123,24 @@ function addLap(driver, car, lapTime) {
       leaderboard.push(entry);
     }
   
-    console.log(`✅ Leaderboard (After Update):`, JSON.stringify(leaderboard, null, 2));
+    console.log(`Leaderboard (After Update):`, JSON.stringify(leaderboard, null, 2));
     saveLeaderboard();
     emitEvent('leaderboardUpdated', getLeaderboard());
   }
 
   function getLeaderboard() {
-    console.log(`📢 Fetching Leaderboard...`);
-  console.log(`📌 Raw Leaderboard:`, JSON.stringify(leaderboard, null, 2));
-  if (!Array.isArray(leaderboard)) {
-    console.error("Leaderboard is not an array! Resetting...");
-    leaderboard = [];
-  }
-  const filtered = leaderboard
+    console.log(`Fetching Leaderboard...`);
+    console.log(`Raw Leaderboard:`, JSON.stringify(leaderboard, null, 2));
+    if (!Array.isArray(leaderboard)) {
+      console.error("Leaderboard is not an array! Resetting...");
+      leaderboard = [];
+    }
+    const sortedLeaderboard = leaderboard
         .filter(entry => entry.fastestLap !== undefined) // Avoid undefined values
         .sort((a, b) => Number(a.fastestLap) - Number(b.fastestLap)); // Sort by fastest lap time
 
-    console.log(`🎯 Filtered Leaderboard:`, JSON.stringify(filtered, null, 2));
-    return filtered;
+    console.log(`Sorted Leaderboard:`, JSON.stringify(sortedLeaderboard, null, 2));
+    return sortedLeaderboard;
    /*  return leaderboard.laps.map((entry) => ({ // map the leaderboard entries
       car: entry.car,
       driver: entry.driver,

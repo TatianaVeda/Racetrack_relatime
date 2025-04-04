@@ -90,6 +90,7 @@ function addLap(raceId, car, driver, lapTime) {
         console.warn(`Duplicate lap detected. Ignoring lap for ${car} and ${driver}.`);
         return { error: `Duplicate lap detected for race ${raceId}, driver ${driver}, car ${car}.` };
     }
+    
     const lapEntry = { raceId, car, driver, lapTime };
     laps.push(lapEntry);
     saveLaps();
