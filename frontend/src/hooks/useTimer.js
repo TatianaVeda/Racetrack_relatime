@@ -10,7 +10,7 @@ import socket from '../config/socket.js';
   
 const useTimer = () => {
   const [raceTime, setRaceTime] = useState(0);
-  const [isRaceRunning, setIsRaceRunning] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
   const [lapTime, setLapTime] = useState(0);
   const [isLapRunning, setIsLapRunning] = useState(false);
   const [lapTimes, setLapTimes] = useState([]);
@@ -23,41 +23,41 @@ const useTimer = () => {
     //const lapTimerRef = useRef(null);
 
   useEffect(() => {
-    const handleTimerUpdate = ({ type, time, isRunning }) => {
+    const handleTimerUpdate = (data) => {
       try {
-        if (type === 'race') {
-          console.log("Race timer update:", time, isRunning);
-          setRaceTime(time);
-          setIsRaceRunning(isRunning);
+        console.log("Timer update received in useTimer:", data);
+        
+        if (data.type === 'race') {
+          console.log("Race timer update:", data.time, data.isRunning);
+          setRaceTime(data.time);
+          setIsRunning(data.isRunning);
+        } 
+        else if (data.type === 'lap') {
+          setLapTime(data.time);
+          setIsLapRunning(data.isRunning);
+        }
+        else if (data.timeRemaining !== undefined) {
+          console.log("Race timer update (alt format):", data.timeRemaining, data.isRunning);
+          setRaceTime(data.timeRemaining);
+          setIsRunning(data.isRunning || false);          
           
-          // Clear any existing timer and start a new countdown if race is running
-        //if (isRunning && time > 0) {
-          //if (raceTimerRef.current) clearInterval(raceTimerRef.current);
-          
-          //raceTimerRef.current = setInterval(() => {
-            /* setRaceTime(prevTime => {
-              if (prevTime <= 1) {
-               // clearInterval(raceTimerRef.current);
-                setIsRaceRunning(false);
-                return 0;
-              }
-              return prevTime - 1;
-            });
-          }, 1000);
-         } */
-        } else if (type === 'lap') {
-          setLapTime(time);
-          setIsLapRunning(isRunning);
+          setIsLapRunning(data.isRunning || false);
+        }
+        else {
+          console.log("Simple timer update:", data.isRunning);
+          setIsRunning(data.isRunning || false);
+          setIsLapRunning(data.isRunning || false);
         }
       } catch (err) {
+        console.error("Error in handleTimerUpdate:", err);
         setError('Error updating timer');
       }
-    };
+    };    
     
     const handleTimerFinished = () => {
       alert('Race Finished!');
       console.log("Race finished");
-      setIsRaceRunning(false);
+      setIsRunning(false);
       //setRaceTime(0);
       //setRaceFinished(true);
      /*  if (raceTimerRef.current) {
@@ -75,7 +75,7 @@ const useTimer = () => {
         clearInterval(lapTimerRef.current);
       } */
       // Reset race time to 0 and stop running state
-      setIsRaceRunning(false);
+      setIsRunning(false);
       setRaceTime(0);
     };
     
@@ -86,6 +86,7 @@ const useTimer = () => {
     }; */
 
     const handleLapFinished = (lapDuration) => {
+      console.log("Lap finished:", lapDuration);
       setLapTimes((prevLapTimes) => [...prevLapTimes, lapDuration]); // Save finished lap time
       setLapTime(0); // Reset lap timer for next lap
     };
@@ -147,7 +148,7 @@ const formatTime = (seconds) => {
   return {
   raceTime: raceTime || 0, 
   formattedRaceTime: formatTime(raceTime),
-  isRaceRunning,
+  isRunning,
   lapTime: formatTime(lapTime),
   isLapRunning,
   lapTimes: lapTimes.map(formatTime),

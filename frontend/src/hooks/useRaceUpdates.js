@@ -133,9 +133,10 @@ useEffect(() => {
       setNextRace((prev) => (prev && prev.id === data.raceId ? null : prev)); // Update next race if needed
     });  
   
-    const handleNextRaceActivated = (race) => {
-      setNextRace(race);
-      localStorage.setItem("nextRace", JSON.stringify(race));
+    const handleNextRaceActivated = (data) => {
+      setNextRace(data.nextRace);
+      localStorage.setItem("nextRace", JSON.stringify(nextRace));
+      console.log("Next race activated by:", data.source);
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
 
@@ -166,7 +167,7 @@ useEffect(() => {
       socket.off("raceStarted"); 
       socket.off("raceCompleted"); 
       socket.off('nextRaceActivated', handleNextRaceActivated);
-      socket.off("timer-update");
+      //socket.off("timer-update");
       //socket.disconnect();
     };
   }, []);

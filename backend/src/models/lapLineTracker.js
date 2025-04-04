@@ -95,9 +95,6 @@ function addLap(raceId, car, driver, lapTime) {
     saveLaps();
     console.log("Saved lap data:", laps);
 
-    updateLeaderboard( car, driver, lapTime); 
-    emitEvent("leaderboardUpdated", getLeaderboard());
-    console.log("Leaderboard after update:", getLeaderboard());
     const ONE_HOUR = 60 * 60 * 1000; //clean up old laps older than 1 hour
     const cutoffTime = Date.now() - ONE_HOUR;
     laps.splice(0, laps.length, ...laps.filter(lap => lap.timestamp > cutoffTime));

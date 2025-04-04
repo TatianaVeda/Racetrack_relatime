@@ -12,15 +12,16 @@ const raceSessionsFile = path.resolve(__dirname, '../../data/raceSessions.json')
 
 import { initSocket, getSocketInstance } from '../sockets/socketServer.js';
 export let raceSessions = []; // Array to store race sessions
+export let currentRaceId = null;
 export let currentRace = null;
-export let nextRace = null; //
+export let nextRace = null;
 export let flagMode = null;
 let ioInstance = null; 
 
 
 function attachSocketIO(ioInstance) {
   initSocket(ioInstance);
-  console.log("WebSocket attached to Race Sessions via initSocket");
+  //console.log("WebSocket attached to Race Sessions via initSocket");
   if (!ioInstance) {
     ioInstance = io;
     console.log("WebSocket attached to Race Sessions");
@@ -36,6 +37,7 @@ function emitEvent(eventName, data) {
     console.log(`WebSocket Event Emitted: ${eventName}`, data);
   } else {
     console.warn("Socket instance is not available");
+    console.error("ioInstance is null! Event not emitted.");
   } 
 } 
 /* setTimeout(() => {
@@ -187,7 +189,7 @@ function assignCarsToDrivers(raceId, assignments) {
   emitEvent('raceUpdated', session);
   return session;
 }
- function setCurrentRace(raceId, mode = 'Safe') {
+function setCurrentRace(raceId, mode = 'Safe') {
   const race = raceSessions.find((race) => Number(race.id) === Number(raceId));
   if (!race) {
     console.error(`Race with ID ${raceId} not found.`);
@@ -195,19 +197,17 @@ function assignCarsToDrivers(raceId, assignments) {
   }
   console.log('Setting current race:', raceId, 'Initial Status:', race.status);
   race.status = 'active';
-
-  currentRace = { 
-    ...race, // Копирование свойств объекта race в новый объект currentRace
-    status: 'active',
-    mode,
-    timer: 600,
-    startTime: new Date().toISOString(),
-    endTime: null,
-    isRunning: true,
-  };
+  race.mode = mode;
+  race.timer = 600;
+  race.startTime = new Date().toISOString();
+  race.endTime = null;
+  race.isRunning = true;
+  
+  currentRace = race;
+  currentRaceId = raceId;
+    
   saveRaceSessions(); 
   emitEvent('currentRaceUpdated', currentRace);
-  console.log('Current race set and emitted:', currentRace);
   return currentRace;
 }
 
@@ -299,7 +299,7 @@ function transitionToNextRace() {
     //raceSessions[raceIndex].mode = 'Danger';
   }
   saveRaceSessions();
-  emitEvent('nextRaceActivated', currentRace, nextRace);//nextRace
+  emitEvent('nextRaceActivated', currentRace, { ...nextRace, source: "transitionToNextRace" });//nextRace
   return currentRace; //nextRace
   }
 

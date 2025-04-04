@@ -25,6 +25,24 @@ const LapLineTracker = () => { //isLapRunning
       }
     }, [races, currentRace]);
 
+    useEffect(() => {
+      const debugTimerEvent = (data) => {
+        console.log("🕒 TIMER EVENT RECEIVED:", data);
+        setDebugInfo(prev => ({
+          ...prev, 
+          lastTimerEvent: data,
+          timerEventTime: new Date().toISOString()
+        }));
+        setIsLapRunning(data.isRunning);
+      };
+  
+    socket.on("timer-update", debugTimerEvent);
+  
+    return () => {
+      socket.off("timer-update", debugTimerEvent);
+    };
+  }, []);    
+
     // Socket event listeners
     useEffect(() => {
       const handleInitialRaceData = (data) => {
@@ -33,11 +51,23 @@ const LapLineTracker = () => { //isLapRunning
             //setCurrentRace(data.currentRace);
            socket.emit("currentRaceUpdated", data.currentRace);
           }
-        };
+    };
         
     const handleTimerUpdate = (data) => {
-      console.log("Timer update received. isRunning:", data.isRunning);
-      setIsLapRunning(data.isRunning);
+      console.log("🕒 TIMER EVENT RECEIVED in LapLineTracker:", data);
+      
+      // Accept any format of timer update
+      const isRunning = data.isRunning || data.isRunning || false;
+      
+      setIsLapRunning(isRunning);
+      console.log("Setting isLapRunning to:", isRunning);
+      
+      setDebugInfo(prev => ({
+        ...prev,
+        lastTimerEvent: data,
+        timerEventTime: new Date().toISOString(),
+        isLapRunning: isRunning
+      }));
     };
 
     const handleRaceFinished = () => {
@@ -90,6 +120,28 @@ const LapLineTracker = () => { //isLapRunning
             [carNumber]: (prev[carNumber] || 0) + 1,
         }));
     };
+
+    // Add this to your LapLineTracker.jsx component:
+
+const forceTimerStart = () => {
+  console.log("Force starting timer");
+  socket.emit("force-start-timer", { duration: 600 });
+};
+
+// Add this button to your UI:
+<button 
+  onClick={forceTimerStart}
+  style={{
+    margin: "10px",
+    padding: "10px",
+    background: "purple",
+    color: "white",
+    border: "none",
+    borderRadius: "5px"
+  }}
+>
+  Force Start Timer
+</button>
 
     // UI before race starts
      if (!showLapButtons) {

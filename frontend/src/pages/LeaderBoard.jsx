@@ -21,7 +21,7 @@ const Leaderboard = () => {
     // listening for leaderboard updates
      socket.on('leaderboardUpdated', (data) => {
 
-      consttransformedDrivers = data.laps.map((lap) => ({
+      const transformedDrivers = data.laps.map((lap) => ({
         car: lap.car,
         name: lap.driver,
         currentLap: lap.currentLap,
@@ -39,7 +39,7 @@ const Leaderboard = () => {
       setDrivers(sortedDrivers); //setCars(sortedCars);
     }); 
 
-      socket.on('timerUpdate', (time) => {
+      socket.on('timer-update', (time) => {
       setRemainingTime(time); 
     });
 
@@ -50,7 +50,7 @@ const Leaderboard = () => {
     // Cleanup on unmount removes the listener when the component unmounts)
     return () => {
       socket.off('leaderboardUpdated');
-      socket.off('timerUpdate');
+      socket.off('timer-update');
       socket.off('raceModeUpdate');
     };
   }, []);
