@@ -123,32 +123,32 @@ app.use('/race-flag', updateRaceMode );//updateRaceMode
 
 // Add this to your server's index.js or wherever your Express routes are defined:
 
-app.get('/api/debug/force-timer/:raceId', (req, res) => {
-  try {
-    const raceId = parseInt(req.params.raceId);
-    console.log(`Force starting timer for race ${raceId}`);
+// app.get('/api/debug/force-timer/:raceId', (req, res) => {
+//   try {
+//     const raceId = parseInt(req.params.raceId);
+//     console.log(`Force starting timer for race ${raceId}`);
     
-    // Get required functions
-    const { startRaceTimer } = require('./utils/timer.js');
-    const { getCurrentRace } = require('./models/raceSessions.js');
+//     // Get required functions
+//     const { startRaceTimer } = require('./utils/timer.js');
+//     const { getCurrentRace } = require('./models/raceSessions.js');
     
-    // Get the socket instance
-    const io = global.ioInstance; 
+//     // Get the socket instance
+//     const io = global.ioInstance; 
     
-    if (!io) {
-      return res.status(500).send("Socket.io instance not available");
-    }
+//     if (!io) {
+//       return res.status(500).send("Socket.io instance not available");
+//     }
     
-    // Force start the timer
-    startRaceTimer(io, 600);
+//     // Force start the timer
+//     startRaceTimer(io, 600);
     
-    // Return success
-    return res.json({ success: true, message: "Timer forced to start" });
-  } catch (error) {
-    console.error("Error forcing timer:", error);
-    return res.status(500).json({ error: error.message });
-  }
-});
+//     // Return success
+//     return res.json({ success: true, message: "Timer forced to start" });
+//   } catch (error) {
+//     console.error("Error forcing timer:", error);
+//     return res.status(500).json({ error: error.message });
+//   }
+// });
 
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => {

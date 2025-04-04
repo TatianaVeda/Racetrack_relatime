@@ -25,23 +25,23 @@ const LapLineTracker = () => { //isLapRunning
       }
     }, [races, currentRace]);
 
-    useEffect(() => {
-      const debugTimerEvent = (data) => {
-        console.log("🕒 TIMER EVENT RECEIVED:", data);
-        setDebugInfo(prev => ({
-          ...prev, 
-          lastTimerEvent: data,
-          timerEventTime: new Date().toISOString()
-        }));
-        setIsLapRunning(data.isRunning);
-      };
+  //   useEffect(() => {
+  //     const debugTimerEvent = (data) => {
+  //       console.log("TIMER EVENT RECEIVED:", data);
+  //       setDebugInfo(prev => ({
+  //         ...prev, 
+  //         lastTimerEvent: data,
+  //         timerEventTime: new Date().toISOString()
+  //       }));
+  //       setIsLapRunning(data.isRunning);
+  //     };
   
-    socket.on("timer-update", debugTimerEvent);
+  //   socket.on("timer-update", debugTimerEvent);
   
-    return () => {
-      socket.off("timer-update", debugTimerEvent);
-    };
-  }, []);    
+  //   return () => {
+  //     socket.off("timer-update", debugTimerEvent);
+  //   };
+  // }, []);    
 
     // Socket event listeners
     useEffect(() => {
@@ -54,7 +54,7 @@ const LapLineTracker = () => { //isLapRunning
     };
         
     const handleTimerUpdate = (data) => {
-      console.log("🕒 TIMER EVENT RECEIVED in LapLineTracker:", data);
+      console.log("TIMER EVENT RECEIVED in LapLineTracker:", data);
       
       // Accept any format of timer update
       const isRunning = data.isRunning || data.isRunning || false;
@@ -62,12 +62,12 @@ const LapLineTracker = () => { //isLapRunning
       setIsLapRunning(isRunning);
       console.log("Setting isLapRunning to:", isRunning);
       
-      setDebugInfo(prev => ({
-        ...prev,
-        lastTimerEvent: data,
-        timerEventTime: new Date().toISOString(),
-        isLapRunning: isRunning
-      }));
+      // setDebugInfo(prev => ({
+      //   ...prev,
+      //   lastTimerEvent: data,
+      //   timerEventTime: new Date().toISOString(),
+      //   isLapRunning: isRunning
+      // }));
     };
 
     const handleRaceFinished = () => {
@@ -102,7 +102,7 @@ const LapLineTracker = () => { //isLapRunning
     
     const showLapButtons =
     currentRace &&
-    (currentRace.status === "active") &&
+  ((currentRace.status === "active") || (currentRace.status === "pending")) &&
     isLapRunning;
 
     const handleLapCompleted = (carNumber, driver) => { //lap completed event

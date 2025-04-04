@@ -23,9 +23,7 @@ function useRaceUpdates() {
   const [currentRace, setCurrentRace] = useState(() => { 
     try { 
     const stored = localStorage.getItem("currentRace");
-    if (!stored) return null;
-    const parsed = JSON.parse(stored);
-      return Array.isArray(parsed) ? parsed : [];
+    return stored ? JSON.parse(stored) : null;
     } catch (error) {
       console.error("Error parsing 'currentRace' from localStorage:", error);
       return null;

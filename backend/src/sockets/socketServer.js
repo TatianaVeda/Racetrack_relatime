@@ -107,6 +107,7 @@ socket.on("startRace", (data) => {
   currentRace = setCurrentRace(raceToStart.id, 'Safe');
   currentRace.status = "active";
   currentRace.isRunning = true;
+  isRunning = true; //updating the global variable
   currentRace.startTime = new Date().toISOString();
   currentRace.endTime = null;
   saveRaceSessions();
@@ -284,7 +285,7 @@ socket.on("force-start-timer", (data) => {
           console.warn(`Race ${raceId} is not started yet. Ignoring lap.`);
           return;
         }
-        const race = raceSessions.find((race) => race.id === raceId && race.status === "active");
+        const race = raceSessions.find((race) => race.id === raceId && (race.status === "active" || race.status === "pending"));
         if (!race) {
           console.warn(`Race ${raceId} is not active. Ignoring lap.`);
           return;

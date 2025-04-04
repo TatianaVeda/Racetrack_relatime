@@ -44,9 +44,9 @@ function saveLaps() {
     } catch (err) {
         console.error('Error saving laps.json:', err.message);
     } */
-        const existingData = JSON.parse(fs.readFileSync('laps.json', 'utf8')) || [];
+        const existingData = JSON.parse(fs.readFileSync(lapsFilePath, 'utf8')) || [];
         if (!Array.isArray(existingData)) throw new Error("laps.json is not an array");
-        existingData.push(newLap);
+        existingData.push(lapEntry);
         fs.writeFileSync('laps.json', JSON.stringify(existingData, null, 2));
       } catch (error) {
         console.error("Error processing laps.json:", error.message);
@@ -90,7 +90,7 @@ function addLap(raceId, car, driver, lapTime) {
         console.warn(`Duplicate lap detected. Ignoring lap for ${car} and ${driver}.`);
         return { error: `Duplicate lap detected for race ${raceId}, driver ${driver}, car ${car}.` };
     }
-    const lapEntry = { raceId, car, driver, lapTime };
+    const lapEntry = { raceId, car, driver, lapTime, timestamp: now };
     laps.push(lapEntry);
     saveLaps();
     console.log("Saved lap data:", laps);

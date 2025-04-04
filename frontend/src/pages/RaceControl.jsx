@@ -10,13 +10,13 @@ import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 
 const RaceControl = () => {
     const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-    const [ setNextRace] = useState(null);
+    const [nextRace] = useState(null);
     const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     //const [timer] = useState(600); //();
     //const [races, setRaces] = useState([]);
     //const [currentRace, setCurrentRace] = useState([]);
-    const { races, currentRace, nextRace } = useRaceUpdates();
+    const { races, currentRace } = useRaceUpdates();
     const [raceInProgress, setRaceInProgress] = useState(false);
     const [raceEnded, setRaceEnded] = useState(false);
     /* const timerValue = useTimer() ?? {}; // оператор nullish coalescing (?? {}), который подставляет пустой объект, если useTimer() вернёт null или undefined.

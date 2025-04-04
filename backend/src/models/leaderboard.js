@@ -66,27 +66,27 @@ function resetLeaderboard() {
     console.log("Leaderboard Reset:", leaderboard);
 }
   
-function addLap(driver, car, lapTime) {
-  const entry = leaderboard.laps.find((lap) =>lap.car === car && lap.driver === driver  );
+// function addLap(driver, car, lapTime) {
+//   const entry = leaderboard.laps.find((lap) =>lap.car === car && lap.driver === driver  );
     
-    if (entry) {
-      entry.lapTimes.push(lapTime);
-      entry.fastestLap = Math.min(entry.fastestLap, lapTime);
-      entry.currentLap += 1;
-    } else {
-      leaderboard.laps.push({
-        car,
-        driver,
-        lapTimes: [lapTime],
-        fastestLap: lapTime,
-        currentLap: 1,
-      });
-    }
-    leaderboard.laps.sort((a, b) => a.fastestLap - b.fastestLap); // sort by fastest lap
-    emitEvent('leaderboardUpdated', leaderboard);
+//     if (entry) {
+//       entry.lapTimes.push(lapTime);
+//       entry.fastestLap = Math.min(entry.fastestLap, lapTime);
+//       entry.currentLap += 1;
+//     } else {
+//       leaderboard.laps.push({
+//         car,
+//         driver,
+//         lapTimes: [lapTime],
+//         fastestLap: lapTime,
+//         currentLap: 1,
+//       });
+//     }
+//     leaderboard.laps.sort((a, b) => a.fastestLap - b.fastestLap); // sort by fastest lap
+//     emitEvent('leaderboardUpdated', leaderboard);
 
-  return entry;
-  }
+//   return entry;
+//   }
  function updateLeaderboard(car, driver, lapTime) {
     console.log(`Updating Leaderboard:`, { car, driver, lapTime });
     
@@ -157,6 +157,5 @@ export {
     attachSocketIO,
     saveLeaderboard,
     updateLeaderboard,
-    loadLeaderboard,
-    addLap
+    loadLeaderboard
     };  
