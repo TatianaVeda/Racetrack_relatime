@@ -35,7 +35,7 @@ function useRaceUpdates() {
   const [nextRace, setNextRace] = useState(() => {
     try {
     const stored = localStorage.getItem("nextRace");
-    if (!stored) return null;
+    if (!stored || stored === "undefined") return null;
     const parsed = JSON.parse(stored);
     return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
@@ -73,6 +73,10 @@ useEffect(() => {
     socket.on("raceStarted", ({status}) => { //updatedRace
       console.log("Race started update received");
       setCurrentRace((prev) => {
+        if (!currentRace) {
+          console.error("No current race to update.");
+          return;
+        }
         if (!prev) {
           console.warn("No current race to update.");
           return prev;

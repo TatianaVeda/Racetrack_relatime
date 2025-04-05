@@ -91,6 +91,7 @@ const useTimer = () => {
       console.log("Lap finished:", lapDuration);
       setLapTimes((prevLapTimes) => [...prevLapTimes, lapDuration]); // Save finished lap time
       setLapTime(0); // Reset lap timer for next lap
+      setIsRunning(false);
     };
 
     socket.on('timer-update', handleTimerUpdate);

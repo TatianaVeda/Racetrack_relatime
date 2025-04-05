@@ -7,9 +7,9 @@ import useTimer from '../hooks/useTimer.js';
 console.log("LapLineTracker loaded");
 
 const LapLineTracker = () => { //isLapRunning
-    const { currentRace, races } = useRaceUpdates();
+    const { currentRace, nextRace, races } = useRaceUpdates();
     const [laps, setLaps] = useState({}); //stored laps per car
-    //const [showButtons, setShowButtons] = useState(false); 
+    const [showButtons, setShowButtons] = useState(false); 
     const [isLapRunning, setIsLapRunning] = useState(false);
 
     // Try to auto-set started race from status "started" or "active"
@@ -19,8 +19,9 @@ const LapLineTracker = () => { //isLapRunning
           const started = races.find(race => race.status === "active");
         if (started) {          
           console.log("Found a started/active race:", started);
-          socket.emit("currentRaceUpdated", started);
-          //socket.emit('currentRaceUpdated', races[0]);
+          currentRace(started);
+          setShowButtons(true);
+          // socket.emit("currentRaceUpdated", started);
         }
       }
     }, [races, currentRace]);
@@ -30,20 +31,20 @@ const LapLineTracker = () => { //isLapRunning
       const handleInitialRaceData = (data) => {
           if (data?.currentRace && (data.currentRace.status === "active")) {
             console.log("initialRaceData with started/active race:", data.currentRace);
-            //setCurrentRace(data.currentRace);
+            currentRace(data.currentRace);
            socket.emit("currentRaceUpdated", data.currentRace);
           }
         };
         
     const handleTimerUpdate = (data) => {
-      console.log("Timer update received. isRunning:", data.isRunning);
+      console.log("Timer update received in LapLineTracker. isRunning:", data.isRunning);
       setIsLapRunning(data.isRunning);
     };
 
     const handleRaceFinished = () => {
       console.log("Race finished, disabling lap buttons.");
       setIsLapRunning(false);
-      //setShowButtons(false);
+      setShowButtons(false);
     };
     const handleLeaderboardUpdated = (data) => {
       console.log("Leaderboard Updated:", data);
@@ -74,6 +75,10 @@ const LapLineTracker = () => { //isLapRunning
     currentRace &&
     (currentRace.status === "active") &&
     isLapRunning;
+
+    console.log("showLapButtons:", showLapButtons);
+    console.log("currentRace:", currentRace);
+    console.log("isLapRunning:", isLapRunning);
 
     const handleLapCompleted = (carNumber, driver) => { //lap completed event
         console.log(`Lap completed: Car ${carNumber} - Driver ${driver}`);
