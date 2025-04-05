@@ -80,7 +80,7 @@ export const stopLapTimer = (ioInstance) => {
 
     lapTimes.push(lapTimer);
     console.log(`Lap completed: ${lapTimer} seconds`);
-    //ioInstance.emit('lap-finished', lapTimer);
+    ioInstance.emit('lap-finished', lapTimer);
 
     lapTimer = 0;
     broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);
