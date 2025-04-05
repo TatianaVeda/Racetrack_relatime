@@ -92,9 +92,9 @@ export function initSocket(server) {
         console.log("Received startRace event. Checking currentRace...");
          ioInstance.emit("raceStarted", { message: "Race has started!" });
                 
-        if (!currentRace) {
+        if (!currentRace || currentRace.status === "pending") {
           const validRace = raceSessions.find((race) => race.status === "pending");
-          if (validRace) { //&& raceSessions.length > 0
+          if (validRace) { //
             currentRace = setCurrentRace(validRace.id, 'Safe');
             console.log("No currentRace set, defaulting to:", currentRace);
              } else {
@@ -102,7 +102,7 @@ export function initSocket(server) {
               return;
             }                      
           }
-         if (currentRace.status === "pending" ) { //!== "active"
+         if (currentRace.status !== "active") { 
            currentRace.status = "active";
            saveRaceSessions();
          } 
@@ -111,7 +111,7 @@ export function initSocket(server) {
         console.log("Race started, emitting currentRaceUpdated:", currentRace);
         ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
          ioInstance.emit("timer-update", { type: 'race',
-          time: raceTimer, isRunning: true });
+          time: raceDuration, isRunning: true });
         startRaceTimer(ioInstance, raceDuration);
       });
          
@@ -153,7 +153,7 @@ export function initSocket(server) {
         console.log("Race stopped — timer update emitted");
         } 
          });*/
-         
+
     socket.on('stop-timer', () => {
           console.log("Received stop-timer event");
           stopRaceTimer(ioInstance);

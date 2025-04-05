@@ -19,8 +19,8 @@ const LapLineTracker = () => { //isLapRunning
           const started = races.find(race => race.status === "active");
         if (started) {          
           console.log("Found a started/active race:", started);
-          currentRace(started);
-          setShowButtons(true);
+         // currentRace(started);
+          //setShowButtons(true);
           // socket.emit("currentRaceUpdated", started);
         }
       }
@@ -74,11 +74,12 @@ const LapLineTracker = () => { //isLapRunning
     const showLapButtons =
     currentRace &&
     (currentRace.status === "active") &&
-    isLapRunning;
+    isLapRunning&&
+    currentRace.id !== nextRace?.id; 
 
     console.log("showLapButtons:", showLapButtons);
     console.log("currentRace:", currentRace);
-    console.log("isLapRunning:", isLapRunning);
+    console.log("isLapRunning:", isLapRunning); // except nextRace
 
     const handleLapCompleted = (carNumber, driver) => { //lap completed event
         console.log(`Lap completed: Car ${carNumber} - Driver ${driver}`);

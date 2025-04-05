@@ -193,8 +193,8 @@ function setCurrentRace(raceId, mode = 'Safe') {
     return null;
   }
   console.log('Setting current race:', raceId, 'Initial Status:', race.status);
+  
   race.status = 'active';
-
   currentRace = { 
     ...race, // Копирование свойств объекта race в новый объект currentRace
     status: 'active',
@@ -298,7 +298,8 @@ function transitionToNextRace() {
     //raceSessions[raceIndex].mode = 'Danger';
   }
   saveRaceSessions();
-  emitEvent('nextRaceActivated', currentRace, { ...nextRace, source: "transitionToNextRace" });//nextRace
+  emitEvent('currentRaceUpdated', currentRace);
+  //emitEvent('nextRaceActivated', currentRace, { ...nextRace, source: "transitionToNextRace" });//nextRace
   return currentRace; //nextRace
   }
 

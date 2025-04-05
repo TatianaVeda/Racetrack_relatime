@@ -109,14 +109,18 @@ useEffect(() => {
     });
          
      socket.on('currentRaceUpdated', (updatedRace) => {
-      setCurrentRace(updatedRace || null);
-      setRaces((prevRaces) =>
-        prevRaces.map((race) =>
-          race.id === updatedRace.id ? { ...race, status: updatedRace.status } : race
-        )
-      );
-      console.log("currentRaceUpdated:", updatedRace);
-      localStorage.setItem("currentRace", JSON.stringify(updatedRace));
+      if (updatedRace && updatedRace.status === "active") {
+        setCurrentRace(updatedRace || null);
+        setRaces((prevRaces) =>
+          prevRaces.map((race) =>
+            race.id === updatedRace.id ? { ...race, status: updatedRace.status } : race
+           )
+         );
+        console.log("currentRaceUpdated:", updatedRace);
+        localStorage.setItem("currentRace", JSON.stringify(updatedRace));
+       } else {
+      console.warn("Received invalid or inactive currentRace data:", updatedRace);
+       }
     }); 
     
     socket.on("raceCompleted", (data) => {
@@ -177,6 +181,8 @@ useEffect(() => {
   }, []);
   
 console.log("Current races value:", races);
+console.log("Current currentRace:", currentRace);
+console.log("Next race:", nextRace);
 return { races, flagMode, currentRace, nextRace };
 };
 export default useRaceUpdates;
