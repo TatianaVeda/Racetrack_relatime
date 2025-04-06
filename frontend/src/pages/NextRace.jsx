@@ -17,7 +17,10 @@ const NextRace = () => {
     socket.on('raceModeUpdate', ({ mode }) => {
       console.log('Race mode updated:', mode);
     }); 
-    
+    if (currentRace && nextRace && currentRace.id === nextRace.id) {
+      console.warn("Current race and next race are the same:", currentRace);
+    }
+
     return () => {
       socket.off('nextRaceActivated');
       socket.off('raceModeUpdate');

@@ -88,7 +88,7 @@ const RaceControl = () => {
   
   return () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
-      socket.off('currentRaceUpdated'); 
+      //socket.off('currentRaceUpdated'); 
       socket.off('nextRaceActivated');
       socket.off("leaderboardUpdated");
       socket.off("raceCompleted");

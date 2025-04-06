@@ -113,11 +113,13 @@ const useTimer = () => {
     });*/
 
     socket.on('raceFinished', () => {
-      //setTimer(0);  reset timer when race is finished 
-      //setRaceTime(0);
+      setIsRunning(false); //setTimer(0);  reset timer when race is finished 
+      setRaceTime(0);
       alert('Race completed!');
     });
     
+
+
   /*   socket.on('raceCompleted', (data) => {
       console.log("Race completed event received - stopping timer immediately");
       handleStopTimer();

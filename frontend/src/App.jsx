@@ -16,9 +16,9 @@ import useRaceUpdates from "./hooks/useRaceUpdates.js";
 function App() {
   const { races } = useRaceUpdates();
   
-  /* if (!Array.isArray(races)) {
+ /*   if (!Array.isArray(races)) {
     return <div>Loading...</div>;
-  } */
+  }  */
   return (
     <Router>
        <div>

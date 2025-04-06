@@ -185,8 +185,8 @@ function assignCarsToDrivers(raceId, assignments) {
   console.log('Updated race session:', JSON.stringify(session, null, 2));
   emitEvent('raceUpdated', session);
   return session;
-}
-function setCurrentRace(raceId, mode = 'Safe') {
+ }
+ function setCurrentRace(raceId, mode = 'Safe') {
   const race = raceSessions.find((race) => Number(race.id) === Number(raceId));
   if (!race) {
     console.error(`Race with ID ${raceId} not found.`);
@@ -210,7 +210,7 @@ function setCurrentRace(raceId, mode = 'Safe') {
   return currentRace;
 }
 
-function updateRaceMode(mode) {
+ function updateRaceMode(mode) {
   if (!currentRace) return { error: 'No active race to update.' }; 
 
   const validModes = ['Safe', 'Hazard', 'Danger', 'Finish']; // valid race modes
@@ -219,9 +219,9 @@ function updateRaceMode(mode) {
   currentRace.mode = mode; 
   emitEvent('raceModeUpdate', { mode }); // emit the event to all connected clients
   return currentRace; 
-}
+ }
 
-function getCurrentRace() {
+ function getCurrentRace() {
   if (!currentRace) {
     const activeRace = raceSessions.find((race) => race.status === "active");
     if (activeRace) {
@@ -247,7 +247,7 @@ function getCurrentRace() {
 }  
 
 function markRaceAsCompleted() {
-  if (!currentRace) return { error: "No active race to complete." }; 
+  if (!currentRace) return { error: "No current race to mark as completed." }; 
   console.log('Marking race as completed:', currentRace.id);
   
   const raceIndex = raceSessions.findIndex(r => r.id === currentRace.id);
@@ -262,6 +262,7 @@ function markRaceAsCompleted() {
   saveRaceSessions(); // Save the updated state
   const completedRace = raceSessions[raceIndex]; // Get the completed race
   currentRace = null; // Reset the current race
+  emitEvent('currentRaceUpdated', null); // Notify clients that currentRace is cleared
   console.log("Race marked as completed:", completedRace);
   return completedRace; 
 }
@@ -283,7 +284,7 @@ function transitionToNextRace() {
       console.log("No next race available.");
       return null;
     }
-    currentRace = {
+    /* currentRace = {
     ...nextRace,
     mode: 'Safe',
     timer: 600,
@@ -297,9 +298,10 @@ function transitionToNextRace() {
     raceSessions[raceIndex].status = 'active';
     //raceSessions[raceIndex].mode = 'Danger';
   }
-  saveRaceSessions();
-  emitEvent('currentRaceUpdated', currentRace);
-  //emitEvent('nextRaceActivated', currentRace, { ...nextRace, source: "transitionToNextRace" });//nextRace
+  saveRaceSessions(); */
+  currentRace = setCurrentRace(nextRace.id, 'Safe');
+  //emitEvent('currentRaceUpdated', currentRace);
+  emitEvent('nextRaceActivated', { ...nextRace, source: "transitionToNextRace" });//nextRace
   return currentRace; //nextRace
   }
 

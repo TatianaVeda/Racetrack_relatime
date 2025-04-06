@@ -54,17 +54,26 @@ useEffect(() => {
     console.log("Requesting races from server...");
     socket.emit("requestRaces");
     
-  const handleInitialRaceData = (data) => {
-    console.log("Received initial race data:", data);
-    setRaces(data.races || []);
-    setFlagMode(data.flagMode || null);
-    setCurrentRace(data.currentRace || null);
-    setNextRace(data.nextRace || null);
+    const handleInitialRaceData = (data) => {
+      if (!data) {
+        console.error("Received undefined or null data in handleInitialRaceData");
+        return;
+      }
+      console.log("Received initial race data:", data);
+       setRaces(data.races || []);
+       setFlagMode(data.flagMode || null);
+       setCurrentRace(data.currentRace || null);
+       setNextRace(data.nextRace || null);
+      
+      if (data?.currentRace && data.currentRace.status === "active") {
+      console.log("initialRaceData with started/active race received:", data.currentRace);
+      setCurrentRace(data.currentRace);
+      }
     };
     socket.on("initialRaceData",  handleInitialRaceData);
     console.log("Updated currentRace:", currentRace);
 
-     socket.on('raceAdded', (newRace) => {  // listen for raceAdded events
+    socket.on('raceAdded', (newRace) => {  // listen for raceAdded events
       setRaces((prev) => [...prev, newRace]); // add the new
       localStorage.setItem("races", JSON.stringify(newRace));
       console.log("Race added:", newRace);
@@ -110,7 +119,7 @@ useEffect(() => {
          
      socket.on('currentRaceUpdated', (updatedRace) => {
       if (updatedRace && updatedRace.status === "active") {
-        setCurrentRace(updatedRace || null);
+        setCurrentRace(updatedRace); //|| null
         setRaces((prevRaces) =>
           prevRaces.map((race) =>
             race.id === updatedRace.id ? { ...race, status: updatedRace.status } : race
@@ -120,6 +129,7 @@ useEffect(() => {
         localStorage.setItem("currentRace", JSON.stringify(updatedRace));
        } else {
       console.warn("Received invalid or inactive currentRace data:", updatedRace);
+      setCurrentRace(null);
        }
     }); 
     
@@ -143,9 +153,13 @@ useEffect(() => {
     });  
   
     const handleNextRaceActivated = (data) => {
-      setNextRace(data.nextRace);
+      if (data.nextRace && currentRace && data.nextRace.id === currentRace.id) {
+        console.warn("Next race is the same as current race:", data.nextRace);
+        return;
+      }
+      setNextRace(data.nextRace || data);
       localStorage.setItem("nextRace", JSON.stringify(data.nextRace));
-      console.log("Next race activated by:", data.source);
+      console.log("Next race activated:", data.source);
     };
     socket.on('nextRaceActivated', handleNextRaceActivated);
 
@@ -186,4 +200,3 @@ console.log("Next race:", nextRace);
 return { races, flagMode, currentRace, nextRace };
 };
 export default useRaceUpdates;
-
