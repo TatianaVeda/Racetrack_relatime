@@ -33,9 +33,9 @@ function useRaceUpdates() {
   const [nextRace, setNextRace] = useState(() => {
     try {
     const stored = localStorage.getItem("nextRace");
-    if (!stored) return null;
-    const parsed = JSON.parse(stored);
-    return Array.isArray(parsed) ? parsed : [];
+    // if (!stored || stored === "undefined") return null;
+    // const parsed = JSON.parse(stored);
+    return stored ? JSON.parse(stored) : null; //nextRace is expected to be an object (or null), match currentRace’s pattern
   } catch (error) {
     console.error("Error parsing 'nextRace' from localStorage:", error);
     return null;

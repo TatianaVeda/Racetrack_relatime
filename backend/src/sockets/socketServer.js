@@ -140,6 +140,7 @@ socket.on("force-start-timer", (data) => {
         return;
       } 
       const completedRace = markRaceAsCompleted();
+      console.log("Saved state:", JSON.stringify({ raceSessions, currentRace, nextRace, flagMode }, null, 2));
       if (completedRace.error) {
         console.error(completedRace.error);
         return;

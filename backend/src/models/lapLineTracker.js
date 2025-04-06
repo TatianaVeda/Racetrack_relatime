@@ -9,7 +9,7 @@ import  { loadRaceSessions, getAllRaceSessions, raceSessions} from './raceSessio
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const lapsFilePath = path.resolve(__dirname, '../../data/raceSessions.json');
+const lapsFilePath = path.resolve(__dirname, '../../data/laps.json');
 const laps = []; // store lap times
 
  let ioInstance = null;
@@ -47,7 +47,7 @@ function saveLaps() {
         const existingData = JSON.parse(fs.readFileSync(lapsFilePath, 'utf8')) || [];
         if (!Array.isArray(existingData)) throw new Error("laps.json is not an array");
         existingData.push(lapEntry);
-        fs.writeFileSync('laps.json', JSON.stringify(existingData, null, 2));
+        fs.writeFileSync(lapsFilePath, JSON.stringify(existingData, null, 2));
       } catch (error) {
         console.error("Error processing laps.json:", error.message);
       }
@@ -92,13 +92,13 @@ function addLap(raceId, car, driver, lapTime) {
     }
     const lapEntry = { raceId, car, driver, lapTime, timestamp: now };
     laps.push(lapEntry);
-    saveLaps();
+    saveLaps(lapEntry);
     console.log("Saved lap data:", laps);
 
     const ONE_HOUR = 60 * 60 * 1000; //clean up old laps older than 1 hour
     const cutoffTime = Date.now() - ONE_HOUR;
     laps.splice(0, laps.length, ...laps.filter(lap => lap.timestamp > cutoffTime));
-    saveLaps();
+    saveLaps(lapEntry);
 
     updateLeaderboard(car, driver, lapTime); 
 
