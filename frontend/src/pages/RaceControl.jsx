@@ -240,7 +240,9 @@ const RaceControl = () => {
                 <h3>Next Race Participants:</h3>
                  <ul>
                     {nextRace.cars.map((car, index) => (
-                      <li key={index}>{car.number} - {car.driver}</li>
+                     <li key={index}>
+                        Car #{car.number} — Driver: {car.driver || 'N/A'}
+                      </li>
                     ))}
                   </ul>
                 </div>                
