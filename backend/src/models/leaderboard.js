@@ -60,29 +60,6 @@ function resetLeaderboard() {
     console.log("Leaderboard Reset:", leaderboard);
 }
   
-// function addLap(driver, car, lapTime) {
-//   const entry = leaderboard.find((lap) =>lap.car === car && lap.driver === driver  );
-    
-//     if (entry) {
-//       entry.lapTimes.push(lapTime);
-//       entry.fastestLap = Math.min(entry.fastestLap, lapTime);
-//       entry.currentLap += 1;
-//     } else {
-//       leaderboard.push({
-//         car,
-//         driver,
-//         lapTimes: [lapTime],
-//         fastestLap: lapTime,
-//         currentLap: 1,
-//       });
-//     }
-//     leaderboard.sort((a, b) => a.fastestLap - b.fastestLap); // sort by fastest lap
-//     saveLeaderboard();
-//     emitEvent('leaderboardUpdated', leaderboard);
-
-//   return entry;
-//   }
-  
   function updateLeaderboard(car, driver, lapTime) {
     console.log(`Updating Leaderboard:`, { car, driver, lapTime });
     

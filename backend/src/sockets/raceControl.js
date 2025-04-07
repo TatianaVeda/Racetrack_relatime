@@ -12,8 +12,8 @@ function lapCompleted(ioInstance, raceId, car, driver, lapTime) { // handle a co
         return;
     } 
     if (!race || race.status !== "active" ) {
-        console.error(`Race ${raceId} is not started yet. Ignoring lap.`);
-        ioInstance.emit("errorMsg", { message: `Race ${raceId} has not started yet.` });
+        console.error(`raceControl 1 Race ${raceId} is not started yet. Ignoring lap.`);
+        ioInstance.emit("errorMsg", { message: `raceControl  Race ${raceId} has not started yet.` });
         return;
     } 
     const raceLaps = getLapsForRace(raceId); // get laps for race

@@ -118,22 +118,23 @@ export function initSocket(server) {
         return;
       }
       stopRaceTimer(ioInstance);  
-       console.log("Race finished!");
+      console.log("Race finished!");
 
-       ioInstance.emit("raceCompleted", {
-             message: "Race is finished!", 
-             raceId: completedRace.id,
-             sessionName: completedRace.sessionName,
-             status: completedRace.status,
-           });
-          const nextRace = transitionToNextRace();
-          if (nextRace) {
-            console.log("Transitioned to next race:", nextRace.id);
-            ioInstance.emit("nextRaceActivated", nextRace);
-          } else {
-            console.log("No next race available.");
-          }        
+      ioInstance.emit("raceCompleted", {
+        message: "Race is finished!", 
+        raceId: completedRace.id,
+        sessionName: completedRace.sessionName,
+        status: completedRace.status,
       });
+      
+      const nextRace = transitionToNextRace();
+      if (nextRace) {
+        console.log("Transitioned to next race:", nextRace.id);
+        ioInstance.emit("nextRaceActivated", nextRace);
+      } else {
+        console.log("No next race available.");
+      }        
+    });
 
     socket.on("stopRace", () => {
         if (isRaceRunning) { 
@@ -255,7 +256,7 @@ export function initSocket(server) {
     socket.on('lapCompleted', (data) => {
         const { raceId, car, driver, lapTime } = data;
         if (!isRaceRunning) {
-          console.warn(`Race ${raceId} is not started yet. Ignoring lap.`);
+          console.warn(`socketServer Race ${raceId} is not started yet. Ignoring lap.`);
           return;
         }
         const race = raceSessions.find((race) => race.id === raceId && race.status === "active");
