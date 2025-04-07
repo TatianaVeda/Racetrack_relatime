@@ -5,7 +5,7 @@ import useTimer from '../hooks/useTimer.js';
 import styles from "../styles/raceCountdown.module.css";
 
 function TimerDisplay() { 
-  const {formattedRaceTime, isRunning, error } = useTimer(); // current timer value
+  const {formattedRaceTime,  raceTime, isRunning, error } = useTimer(); // current timer value
 
   if (error) {
     return <div>Error: {error}</div>;

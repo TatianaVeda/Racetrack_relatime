@@ -15,7 +15,7 @@ const useTimer = () => {
   const [isLapRunning, setIsLapRunning] = useState(false);
   const [lapTimes, setLapTimes] = useState([]);
   const [error, setError] = useState(null);
-  //const [raceFinished, setRaceFinished] = useState(false);
+    //const [raceFinished, setRaceFinished] = useState(false);
   //const [formattedRaceTime] = useState('00:00');
 
     // Use refs to keep track of timer intervals
@@ -86,6 +86,8 @@ const useTimer = () => {
       setLapTimes(prev => [...prev, data.time]); // Save finished lap time
       setLapTime(0); // Reset lap timer for next lap
     }; */
+
+    
 
     const handleLapFinished = (lapDuration) => {
       console.log("Lap finished:", lapDuration);

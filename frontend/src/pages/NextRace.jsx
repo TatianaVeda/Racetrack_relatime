@@ -46,7 +46,7 @@ const NextRace = () => {
   <p><strong>Session Name:</strong> {currentRace.sessionName || 'Unnamed Race'}</p>
   <p><strong>Status:</strong> {currentRace.status}</p>
   <ul>
-    {currentRace.cars?.map((car) => (
+    {nextRace.cars?.map((car) => (
       <li key={car.number}>
         Car #{car.number} - Driver: {car.driver || 'N/A'}
       </li>

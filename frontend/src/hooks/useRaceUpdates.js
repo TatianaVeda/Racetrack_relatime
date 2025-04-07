@@ -1,6 +1,8 @@
 // frontend/src/hooks/useRaceUpdates.js
 import { useEffect, useState } from 'react';
 import socket from '../config/socket.js';
+import useTimer from './useTimer.js';
+
 //const socket = io(process.env.REACT_APP_WS_URL);
 
 // if safe only server storage as a true 
@@ -117,13 +119,14 @@ useEffect(() => {
       setFlagMode(data.mode); // update flag mode
     });
          
-     socket.on('currentRaceUpdated', (updatedRace) => {
+    socket.on('currentRaceUpdated', (updatedRace) => {
       if (updatedRace && updatedRace.status === "active") {
-        setCurrentRace(updatedRace); //|| null
+        setCurrentRace(updatedRace); //
         setRaces((prevRaces) =>
           prevRaces.map((race) =>
-            race.id === updatedRace.id ? { ...race, status: updatedRace.status } : race
-           )
+           // race.id === updatedRace.id ? { ...race, status: updatedRace.status } : race
+            race.id === updatedRace.id ? { ...race, ...updatedRace } : race 
+          )
          );
         console.log("currentRaceUpdated:", updatedRace);
         localStorage.setItem("currentRace", JSON.stringify(updatedRace));
@@ -145,7 +148,7 @@ useEffect(() => {
           return prevRaces;
         }
         return prevRaces.map((race) =>
-          race.id === data.raceId ? { ...race, status: "completed" } : race
+          race.id === data.raceId ? { ...race, status: "completed", endTime: data.endTime } : race
         );
       });
       setCurrentRace(null); // Clear the current race

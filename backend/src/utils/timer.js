@@ -3,7 +3,7 @@ import { initSocket, getSocketInstance } from '../sockets/socketServer.js';
 
 let raceTimer = 0;
 let raceTimerInterval = null;
-let isRaceRunning = false;
+let isRunning = false;
 
 let lapTimer = 0;
 let lapTimerInterval = null;
@@ -16,15 +16,15 @@ function attachSocketIO(ioInstance) {
    }
    
 export const startRaceTimer = (ioInstance, raceDuration) => {
-   if (!isRaceRunning) {
+   if (!isRunning) {
     raceTimer = raceDuration;
-    isRaceRunning = true;
-    broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRaceRunning);
+    isRunning = true;
+    broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRunning);
 
     raceTimerInterval = setInterval(() => {
       if (raceTimer > 0) {
         raceTimer--;
-        broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRaceRunning);
+        broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRunning);
         ioInstance.emit("timer-update", {
           type: 'race',
           time: raceTimer,
@@ -32,21 +32,21 @@ export const startRaceTimer = (ioInstance, raceDuration) => {
         });
        } else {
         clearInterval(raceTimerInterval);
-        isRaceRunning = false;
+        isRunning = false;
         //broadcastTimerUpdate(ioInstance, 'race', 0, isRaceRunning); 
-        ioInstance.emit('timer-finished');       
+        //ioInstance.emit('race-finished');       
       }
     }, 1000);
   }
 };
 
 export const stopRaceTimer = (ioInstance) => {
-  if (isRaceRunning) {
+  if (isRunning) {
     clearInterval(raceTimerInterval);
-    isRaceRunning = false;
+    isRunning = false;
     //raceTimer = 0; // Reset the timer
     if (ioInstance) {
-      //ioInstance.emit('race-timer-update', { type: 'race', time: raceTimer, isRunning: isRaceRunning });
+      ioInstance.emit('timer-update', { type: 'race', time: raceTimer, isRunning: isRunning });
       //ioInstance.emit('race-stopped');
     } else {
       console.warn("ioInstance is undefined when trying to emit 'timer-update'");
@@ -61,7 +61,7 @@ export function getTimer() {
 
 
 export const startLapTimer = (ioInstance) => {
-  if (!isLapRunning && isRaceRunning) {
+  if (!isLapRunning && isRunning) {
     lapTimer = 0;
     isLapRunning = true;
     broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);

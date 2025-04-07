@@ -65,20 +65,20 @@ export function initSocket(server) {
 
       socket.on("get-timer-status", () => {
         socket.emit("timer-update", {
-         /*  type: 'race',
-          time: raceTimer, */
+          type: 'race',
+          //time: raceTimer, 
           isRunning: true,
         });
       }); 
 
     socket.on("requestRaces", () => {
-        raceData = getAllRaceSessions();
+        //raceData = getAllRaceSessions();
         const currentRace = getCurrentRace();
         const nextRace = getNextRace();
         //let currentRace = raceSessions.find(race => race.status === "active");
         //raceData.find(race => race.status === "active");
-        console.log("Current raceSessions:", raceSessions);
-        console.log("Current currentRace:", currentRace);
+        //console.log("Current raceSessions:", raceSessions);
+        //console.log("Current currentRace:", currentRace);
         
         socket.emit("initialRaceData", {
             races: raceSessions,
@@ -108,7 +108,7 @@ export function initSocket(server) {
            currentRace.status = "active";
            saveRaceSessions();
          } 
-        isRunning = true; 
+         currentRace.isRunning = true; 
         const raceDuration = 600;
         console.log("Race started, emitting currentRaceUpdated:", currentRace);
         //ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
@@ -137,11 +137,11 @@ export function initSocket(server) {
              status: completedRace.status,
            });
           const nextRace = transitionToNextRace();
-          if (nextRace) {
+          if (!nextRace) {
             //console.log("SOCKET: raceFinished triggered.Transitioned to next race:", nextRace.id);
            // ioInstance.emit("nextRaceActivated", { ...nextRace, source: "raceFinished" });
-          } else {
             console.log("No next race available.");
+            return;
           }        
       });
 
@@ -230,11 +230,7 @@ export function initSocket(server) {
         ioInstance.emit('error', { message: result.error });
         return;
         }
-      if (flagMode !== mode) {
-        flagMode = mode;
-        console.log(`Changing RaceMode from client to: ${mode}`);
-        ioInstance.emit("raceModeUpdate", { mode }); // Emit only once
-        } 
+      
       if (mode === "Finish") {
         console.log("Race has finished. Stopping all timers.");
         stopRaceTimer(ioInstance);

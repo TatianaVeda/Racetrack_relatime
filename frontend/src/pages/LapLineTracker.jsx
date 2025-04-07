@@ -9,43 +9,38 @@ console.log("LapLineTracker loaded");
 const LapLineTracker = () => { //isLapRunning
     const { currentRace, nextRace, races } = useRaceUpdates();
     const [laps, setLaps] = useState({}); //stored laps per car
-    const [showButtons, setShowButtons] = useState(false); 
+    //const [showButtons, setShowButtons] = useState(false); 
     const [isLapRunning, setIsLapRunning] = useState(false);
+    const { isRunning } = useTimer(currentRace);
 
     // Try to auto-set started race from status "started" or "active"
-    useEffect(() => {
+ /*     useEffect(() => {
       if (!currentRace && races.length > 0) {
           console.log("No currentRace found, checking for a started/active race...");
           const started = races.find(race => race.status === "active");
         if (started) {          
           console.log("Found a started/active race:", started);
-         // currentRace(started);
-          //setShowButtons(true);
+          setCurrentRace(started);
           // socket.emit("currentRaceUpdated", started);
         }
       }
     }, [races, currentRace]);
-
+ */
     // Socket event listeners
     useEffect(() => {
-   /*     const handleInitialRaceData = (data) => {
-          if (data?.currentRace && (data.currentRace.status === "active")) {
-            console.log("initialRaceData with started/active race received:", data.currentRace);
-            setCurrentRace(data.currentRace);
-          // socket.emit("currentRaceUpdated", data.currentRace);
-          }
-        };  */
-        
-    const handleTimerUpdate = (data) => {
-      console.log("Timer update received in LapLineTracker. isRunning:", data.isRunning);
-      setIsLapRunning(data.isRunning);
-    };
+           
+     socket.on("timer-update", ({ type, isRunning }) => {
+       if (type === "race") {
+      setIsLapRunning(isRunning);
+      //setLaps({});
+      }
+    });
 
     const handleRaceFinished = () => {
       console.log("Race finished, disabling lap buttons.");
       setIsLapRunning(false);
-      setShowButtons(false);
-    };
+      setLaps({});
+   };
     const handleLeaderboardUpdated = (data) => {
       console.log("Leaderboard Updated:", data);
       if (Array.isArray(data?.entries)) {
@@ -54,28 +49,38 @@ const LapLineTracker = () => { //isLapRunning
           lapData[entry.car] = entry.currentLap;
         });
         setLaps(lapData);
-      }
+      }else {
+        console.error("Expected leaderboard 'entries' array, received:", data);
+        }
     };
+    socket.on("currentRaceUpdated", (race) => {
+      console.log("Race update received:", race);
+      if (race?.status === 'finished') {
+        setIsLapRunning(false);
+        setLaps({});
+      } else if (race?.status === 'active') {
+        setIsLapRunning(true);
+      }
+    }); 
 
    // socket.on("initialRaceData", handleInitialRaceData);
-    socket.on("timer-update", handleTimerUpdate);
     socket.emit("get-timer-status");
     socket.on("raceFinished", handleRaceFinished);
-    socket.on("leaderboardUpdated", handleLeaderboardUpdated);
+    //socket.on("leaderboardUpdated", handleLeaderboardUpdated);
     
     return () => {
-      //socket.off("initialRaceData", handleInitialRaceData);
       socket.off("timer-update", handleTimerUpdate);
+      socket.off("currentRaceUpdated");
       socket.off("raceFinished", handleRaceFinished);
-      socket.off("leaderboardUpdated", handleLeaderboardUpdated);
+      //socket.off("leaderboardUpdated", handleLeaderboardUpdated);
       };
     }, []);
     
     const showLapButtons =
     currentRace &&
-    (currentRace.status === "active") &&
-    isLapRunning &&
-    currentRace.id !== nextRace?.id; 
+    ((currentRace.status === "active")  || (currentRace.status === "pending")) &&
+    isLapRunning && isRunning;
+    // &&currentRace.id !== nextRace?.id; 
 
     console.log("showLapButtons:", showLapButtons);
     console.log("currentRace:", currentRace);
@@ -87,7 +92,7 @@ const LapLineTracker = () => { //isLapRunning
         socket.emit('lapCompleted', {
             raceId: currentRace.id,
             car: carNumber,
-            driver,
+            driver: "",
             lapTime: Date.now() //timestamp
         });
 
@@ -95,11 +100,11 @@ const LapLineTracker = () => { //isLapRunning
             ...prev,
             [carNumber]: (prev[carNumber] || 0) + 1,
         }));
+        console.log(`Lap completed: Car ${carNumber} - Driver ${driver}`);
     };
 
-    // UI before race starts
-     
-if (!currentRace || currentRace.status !== "active") {
+ // UI before race starts
+  if (!currentRace || currentRace.status !== "active") {
   console.log("No active race or race is completed.");
      if (!showLapButtons) {
       console.log("Race not running or timer inactive — hiding buttons");
@@ -113,18 +118,18 @@ if (!currentRace || currentRace.status !== "active") {
         </div>
       );
     }  
-  }
+   }
     // UI after race has started
     return (
         <div style={{ padding: '20px', textAlign: 'center' }}>
             <h2>Lap Line Tracker</h2>
             <h3>Current Race: {currentRace.sessionName}</h3>
-
+          
             <div style={{ display: 'grid', gap: '10px', gridTemplateColumns: 'repeat(2, 1fr)' }}>
-                {currentRace.cars.map((car) => (
+                {Array.isArray(currentRace?.cars) && currentRace.cars.map((car) => (
                     <button
                         key={car.number}
-                        onClick={() => handleLapCompleted(car.number, car.driver)}
+                        onClick={() => car?.number && handleLapCompleted(car.number, car.driver)}
                         disabled={!currentRace} //disable button if no race
                         style={{
                             fontSize: '20px',
