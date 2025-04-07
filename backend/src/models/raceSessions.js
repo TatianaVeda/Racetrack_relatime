@@ -194,17 +194,15 @@ function assignCarsToDrivers(raceId, assignments) {
     return null;
   }
   console.log('Setting current race:', raceId, 'Initial Status:', race.status);
+  
   race.status = 'active';
+  race.mode = mode;
+  race.timer = 600;
+  race.startTime = new Date().toISOString();
+  race.endTime = null;
+  race.isRunning = true;
 
-  currentRace = { 
-    ...race, // Копирование свойств объекта race в новый объект currentRace
-    status: 'active',
-    mode,
-    timer: 600,
-    startTime: new Date().toISOString(),
-    endTime: null,
-    isRunning: true,
-  };
+  currentRace = race;
   saveRaceSessions(); 
   emitEvent('currentRaceUpdated', currentRace);
   console.log('Current race set and emitted:', currentRace);
