@@ -247,24 +247,35 @@ function getCurrentRace() {
   return currentRace || null;  
 }  
 
-function markRaceAsCompleted() {
+function markRaceAsCompleted() { 
   if (!currentRace) return { error: "No active race to complete." }; 
+
   console.log('Marking race as completed:', currentRace.id);
-  
+
   const raceIndex = raceSessions.findIndex(r => r.id === currentRace.id);
   if (raceIndex === -1) {
     console.error(`Race with ID ${currentRace.id} not found in raceSessions.`);
     return { error: 'Race not found in raceSessions.' };
-  }   // Update the race in raceSessions
-  raceSessions[raceIndex].isRunning = false; 
-  raceSessions[raceIndex].endTime = new Date().toISOString(); // log the end time
-  raceSessions[raceIndex].status = 'completed'; // mark the race as completed
-     
-  saveRaceSessions(); // Save the updated state
-  const completedRace = raceSessions[raceIndex]; // Get the completed race
-  currentRace = null; // Reset the current race
+  }
+
+  const endTime = new Date().toISOString();
+
+  currentRace.status = 'completed';
+  currentRace.endTime = endTime;
+  currentRace.isRunning = false;
+
+  raceSessions[raceIndex].status = 'completed';
+  raceSessions[raceIndex].endTime = endTime;
+  raceSessions[raceIndex].isRunning = false;
+
+  saveRaceSessions(); // persist state
+
+  const completedRace = { ...currentRace };
+  emitEvent('currentRaceUpdated', null);
+  currentRace = null;
+
   console.log("Race marked as completed:", completedRace);
-  return completedRace; 
+  return completedRace;
 }
   
 function getNextRace() { 
@@ -276,36 +287,49 @@ function getNextRace() {
         console.log("Next race found:", nextRace);
       }
       return nextRace || null;
-    } 
+} 
   
 function transitionToNextRace() {
-    const nextRace = getNextRace();
-    if (!nextRace) {
-      console.log("No next race available.");
-      return null;
-    }
-    currentRace = {
-    ...nextRace,
-    mode: 'Safe',
+  const candidate = getNextRace();
+
+  if (!candidate) {
+    console.log("No next race available.");
+    return null;
+  }
+
+  const now = new Date().toISOString();
+  const raceIndex = raceSessions.findIndex(r => r.id === candidate.id);
+  if (raceIndex === -1) {
+    console.warn(`Next race ID ${candidate.id} not found in raceSessions.`);
+    return null;
+  }
+
+  currentRace = {
+    ...candidate,
+    status: "active",
+    mode: "Safe",
     timer: 600,
-    startTime: new Date().toISOString(),
+    startTime: now,
     endTime: null,
-    isRunning: true,
+    isRunning: true
   };
-  //nextRace.status = 'active';
-  const raceIndex = raceSessions.findIndex((race) => race.id === nextRace.id);
-  if (raceIndex !== -1) {
-    raceSessions[raceIndex].status = 'active';
-    //raceSessions[raceIndex].mode = 'Danger';
-  }
+
+  raceSessions[raceIndex] = { ...currentRace };
   saveRaceSessions();
-  emitEvent('nextRaceActivated', currentRace, { ...nextRace, source: "transitionToNextRace" });//nextRace
-  return currentRace; //nextRace
-  }
 
+  ioInstance.emit("nextRaceActivated", {
+    nextRace: currentRace,
+    source: "transitionToNextRace"
+  });
 
-  // the functions for use in other modules
-  
+  ioInstance.emit("currentRaceUpdated", currentRace);
+  startRaceTimer(ioInstance, 600);
+  startLapTimer(ioInstance);
+
+  console.log("Transitioned to next race:", currentRace);
+  return currentRace;
+}  
+
   export  {
   loadRaceSessions,
   saveRaceSessions,

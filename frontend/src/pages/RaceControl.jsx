@@ -10,7 +10,7 @@ import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 
 const RaceControl = () => {
     const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-    const [nextRace] = useState(null);
+    //const [nextRace] = useState(null);
     const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     //const [timer] = useState(600); //();
@@ -23,6 +23,8 @@ const RaceControl = () => {
     const { raceTime, formattedRaceTime } = timerValue; */
     //alternative - const { raceTime = 0, formattedRaceTime = '' } = useTimer() || {};
     const { raceTime, isRunning, formattedRaceTime, error } = useTimer();  //
+    const { nextRace } = useRaceUpdates();
+
     //console.log("Stored Access Key from localStorage:", localStorage.getItem("accessKey"));
     //console.log("Front Desk Key (state):", accessKey);
   
@@ -87,7 +89,7 @@ const RaceControl = () => {
   
   return () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
-      socket.off('currentRaceUpdated'); 
+      //socket.off('currentRaceUpdated'); 
       socket.off('nextRaceActivated');
       socket.off("leaderboardUpdated");
       socket.off("raceCompleted");
@@ -153,7 +155,7 @@ const RaceControl = () => {
       setRaceEnded(false);
       setFlagMode('Safe');
       setCurrentMode("Safe");
-      updateRaceMode('Danger');
+      //updateRaceMode('Danger');
       socket.emit('start-timer', 600);
   }; 
   // Array.isArray(races) &&
@@ -198,7 +200,7 @@ const RaceControl = () => {
            {<p>{isRunning ? `Race ongoing: ${raceTime} seconds remaining` : 'No Active Races'}</p>} 
              {/*<p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>*/}
             <strong>Race Timer: {formattedRaceTime}</strong>
-            <br></br>
+            <br />
           {/* current race info *//*  */}
           {console.log("Current Race Data:", currentRace)}
           { currentRace ? (   
@@ -217,17 +219,21 @@ const RaceControl = () => {
                   )}
             {/*</div> */}
             {(!raceInProgress && !raceEnded) && (
+              <button onClick={startRace}>Start Race</button>      
+            )}
+            </div>
+          ) : (
+            <div>
+              <p>No active race</p>
               <button onClick={() => {
-                startRace();
-                  }}>Start Race</button>      
-               /*<button onClick={startRace}>
-                Start Race: {races.length > 0 ? races[0].sessionName : "No Race Available"}
-               </button> */
-            )}         
-           </div>
-           ) : null}
-           
-            {/*  {currentMode !== 'Finish'  && (  */}
+                console.log("Emitting transitionToNextRace event");
+                socket.emit('transitionToNextRace');
+              }}>
+                Start Next Race
+              </button>
+            </div>
+          )}
+          
            {(raceInProgress && !raceEnded) && ( 
             <div>  
             <p>Manage the race modes in real-time:</p>
@@ -255,9 +261,16 @@ const RaceControl = () => {
                   </ul>
                 </div>                
               )}                            
-            {/*<button onClick={startNextRace}>Start Next Race</button>*/}
-             <button onClick={() => { startNextRace(); }}>
-               Start Next Race </button> 
+            { !currentRace && (
+              <button 
+                onClick={() => {
+                  console.log("Emitting transitionToNextRace event");
+                  socket.emit('transitionToNextRace');
+                }}
+              >
+                Start Next Race
+              </button>
+            )}
             </div> 
           )} 
       </div>     

@@ -17,6 +17,10 @@ const NextRace = () => {
     socket.on('raceModeUpdate', ({ mode }) => {
       console.log('Race mode updated:', mode);
     }); 
+
+    if (currentRace && nextRace && currentRace.id === nextRace.id) {
+      console.warn("Current race and next race are the same:", currentRace);
+    }
     
     return () => {
       socket.off('nextRaceActivated');
@@ -37,22 +41,18 @@ const NextRace = () => {
 
 {/* Current Race Section */}
 <div>
-  <h2>Current Race</h2>
-  {currentRace ? (
-    <>
+  <h1>Race Management - Next Race</h1>
+  <h2>Next Race #{nextRace.id}</h2>
   <p><strong>Session Name:</strong> {currentRace.sessionName || 'Unnamed Race'}</p>
   <p><strong>Status:</strong> {currentRace.status}</p>
   <ul>
-    {currentRace.cars?.map((car) => (
+    {nextRace.cars?.map((car) => (
       <li key={car.number}>
         Car #{car.number} - Driver: {car.driver || 'N/A'}
       </li>
       ))}
-    </ul>
-  </>
-  ) : (
+    </ul>  
     <p>No current race available.</p>
-  )}
 </div> 
    
      {/* Next Race Section */}

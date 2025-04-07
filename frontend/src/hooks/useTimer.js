@@ -110,8 +110,8 @@ const useTimer = () => {
     });*/
 
     socket.on('raceFinished', () => {
-      //setTimer(0);  reset timer when race is finished 
-      //setRaceTime(0);
+      setIsRunning(false); 
+      setRaceTime(0);
       alert('Race completed!');
     });
     
@@ -127,9 +127,9 @@ const useTimer = () => {
       */
       socket.off('timer-update');
       socket.off('lap-finished');
-      socket.off('timer-finished');
+      //socket.off('timer-finished');
       socket.off('stop-timer');
-      socket.off('timer-finished');
+      //socket.off('timer-finished');
       socket.off('raceFinished');
 
       // Clean up any running timers

@@ -11,11 +11,11 @@ function lapCompleted(ioInstance, raceId, car, driver, lapTime) { // handle a co
         console.error("Missing required lap details!");
         return;
     } 
-    if (!race || race.status !== "active" ) {
-        console.error(`Race ${raceId} is not started yet. Ignoring lap.`);
-        ioInstance.emit("errorMsg", { message: `Race ${raceId} has not started yet.` });
-        return;
-    } 
+    // if (!race || race.status !== "active" ) {
+    //     console.error(`Race ${raceId} is not started yet. Ignoring lap.`);
+    //     ioInstance.emit("errorMsg", { message: `Race ${raceId} has not started yet.` });
+    //     return;
+    // } 
     const raceLaps = getLapsForRace(raceId); // get laps for race
     console.log(`Checking for existing laps... Total laps stored: ${raceLaps.length}`);   
     
