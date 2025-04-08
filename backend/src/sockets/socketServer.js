@@ -85,49 +85,20 @@ export function initSocket(server) {
             });
     });
 
-    socket.on("startRace", (data) => {
-      console.log("Received startRace event. Checking currentRace...");
-    
-      let raceToStart;
-    
-      if (data && data.raceId) {
-        raceToStart = raceSessions.find(r => r.id === data.raceId);
-      } else {
-        raceToStart = raceSessions.find(r => r.status === "pending");
-      }
-    
-      if (!raceToStart) {
-        console.warn("No valid race found to start.");
+    socket.on("startRace", () => {
+      const race = getCurrentRace();
+      if (!race || race.status === "completed") {
+        console.log("No valid race found to start.");
         return;
       }
     
-      const raceIndex = raceSessions.findIndex(r => r.id === raceToStart.id);
-      if (raceIndex === -1) {
-        console.error("Race not found in raceSessions.");
-        return;
-      }
+      race.status = "active";
+      race.startTime = new Date().toISOString();
+      race.isRunning = true;
     
-      const now = new Date().toISOString();
-      currentRace = {
-        ...raceToStart,
-        status: "active",
-        mode: "Safe",
-        timer: 600,
-        startTime: now,
-        endTime: null,
-        isRunning: true
-      };
-    
-      raceSessions[raceIndex] = { ...currentRace }; // sync backend list
+      startRaceTimer(ioInstance, 600); //actual timer logic needs to be implemented
+      ioInstance.emit("raceStarted", race);
       saveRaceSessions();
-    
-      isRunning = true;
-    
-      ioInstance.emit("currentRaceUpdated", currentRace);
-      startRaceTimer(ioInstance, 600);
-      startLapTimer(ioInstance);
-    
-      console.log("Race started:", currentRace);
     });    
 
 socket.on("force-start-timer", (data) => {
@@ -141,37 +112,41 @@ socket.on("force-start-timer", (data) => {
   });
   
   console.log("Force start timer complete");
-});
+    });
          
     socket.on('raceFinished', () => {
       if (currentRace && currentRace.status === "completed") {
         console.log("Race already completed. Skipping transition.");
         return;
       } 
-      const completedRace = markRaceAsCompleted();
-      console.log("Saved state:", JSON.stringify({ raceSessions, currentRace, nextRace, flagMode }, null, 2));
+      const completedRace = markRaceAsCompleted(); //explicitly finish the current race
+    
       if (completedRace.error) {
         console.error(completedRace.error);
         return;
-      }
+      }    
       stopRaceTimer(ioInstance);  
-       console.log("Race finished!");
-
-       ioInstance.emit("raceCompleted", {
-             message: "Race is finished!", 
-             raceId: completedRace.id,
-             sessionName: completedRace.sessionName,
-             status: completedRace.status,
-           });
-          nextRace = transitionToNextRace();
-          if (nextRace) {
-            console.log("Transitioned to next race:", nextRace.id);
-            currentRace = nextRace;
-            ioInstance.emit("nextRaceActivated", { nextRace: nextRace, source: "raceFinished" });
-          } else {
-            console.log("No next race available.");
-          }        
+      stopLapTimer(ioInstance);
+      
+      ioInstance.emit("raceCompleted", {
+        message: "Race is finished!", 
+        raceId: completedRace.id,
+        sessionName: completedRace.sessionName,
+        status: completedRace.status,
       });
+    
+      const nextRace = transitionToNextRace(ioInstance);
+      if (nextRace) {
+        console.log("Transitioned to next race:", nextRace.id);
+        currentRace = nextRace; //important
+        ioInstance.emit("currentRaceUpdated", currentRace); // inform frontend
+      } else {
+        currentRace = null;
+        ioInstance.emit("currentRaceUpdated", null);
+        console.log("No next race available.");
+      }
+    });
+    
 
     socket.on("stopRace", () => {
         if (isRunning) { 
@@ -258,16 +233,33 @@ socket.on("force-start-timer", (data) => {
         ioInstance.emit("raceModeUpdate", { mode }); // Emit only once
       } 
 
-      if (mode === "Finish") {
-        console.log("Race has finished. Stopping all timers.");
+      if (mode === "Finish" && currentRace && currentRace.status !== "completed") {
+        currentRace.status = 'completed';
+        currentRace.endTime = new Date().toISOString();
+        saveRaceSessions();
+        currentRace = null;
+        
+        ioInstance.emit("raceCompleted", {
+          message: "Race has been completed",
+          raceId: currentRace.id, 
+          sessionName: currentRace.sessionName,
+          status: currentRace.status,
+          endTime: currentRace.endTime,
+        });
+      
         stopRaceTimer(ioInstance);
         stopLapTimer(ioInstance);
+      
+        currentRace = null;
+        ioInstance.emit("currentRaceUpdated", null);
+      }      
 
       const completedRace = getCurrentRace(); // get current race
       if (completedRace) {
        completedRace.status = 'completed'; // update status
        completedRace.endTime = new Date().toISOString(); // Add end time       
        saveRaceSessions(); 
+       currentRace = null;
         ioInstance.emit("raceCompleted", {
           message: "Race has been completed",
           raceId: completedRace.id, 
@@ -282,7 +274,7 @@ socket.on("force-start-timer", (data) => {
           return;
         }
       ioInstance.emit("timer-update", { type: 'race', time: 0, isRunning: false });
-      } 
+      
       console.log(`Changing RaceMode from client to: ${mode}`);
     ioInstance.emit("raceModeUpdate", { mode }); // Emit only once
     }); 
@@ -353,17 +345,20 @@ socket.on("force-start-timer", (data) => {
     socket.on('start-lap-timer', () => {
         console.log('Lap timer started');
         startLapTimer(ioInstance);
-      });
+    });
       
     socket.on('transitionToNextRace', () => {
-        console.log("Transitioning to next race...");
-        //const nextRace = transitionToNextRace(); // raceSessions.js
-      if (!nextRace) {
-          console.log("No next race available.");
-          return;
-      } 
-       // ioInstance.emit('nextRaceActivated', nextRace);       
-      });     
+      console.log("Transitioning to next race...");
+    
+      const nextRace = transitionToNextRace(ioInstance);
+      if (nextRace) {
+        console.log("Next race activated:", nextRace);
+        currentRace = nextRace;
+      } else {
+        console.log("No next race available.");
+        currentRace = null;
+      }
+    });     
  
     // socket.on("get-timer-status", () => {
     //     socket.emit("timer-update", { isRunning: isRaceRunning });

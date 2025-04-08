@@ -22,6 +22,7 @@ export const startRaceTimer = (ioInstance, raceDuration) => {
     console.log("Clearing existing race timer");
     clearInterval(raceTimerInterval);
     raceTimerInterval = null;
+    currentRace = null;
   }
 
     raceTimer = raceDuration;

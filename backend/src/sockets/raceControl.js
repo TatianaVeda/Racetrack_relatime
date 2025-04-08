@@ -27,6 +27,11 @@ function lapCompleted(ioInstance, raceId, car, driver, lapTime) { // handle a co
     console.log("Updated laps:", raceLaps);
     updateLeaderboard (car, driver,lapTime);
 
+    console.log(`RaceSessions count: ${raceSessions.length}`);
+    raceSessions.forEach((r, i) => {
+    console.log(`Race ${i}: ID ${r.id}, status: ${r.status}`);
+});
+
     console.log("Race is started, recording lap...");
     ioInstance.emit('leaderboardUpdated', { lapEntry});
 }

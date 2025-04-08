@@ -12,7 +12,7 @@ const LapLineTracker = () => { //isLapRunning
     //const [showButtons, setShowButtons] = useState(false); 
     const [isLapRunning, setIsLapRunning] = useState(false);
     const { isRunning } = useTimer(currentRace);
-
+    
     // Try to auto-set started race from status "started" or "active"
     useEffect(() => {
       if (!currentRace && races.length > 0) {
@@ -147,6 +147,8 @@ const forceTimerStart = () => {
     // UI before race starts
     if (!currentRace || currentRace.status !== "active") {
       console.log("No active race or race is completed.");
+      return <div>No active race. Waiting for next race...</div>;
+    }
 
      if (!showLapButtons) {
       console.log("Race not running or timer inactive — hiding buttons");
@@ -160,7 +162,7 @@ const forceTimerStart = () => {
         </div>
       );
     }  
-  }  
+  
     // UI after race has started
     return (
         <div style={{ padding: '20px', textAlign: 'center' }}>
@@ -194,12 +196,4 @@ const forceTimerStart = () => {
     );
 };
 
-  /* return (
-    <div>
-      <h2>Lap Line Tracker</h2>
-      <button onClick={() => socket.emit('lap-completed')} disabled={!isLapRunning}>Record Lap</button>
-    </div>
-  );
-}; */
-  export default LapLineTracker;
-  
+export default LapLineTracker;

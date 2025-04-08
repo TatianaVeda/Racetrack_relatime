@@ -241,10 +241,13 @@ function getCurrentRace() {
   const completedRace = raceSessions.find((race) => race.id === currentRace.id);
   if (completedRace) {
     currentRace.endTime = completedRace.endTime;
+    }
   }
-}
-  console.log("Returning current race:", currentRace);
-  return currentRace || null;  
+
+  if (currentRace && currentRace.status !== "completed") {
+    return currentRace;
+  }
+  return null;  
 }  
 
 function markRaceAsCompleted() { 
@@ -289,46 +292,26 @@ function getNextRace() {
       return nextRace || null;
 } 
   
-function transitionToNextRace() {
-  const candidate = getNextRace();
-
-  if (!candidate) {
-    console.log("No next race available.");
+function transitionToNextRace(io) {
+  const nextRace = raceSessions.find(race => race.status === 'pending');
+  if (!nextRace) {
     return null;
   }
 
-  const now = new Date().toISOString();
-  const raceIndex = raceSessions.findIndex(r => r.id === candidate.id);
-  if (raceIndex === -1) {
-    console.warn(`Next race ID ${candidate.id} not found in raceSessions.`);
-    return null;
-  }
-
-  currentRace = {
-    ...candidate,
-    status: "active",
-    mode: "Safe",
-    timer: 600,
-    startTime: now,
-    endTime: null,
-    isRunning: true
-  };
-
-  raceSessions[raceIndex] = { ...currentRace };
+  nextRace.status = 'active';
+  nextRace.startTime = new Date().toISOString();
+  nextRace.isRunning = true;
+  currentRace = nextRace;
   saveRaceSessions();
 
-  ioInstance.emit("nextRaceActivated", {
-    nextRace: currentRace,
-    source: "transitionToNextRace"
-  });
+  if (io) {
+    io.emit('currentRaceUpdated', currentRace);
+    io.emit('raceUpdated', currentRace);
+    io.emit('raceStarted', currentRace);
+  }
 
-  ioInstance.emit("currentRaceUpdated", currentRace);
-  startRaceTimer(ioInstance, 600);
-  startLapTimer(ioInstance);
-
-  console.log("Transitioned to next race:", currentRace);
-  return currentRace;
-}  
+  return nextRace;
+}
 
   export  {
   loadRaceSessions,
@@ -346,4 +329,3 @@ function transitionToNextRace() {
   assignCarsToDrivers,
   attachSocketIO,
 };
-

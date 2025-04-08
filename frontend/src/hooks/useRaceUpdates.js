@@ -96,10 +96,13 @@ useEffect(() => {
     setFlagMode(data.mode);
   };
 
-  const handleCurrentRaceUpdated = (updatedRace) => {
-    console.log("currentRaceUpdated:", updatedRace);
-    setCurrentRace(updatedRace);
-    localStorage.setItem("currentRace", JSON.stringify(updatedRace));
+  const handleCurrentRaceUpdated = (data) => {
+    if (data) {
+      console.log("Setting active current race:", data.id);
+    } else {
+      console.log("Clearing current race, no active race.");
+    }
+    setCurrentRace(data || null);
   };
 
   const handleRaceCompleted = (data) => {
@@ -271,4 +274,3 @@ useEffect(() => {
 return { races, flagMode, currentRace, nextRace };
 };
 export default useRaceUpdates;
-

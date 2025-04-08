@@ -36,14 +36,14 @@ const RaceControl = () => {
   */  
      useEffect(() => {    
     console.log("flagMode changed:", flagMode);
-      if (flagMode === 'Finish') {
+      if (flagMode === 'Finish' && currentRace && !raceEnded) {
         setRaceEnded(true);
-        socket.emit('stop-timer', { mode: 'Finish' });
+        socket.emit('stop-timer');
         console.log("emitting Stop Timer")
-      } else {
-        setRaceEnded(false);
+      // } else {
+      //   setRaceEnded(false);
       }
-    }, [flagMode]);  
+    }, [flagMode, currentRace, raceEnded]);  
   
   useEffect(() => {       
     // Listen for race mode updates from the server
@@ -116,14 +116,22 @@ const RaceControl = () => {
    }; 
     
    const updateRaceMode = (mode) => {
-        console.log(`Race mode changed to: ${mode}`);
-        socket.emit('changeRaceMode', mode); 
-    }; 
+    console.log(`Race mode changed to: ${mode}`);
+    if (currentRace) {
+    socket.emit("changeRaceMode", { raceId: currentRace.id, mode });
+    }        
+  }; 
 
-    const handleFinishRace = (mode) => {
-      console.log(`Finishing race with mode: ${mode}`);
-      socket.emit('raceFinished', mode); // Notify the server that the race is finished
-    }; 
+    const handleFinishRace = (() => {
+      let sent = false;
+      return (mode) => {
+        if (!sent && currentRace && !raceEnded) {
+          console.log(`Finishing race with mode: ${mode}`);
+          socket.emit('raceFinished', mode);
+          sent = true;
+        }
+      };
+    })(); 
     
   const startRace = () => {
       //socket.emit('timerUpdate');
@@ -134,7 +142,7 @@ const RaceControl = () => {
       } 
       socket.emit("startRace");
       //socket.emit('raceUpdated');
-      socket.emit('timer-update');
+      //socket.emit('timer-update');
       setRaceInProgress(true);
       setRaceEnded(false);
       setFlagMode('Safe');
@@ -142,22 +150,35 @@ const RaceControl = () => {
       console.log("Race started!");
       //socket.emit('startTimer', 600);
       
-      socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
-      socket.emit('start-lap-timer'); // Start the lap timer
+      //socket.emit('start-timer', raceDuration); // Emit the 'start-timer' event
+      //socket.emit('start-lap-timer'); // Start the lap timer
     
       console.log("DEBUG Current Race:", currentRace);
     };
 
-  const startNextRace = () => {
+    const startNextRace = () => {
+      if (currentRace) {
+        console.warn("Can't start next race, current race is still active.");
+        return;
+      }
+      if (!nextRace) {
+        console.warn("No next race available to start.");
+        return;
+      }
+    
+      console.log("Emitting transitionToNextRace event");
       socket.emit('transitionToNextRace');
-      console.log("Next race is ready to go");
+    
       setRaceInProgress(true);
       setRaceEnded(false);
       setFlagMode('Safe');
-      setCurrentMode("Safe");
-      //updateRaceMode('Danger');
+      setCurrentMode('Safe');
+    
       socket.emit('start-timer', 600);
-  }; 
+    };
+    
+  if (!currentRace) return null;
+   
   // Array.isArray(races) &&
   return (
         <div style={{ padding: '20px', margin: '10px', fontFamily: 'Arial, sans-serif' }}>
@@ -224,7 +245,18 @@ const RaceControl = () => {
             </div>
           ) : (
             <div>
+              {currentRace ? (
+  <div>
+    <h2>Current Race: {currentRace.sessionName}</h2>
+    {/* All buttons or flags */}
+    <button onClick={() => changeRaceMode("Safe")}>Safe</button>
+    <button onClick={() => changeRaceMode("Danger")}>Danger</button>
+    <button onClick={() => changeRaceMode("Hazard")}>Hazard</button>
+    <button onClick={() => changeRaceMode("Finish")}>Finish</button>
+  </div>
+) : (
               <p>No active race</p>
+)}
               <button onClick={() => {
                 console.log("Emitting transitionToNextRace event");
                 socket.emit('transitionToNextRace');
@@ -261,16 +293,10 @@ const RaceControl = () => {
                   </ul>
                 </div>                
               )}                            
-            { !currentRace && (
-              <button 
-                onClick={() => {
-                  console.log("Emitting transitionToNextRace event");
-                  socket.emit('transitionToNextRace');
-                }}
-              >
-                Start Next Race
-              </button>
-            )}
+            {!currentRace && nextRace && (
+  <button onClick={startNextRace}>Start Next Race</button>
+)}
+
             </div> 
           )} 
       </div>     

@@ -84,7 +84,7 @@ function addLap(raceId, car, driver, lapTime) {
     const now = Date.now();
     const DUPLICATE_LAP_INTERVAL = 5000;
     const lastLap = laps  // find last recorded lap for this driver and car
-        .filter(lap => lap.raceId === raceId && lap.car === car && lap.driver === driver)
+        .filter(lap =>  Number(lap.raceId) === Number(raceId) && lap.car === car && lap.driver === driver)
         .sort((a, b) => b.timestamp - a.timestamp)[0];   
     if (lastLap && (now - lastLap.timestamp) < DUPLICATE_LAP_INTERVAL) { // check if the last lap was too recent
         console.warn(`Duplicate lap detected. Ignoring lap for ${car} and ${driver}.`);
@@ -110,7 +110,7 @@ function addLap(raceId, car, driver, lapTime) {
 
 function getLapsForRace(raceId) {
     loadLaps();
-    return laps.filter((lap) => lap.raceId === raceId);
+    return laps.filter((lap) => Number(lap.raceId) === Number(raceId));
 }
 
  function resetLapsForRace(raceId) {
