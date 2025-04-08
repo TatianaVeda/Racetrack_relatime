@@ -2,198 +2,60 @@
   "raceSessions": [
     {
       "id": 1,
-      "sessionName": "445",
+      "sessionName": "uu",
       "cars": [
         {
-          "number": 44,
-          "driver": "gdtt"
+          "number": 2,
+          "driver": "str"
         },
         {
-          "number": 53,
-          "driver": "gdgt"
-        },
-        {
-          "number": 333,
-          "driver": "gtr"
+          "number": 43,
+          "driver": "barbra"
         }
       ],
-      "status": "active"
+      "status": "completed",
+      "mode": "Safe",
+      "timer": 600,
+      "startTime": "2025-04-07T23:46:21.709Z",
+      "endTime": "2025-04-07T23:46:38.890Z",
+      "isRunning": false
     },
     {
       "id": 2,
-      "sessionName": "45436",
+      "sessionName": "896",
       "cars": [
         {
-          "number": 35,
-          "driver": "fr"
+          "number": 2,
+          "driver": "tw"
         },
         {
-          "number": 55,
-          "driver": "gdgd"
-        },
-        {
-          "number": 345,
-          "driver": "g"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 3,
-      "sessionName": "43",
-      "cars": [
-        {
-          "number": 4,
-          "driver": "gf"
-        },
-        {
-          "number": 5,
-          "driver": "tdf"
+          "number": 64,
+          "driver": "kjlk"
         }
       ],
       "status": "completed",
       "isRunning": false,
-      "endTime": "2025-04-07T11:04:46.202Z"
-    },
-    {
-      "id": 4,
-      "sessionName": "fre",
-      "cars": [
-        {
-          "number": 5,
-          "driver": "gtt"
-        },
-        {
-          "number": 53,
-          "driver": "gdf"
-        },
-        {
-          "number": 224,
-          "driver": "gtdt"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 5,
-      "sessionName": "",
-      "cars": [
-        {
-          "number": 333,
-          "driver": "ret"
-        },
-        {
-          "number": 444,
-          "driver": "gftrg"
-        },
-        {
-          "number": 666,
-          "driver": "gtf"
-        },
-        {
-          "number": 5556,
-          "driver": "yyt"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 6,
-      "sessionName": "t455",
-      "cars": [
-        {
-          "number": 4,
-          "driver": "rfe"
-        },
-        {
-          "number": 44,
-          "driver": "fdr"
-        },
-        {
-          "number": 56,
-          "driver": "gff"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 7,
-      "sessionName": "tgtr",
-      "cars": [
-        {
-          "number": 5,
-          "driver": "ert"
-        },
-        {
-          "number": 22,
-          "driver": "ggd"
-        }
-      ],
-      "status": "active"
-    },
-    {
-      "id": 8,
-      "sessionName": "5r",
-      "cars": [
-        {
-          "number": 4,
-          "driver": "dfe"
-        },
-        {
-          "number": 22,
-          "driver": "fddg"
-        },
-        {
-          "number": 44,
-          "driver": "fsr"
-        }
-      ],
-      "status": "completed",
-      "isRunning": false,
-      "endTime": "2025-04-07T11:39:59.678Z"
-    },
-    {
-      "id": 9,
-      "sessionName": "t45",
-      "cars": [
-        {
-          "number": 3,
-          "driver": "tds"
-        },
-        {
-          "number": 4,
-          "driver": "vergf"
-        },
-        {
-          "number": 5,
-          "driver": "fgr"
-        }
-      ],
-      "status": "active"
+      "endTime": "2025-04-07T23:48:18.531Z"
     }
   ],
   "currentRace": {
-    "id": 9,
-    "sessionName": "t45",
+    "id": 2,
+    "sessionName": "896",
     "cars": [
       {
-        "number": 3,
-        "driver": "tds"
+        "number": 2,
+        "driver": "tw"
       },
       {
-        "number": 4,
-        "driver": "vergf"
-      },
-      {
-        "number": 5,
-        "driver": "fgr"
+        "number": 64,
+        "driver": "kjlk"
       }
     ],
-    "status": "active",
-    "mode": "Safe",
+    "status": "completed",
+    "mode": "Finish",
     "timer": 600,
-    "startTime": "2025-04-07T11:39:59.682Z",
-    "endTime": null,
+    "startTime": "2025-04-07T23:47:18.301Z",
+    "endTime": "2025-04-07T23:48:26.582Z",
     "isRunning": true
   },
   "nextRace": null,

@@ -227,20 +227,21 @@ function getCurrentRace() {
       currentRace = { ...activeRace };
       console.log("Active race found:", currentRace);
     } else {
-    console.warn("No active race found in raceSessions.");
-    const pendingRace = raceSessions.find((race) => race.status === "pending");
-    if (pendingRace) {
-      currentRace = { ...pendingRace };
-      console.log("Pending race set as currentRace:", currentRace);
+      console.warn("No active race found in raceSessions.");
+      const pendingRace = raceSessions.find((race) => race.status === "pending");
+      if (pendingRace) {
+        currentRace = { ...pendingRace };
+        console.log("Pending race set as currentRace:", currentRace);
+      }
     }
-   }
- }
- if (currentRace && currentRace.status === "completed") {
-  const completedRace = raceSessions.find((race) => race.id === currentRace.id);
-  if (completedRace) {
-    currentRace.endTime = completedRace.endTime;
   }
-}
+
+  if (currentRace && currentRace.status === "completed") {
+    const completedRace = raceSessions.find((race) => race.id === currentRace.id);
+    if (completedRace) {
+      currentRace.endTime = completedRace.endTime;
+    }
+  }
   //console.log("Returning current race:", currentRace);
   return currentRace || null;  
 }  
@@ -268,23 +269,23 @@ function markRaceAsCompleted() {
 }
   
 function getNextRace() { 
-      raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
-      const nextRace = raceSessions.find((session) => session.status === 'pending');
-      if (!nextRace) {
-        console.log("No pending races found.");
-      } else {
-        console.log("Next race found:", nextRace);
-      }
-      return nextRace || null;
-    } 
+  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
+  const nextRace = raceSessions.find((session) => session.status === 'pending');
+  if (!nextRace) {
+    console.log("No pending races found.");
+  } else {
+    console.log("Next race found:", nextRace);
+  }
+  return nextRace || null;
+} 
   
 function transitionToNextRace() {
-    const nextRace = getNextRace();
-    if (!nextRace) {
-      console.log("No next race available.");
-      return null;
-    }
-    currentRace = {
+  const nextRace = getNextRace();
+  if (!nextRace) {
+    console.log("No next race available.");
+    return null;
+  }
+  currentRace = {
     ...nextRace,
     status: 'active',
     mode: 'Safe',
@@ -302,12 +303,9 @@ function transitionToNextRace() {
   saveRaceSessions();
   emitEvent('nextRaceActivated', currentRace, nextRace);//nextRace
   return currentRace; //nextRace
-  }
-
-
-  // the functions for use in other modules
+}
   
-  export  {
+export  {
   loadRaceSessions,
   saveRaceSessions,
   addRaceSession, 
