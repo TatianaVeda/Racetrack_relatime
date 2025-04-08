@@ -64,7 +64,7 @@ function resetLeaderboard() {
     console.log("Leaderboard Reset:", leaderboard);
 }
   
-function addLap(driver, car, lapTime) {
+function addLap(raceId, driver, car, lapTime) {
   const entry = leaderboard.laps.find((lap) =>lap.car === car && lap.driver === driver  );
     
     if (entry) {

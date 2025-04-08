@@ -29,7 +29,7 @@ const useTimer = () => {
           console.log("Race timer update:", time, isRunning);
           setRaceTime(time);
           setIsRunning(isRunning);
-          //setIsLapRunning(isLapRunning);
+          setIsLapRunning(isLapRunning);
           
           // Clear any existing timer and start a new countdown if race is running
         //if (isRunning && time > 0) {

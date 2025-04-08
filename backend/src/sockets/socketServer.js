@@ -149,7 +149,7 @@ export function initSocket(server) {
         stopRaceTimer(ioInstance);
         isRunning = false;
         ioInstance.emit("timer-update", {
-          isRunning: false
+          isLapRunning: false
         });    
         console.log("Race stopped — timer update emitted");
         } 
@@ -274,7 +274,7 @@ export function initSocket(server) {
           console.error("Missing raceId in lapCompleted data:", data);
           return;
       }
-      if (!isRunning ||!currentRace || currentRace.status !== 'active') {
+      if (!isRunning ||!currentRace || currentRace.id !== Number(raceId) || currentRace.status !== 'active') {
           console.warn(`Race ${raceId} is not started yet. Ignoring lap.`);
           return;
         }

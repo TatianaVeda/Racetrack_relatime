@@ -27,11 +27,18 @@ const LapLineTracker = () => { //isLapRunning
     }, [races, currentRace]);
  */
     // Socket event listeners
+    // Логирование изменений currentRace и isLapRunning
+    useEffect(() => {
+      console.log("LapLineTracker currentRace updated:", currentRace);
+      console.log("LapLineTracker isLapRunning updated:", isLapRunning);
+  }, [currentRace, isLapRunning]);
+
+  
     useEffect(() => {
            
-     socket.on("timer-update", ({ type, isRunning }) => {
+     socket.on("timer-update", ({ type, isLapRunning }) => {
        if (type === "race") {
-      setIsLapRunning(isRunning);
+      setIsLapRunning(isLapRunning);
       //setLaps({});
       }
     });
@@ -66,13 +73,13 @@ const LapLineTracker = () => { //isLapRunning
    // socket.on("initialRaceData", handleInitialRaceData);
     socket.emit("get-timer-status");
     socket.on("raceFinished", handleRaceFinished);
-    //socket.on("leaderboardUpdated", handleLeaderboardUpdated);
+    socket.on("leaderboardUpdated", handleLeaderboardUpdated);
     
     return () => {
       socket.off("timer-update", handleTimerUpdate);
       socket.off("currentRaceUpdated");
       socket.off("raceFinished", handleRaceFinished);
-      //socket.off("leaderboardUpdated", handleLeaderboardUpdated);
+      socket.off("leaderboardUpdated", handleLeaderboardUpdated);
       };
     }, []);
     
@@ -97,7 +104,7 @@ const LapLineTracker = () => { //isLapRunning
         socket.emit('lapCompleted', {
             raceId: currentRace.id,
             car: carNumber,
-            driver: "",
+            driver: driver ||"",
             lapTime: Date.now() //timestamp
         });
 

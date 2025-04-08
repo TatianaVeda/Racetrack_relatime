@@ -2,7 +2,7 @@
 
 import express from 'express';
 import {accessControl} from '../middleware/accessControl.js';
-//import { addLap, getLapsForRace, resetLapsForRace } from '../models/lapLineTracker.js';
+import { addLap, getLapsForRace, resetLapsForRace } from '../models/lapLineTracker.js';
 
 const router = express.Router();
 const REACT_APP_LAP_LINE_TRACKER_KEY = process.env.REACT_APP_LAP_LINE_TRACKER_KEY || 'defaultKey';
