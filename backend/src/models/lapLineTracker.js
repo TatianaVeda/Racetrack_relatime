@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getLeaderboard, updateLeaderboard, resetLeaderboard } from './leaderboard.js'; 
-import  { loadRaceSessions, getAllRaceSessions, raceSessions} from './raceSessions.js';  
+import  { loadRaceSessions, getCurrentRace, raceSessions} from './raceSessions.js';  
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,7 +34,7 @@ function loadLaps() {
 
 function saveLaps() {
     try {
-         const existingData = fs.existsSync(lapsFilePath) ? JSON.parse(fs.readFileSync(lapsFilePath, "utf-8")) : [];
+         /* const existingData = fs.existsSync(lapsFilePath) ? JSON.parse(fs.readFileSync(lapsFilePath, "utf-8")) : [];
         const mergedLaps = [...existingData, ...laps].filter((lap, index, self) =>
             index === self.findIndex((t) => (
                 t.raceId === lap.raceId && t.driver === lap.driver && t.car === lap.car && t.timestamp === lap.timestamp
@@ -42,14 +42,14 @@ function saveLaps() {
         );
         fs.writeFileSync(lapsFilePath, JSON.stringify(laps, null, 2));
     } catch (err) {
-        console.error('Error saving laps.json:', err.message);
-    /* 
+        console.error('Error saving laps.json:', err.message);*/
+    
         const existingData = JSON.parse(fs.readFileSync('laps.json', 'utf8')) || [];
         if (!Array.isArray(existingData)) throw new Error("laps.json is not an array");
         existingData.push(newLap);
         fs.writeFileSync('laps.json', JSON.stringify(existingData, null, 2));
       } catch (error) {
-        console.error("Error processing laps.json:", error.message); */
+        console.error("Error processing laps.json:", error.message); 
       }
 }
 
@@ -66,15 +66,14 @@ function addLap(raceId, car, driver, lapTime) {
     if (typeof lapTime !== 'number' || lapTime <= 0) {
         return { error: 'Lap time must be a positive number.' };
     }
-
-    const race = raceSessions.find((session) => Number(session.id) === Number(raceId));
-    if (!race) {
+    const currentRace = getCurrentRace() || raceSessions.find((session) => Number(session.id) === Number(raceId));
+    if (!currentRace || currentRace.id !== Number(raceId)) {
         console.error(`No race found with ID: ${raceId}`);
         return { error: `Invalid race ID: ${raceId}` };
     }
-    console.log("Found race:", race);
+    console.log("Found race:", currentRace);
     console.log('Validating driver and car:', { car, driver });
-    console.log('Race drivers:', race.cars);
+    console.log('Race drivers:', currentRace.cars);
     
   /*   const driverInRace = race.drivers.find((d) => d.name === driver && d.car === car);
     if (!driverInRace) {

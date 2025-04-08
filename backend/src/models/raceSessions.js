@@ -222,6 +222,7 @@ function assignCarsToDrivers(raceId, assignments) {
  }
 
  function getCurrentRace() {
+  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
   if (!currentRace) {
     const activeRace = raceSessions.find((race) => race.status === "active");
     if (activeRace) {
@@ -229,19 +230,19 @@ function assignCarsToDrivers(raceId, assignments) {
       console.log("Active race found:", currentRace);
     } else {
     console.warn("No active race found in raceSessions.");
-    const pendingRace = raceSessions.find((race) => race.status === "pending");
+     const pendingRace = raceSessions.find((race) => race.status === "pending");
     if (pendingRace) {
       currentRace = { ...pendingRace };
       console.log("Pending race set as currentRace:", currentRace);
-    }
+    } 
    }
  }
- if (currentRace && currentRace.status === "completed") {
+/*  if (currentRace && currentRace.status === "completed") {
   const completedRace = raceSessions.find((race) => race.id === currentRace.id);
   if (completedRace) {
     currentRace.endTime = completedRace.endTime;
-  }
-}
+  } 
+}*/
   console.log("Returning current race:", currentRace);
   return currentRace || null;  
 }  
@@ -269,7 +270,7 @@ function markRaceAsCompleted() {
   
 function getNextRace() { 
       raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
-      const nextRace = raceSessions.find((session) => session.status === 'pending');
+      const nextRace = raceSessions.find((session) => session.status === 'pending' && session.id !== currentRace?.id);
       if (!nextRace) {
         console.log("No pending races found.");
       } else {
@@ -299,6 +300,10 @@ function transitionToNextRace() {
     //raceSessions[raceIndex].mode = 'Danger';
   }
   saveRaceSessions(); */
+  if (currentRace && currentRace.id === nextRace.id) {
+    console.warn("Next race is already the current race.");
+    return currentRace;
+  }
   currentRace = setCurrentRace(nextRace.id, 'Safe');
   //emitEvent('currentRaceUpdated', currentRace);
   emitEvent('nextRaceActivated', { ...nextRace, source: "transitionToNextRace" });//nextRace

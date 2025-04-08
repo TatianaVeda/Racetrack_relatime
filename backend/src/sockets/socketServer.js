@@ -89,32 +89,31 @@ export function initSocket(server) {
         });   
     
     socket.on("startRace", () => {
+       const currentRace = getCurrentRace();
         console.log("Received startRace event. Checking currentRace...");
          ioInstance.emit("raceStarted", { message: "Race has started!" });
                 
         if (!currentRace || currentRace.status === "completed" ) {  //"pending"
-          const validRace = raceSessions.find((race) => race.status === "pending");
-          if (validRace) { //
-            currentRace = setCurrentRace(validRace.id, 'Safe');
+          //const validRace = raceSessions.find((race) => race.status === "pending");
+          //if (validRace) { //
+            //currentRace = setCurrentRace(validRace.id, 'Safe');
             console.log("No currentRace set, defaulting to:", currentRace);
-             } else {
-             currentRace = null;
+            // } else {
+             //currentRace = null;
              console.warn("No valid race found to set as currentRace.");
              console.log("No pending race found during server initialization.");
              return;
             }                      
-          }
-         if (currentRace.status !== "active") { 
+          //}
+         //if (currentRace.status !== "active") { 
            currentRace.status = "active";
-           saveRaceSessions();
-         } 
-         currentRace.isRunning = true; 
+           currentRace.isRunning = true;
+         //}saveRaceSessions(); 
         const raceDuration = 600;
-        console.log("Race started, emitting currentRaceUpdated:", currentRace);
-        //ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
-         ioInstance.emit("timer-update", { type: 'race',
-          time: raceDuration, isRunning: true });
-        startRaceTimer(ioInstance, raceDuration);
+        console.log(`Race ${currentRace.id} started, emitting currentRaceUpdated:`, currentRace);
+        ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
+        ioInstance.emit("timer-update", { type: "race", /* time: raceDuration, */ isRunning: true });
+        //startRaceTimer(ioInstance, raceDuration);
       });
          
     socket.on('raceFinished', () => {
@@ -145,7 +144,7 @@ export function initSocket(server) {
           }        
       });
 
-    /* socket.on("stopRace", () => {
+    socket.on("stopRace", () => {
         if (isRunning) { 
         stopRaceTimer(ioInstance);
         isRunning = false;
@@ -154,7 +153,7 @@ export function initSocket(server) {
         });    
         console.log("Race stopped — timer update emitted");
         } 
-         });*/
+         });
 
     socket.on('stop-timer', () => {
           console.log("Received stop-timer event");
@@ -271,7 +270,11 @@ export function initSocket(server) {
                 
     socket.on('lapCompleted', (data) => {
         const { raceId, car, driver, lapTime } = data;
-        if (!isRunning) {
+         if (!raceId) {
+          console.error("Missing raceId in lapCompleted data:", data);
+          return;
+      }
+      if (!isRunning ||!currentRace || currentRace.status !== 'active') {
           console.warn(`Race ${raceId} is not started yet. Ignoring lap.`);
           return;
         }
@@ -279,15 +282,18 @@ export function initSocket(server) {
         if (!race) {
           console.warn(`Race ${raceId} is not active. Ignoring lap.`);
           return;
-        }      
-        lapCompleted(ioInstance, raceId, car, driver, lapTime);
+        }        
+      //startLapTimer(ioInstance);      
+      console.log("lapCompleted event received!", data);
+      lapCompleted(ioInstance, raceId, car, driver, lapTime);
+      //stopLapTimer(ioInstance);
     });
       
-    socket.on('lap-completed', () => {
+   /*  socket.on('lap-completed', () => {
       console.log('Lap completed, stopping timer...');
         stopLapTimer(ioInstance);
         startLapTimer(ioInstance);
-      }); 
+      });  */
     
     socket.on("requestLeaderboard", () => {
         console.log("Leaderboard requested...");

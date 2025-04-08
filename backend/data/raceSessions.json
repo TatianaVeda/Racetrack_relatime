@@ -1645,27 +1645,179 @@
       ],
       "status": "completed",
       "isRunning": false,
-      "endTime": "2025-04-07T20:30:57.380Z"
+      "endTime": "2025-04-07T22:10:49.530Z"
+    },
+    {
+      "id": 93,
+      "sessionName": "555",
+      "cars": [
+        {
+          "number": 5,
+          "driver": "55"
+        },
+        {
+          "number": 6,
+          "driver": "66"
+        },
+        {
+          "number": 7,
+          "driver": "77"
+        },
+        {
+          "number": 8,
+          "driver": "88"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": 94,
+      "sessionName": "6677",
+      "cars": [
+        {
+          "number": 5,
+          "driver": "4"
+        },
+        {
+          "number": 7,
+          "driver": "6"
+        }
+      ],
+      "status": "completed",
+      "isRunning": false,
+      "endTime": "2025-04-07T23:05:22.649Z"
+    },
+    {
+      "id": 95,
+      "sessionName": "4556",
+      "cars": [
+        {
+          "number": 45,
+          "driver": "45556"
+        },
+        {
+          "number": 543,
+          "driver": "5433"
+        },
+        {
+          "number": 33,
+          "driver": "44"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "id": 96,
+      "sessionName": "некую ",
+      "cars": [
+        {
+          "number": 2,
+          "driver": "уже не помню как я "
+        },
+        {
+          "number": 3,
+          "driver": "коке "
+        }
+      ],
+      "status": "completed",
+      "isRunning": false,
+      "endTime": "2025-04-07T23:44:04.945Z"
+    },
+    {
+      "id": 97,
+      "sessionName": "55555",
+      "cars": [
+        {
+          "number": 334,
+          "driver": "444"
+        },
+        {
+          "number": 444,
+          "driver": "кккее"
+        }
+      ],
+      "status": "completed",
+      "isRunning": false,
+      "endTime": "2025-04-07T23:46:28.423Z"
+    },
+    {
+      "id": 98,
+      "sessionName": "5432",
+      "cars": [
+        {
+          "number": 5554,
+          "driver": "55553"
+        },
+        {
+          "number": 2345,
+          "driver": "3456"
+        }
+      ],
+      "status": "completed",
+      "isRunning": false,
+      "endTime": "2025-04-08T00:53:40.975Z"
+    },
+    {
+      "id": 99,
+      "sessionName": "34567",
+      "cars": [
+        {
+          "number": 22,
+          "driver": "2222"
+        },
+        {
+          "number": 33,
+          "driver": "444"
+        }
+      ],
+      "status": "completed",
+      "isRunning": false,
+      "endTime": "2025-04-08T00:53:49.852Z"
+    },
+    {
+      "id": 100,
+      "sessionName": "345",
+      "cars": [
+        {
+          "number": 34,
+          "driver": "mnbhgfd"
+        },
+        {
+          "number": 234,
+          "driver": "edrfghj"
+        },
+        {
+          "number": 345,
+          "driver": "345"
+        }
+      ],
+      "status": "completed",
+      "isRunning": false,
+      "endTime": "2025-04-08T00:55:10.686Z"
     }
   ],
   "currentRace": {
-    "id": 92,
-    "sessionName": "777",
+    "id": 100,
+    "sessionName": "345",
     "cars": [
       {
-        "number": 7,
-        "driver": "88"
+        "number": 34,
+        "driver": "mnbhgfd"
       },
       {
-        "number": 8,
-        "driver": "99"
+        "number": 234,
+        "driver": "edrfghj"
+      },
+      {
+        "number": 345,
+        "driver": "345"
       }
     ],
     "status": "completed",
-    "mode": "Finish",
+    "mode": "Safe",
     "timer": 600,
-    "startTime": "2025-04-07T20:29:37.838Z",
-    "endTime": "2025-04-07T20:30:55.116Z",
+    "startTime": "2025-04-08T00:53:49.857Z",
+    "endTime": "2025-04-08T00:55:06.905Z",
     "isRunning": true
   },
   "nextRace": null,

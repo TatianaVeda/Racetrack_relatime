@@ -130,10 +130,10 @@ useEffect(() => {
          );
         console.log("currentRaceUpdated:", updatedRace);
         localStorage.setItem("currentRace", JSON.stringify(updatedRace));
-       } else {
-      console.warn("Received invalid or inactive currentRace data:", updatedRace);
-      setCurrentRace(null);
-       }
+         } else {
+        console.warn("Received invalid or inactive currentRace data:", updatedRace);
+         setCurrentRace(null);
+         }
     }); 
     
     socket.on("raceCompleted", (data) => {

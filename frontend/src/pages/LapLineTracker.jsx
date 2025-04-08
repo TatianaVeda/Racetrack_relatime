@@ -55,7 +55,7 @@ const LapLineTracker = () => { //isLapRunning
     };
     socket.on("currentRaceUpdated", (race) => {
       console.log("Race update received:", race);
-      if (race?.status === 'finished') {
+      if (race?.status === 'completed') {
         setIsLapRunning(false);
         setLaps({});
       } else if (race?.status === 'active') {
@@ -78,8 +78,8 @@ const LapLineTracker = () => { //isLapRunning
     
     const showLapButtons =
     currentRace &&
-    ((currentRace.status === "active")  || (currentRace.status === "pending")) &&
-    isLapRunning && isRunning;
+    ((currentRace.status === "active")) && //|| (currentRace.status === "pending")
+    isLapRunning; //&& isRunning
     // &&currentRace.id !== nextRace?.id; 
 
     console.log("showLapButtons:", showLapButtons);
@@ -87,7 +87,12 @@ const LapLineTracker = () => { //isLapRunning
     console.log("isLapRunning:", isLapRunning); // except nextRace
 
     const handleLapCompleted = (carNumber, driver) => { //lap completed event
-        console.log(`Lap completed: Car ${carNumber} - Driver ${driver}`);
+      if (!currentRace || !isLapRunning) {
+        console.warn("Cannot complete lap: Race is not active or lap is not running.");
+        return;
+    }
+    // Блокируем кнопку на время отправки события
+    setIsLapRunning(false);
 
         socket.emit('lapCompleted', {
             raceId: currentRace.id,
@@ -100,7 +105,9 @@ const LapLineTracker = () => { //isLapRunning
             ...prev,
             [carNumber]: (prev[carNumber] || 0) + 1,
         }));
-        console.log(`Lap completed: Car ${carNumber} - Driver ${driver}`);
+      console.log(`Lap completed: Car ${carNumber} - Driver ${driver}`);
+    // Разблокируем кнопку через небольшой таймаут
+    setTimeout(() => setIsLapRunning(true), 500);
     };
 
  // UI before race starts
