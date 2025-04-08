@@ -5,16 +5,10 @@ import React, { useState, useEffect } from 'react';
 import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
 
-//console.log('API URL:', process.env.REACT_APP_API_URL);
-//console.log('Front Desk Key:', process.env.REACT_APP_FRONT_DESK_KEY);
 const FrontDesk = () => {
   const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-  //const [races, setRaces] = useState([]); // storing race data
   const [sessionName, setSessionName] = useState(''); // storing input for session name
   const {races, currentRace, nextRace } = useRaceUpdates(); // getting races from hook
-  //const [editCarIndex, setEditCarIndex] = useState(null);
-  //const [currentRace, setCurrentRace] = useState([]);
- // const [nextRace,  setNextRace] = useState(null);
   const [editingRaceId, setEditingRaceId] = useState(null);
   const [editSessionName, setEditSessionName] = useState('');
   const [editCarNumber, setEditCarNumber] = useState('');  
@@ -55,12 +49,24 @@ const FrontDesk = () => {
 
    // Editing races (only for unactive sessions)
    const handleEditRace = (race) => {
-    if (currentRace && race.id === currentRace.id) {
-      alert("Cannot edit an active race.");
-      return; //edit forbidden if race activated
+    // Don't allow editing completed races
+    if (race.status === 'completed') {
+      alert("Cannot edit a completed race.");
+      return;
     }
+    
+    // Don't allow editing active races
+    if (race.status === 'active') {
+      alert("Cannot edit an active race.");
+      return;
+    }
+    
+    // Allow editing pending races
     setEditingRaceId(race.id);
-    setEditSessionName(race.sessionName || '');      
+    setEditSessionName(race.sessionName || '');
+    
+    // Clear any previous assignments
+    setAssignments({});
   };
 
   // Safe editions by axios
@@ -111,12 +117,10 @@ const FrontDesk = () => {
       setEditingRaceId(null);
       setErrorMessage('');
     };
-  // Filtering list of races: not to display active races (currentRace or nextRace)
+  // Filtering list of races: show all pending races including the next race
   const upcomingRaces = races.filter((race) => {
-    if (race.status === "active" || race.status === "completed") return false;
-    if (currentRace && race.id === currentRace.id) return false;
-    if (nextRace && race.id === nextRace.id) return false;
-    return true;
+    // Only show pending races (not active or completed)
+    return race.status === "pending";
   });  
   //console.log("Current races value:", races);
   {/* 

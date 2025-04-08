@@ -6,17 +6,13 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 //dotenv.config(); 
 dotenv.config({ path: path.resolve(process.cwd(), 'backend/.env') });
-//dotenv.config({ path: path.resolve(__dirname, '../.env') });
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 console.log("Current working directory:", process.cwd());
 console.log("Resolved .env path:", path.resolve(__dirname, '../.env'));
 
 import { createServer } from 'http';
-//import { Server } from 'socket.io';
 import { initSocket } from './sockets/socketServer.js';
-import { lapCompleted } from './sockets/raceControl.js';
-//import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from './utils/timer.js';
 import cors from 'cors';
  
 import {
@@ -25,7 +21,7 @@ import {
   deleteRaceSession,
   addRaceSession,
   editRaceSession,
-  loadRaceSessions,
+  getRaceSessions,
   setCurrentRace,
   getCurrentRace,
   updateRaceMode,
@@ -41,8 +37,8 @@ const ioInstance = initSocket(server);
 //Create WebSocket-server
 const corsOptions = {
   cors: {
-    //'*' || process.env.REACT_APP_API_URL,   devMode ?:
-    origin: ["*"],  //process.env.NODE_ENV === 'production' ? process.env.APP_URL : 'http://localhost:3000',
+    
+    origin: ["*"],
     methods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE'],
     allowedHeaders: ['Content-Type', 'x-access-key', 'Authorization'],
     credentials: true,
@@ -55,26 +51,10 @@ app.use(express.urlencoded({ extended: true }));
 console.log("WebSocket initialized:", ioInstance ? "Ready" : "Not initialized");
 
 import { accessControl } from './middleware/accessControl.js';
-//import { lapCompleted } from './src/sockets/raceControl.js';
-//import { attachSocketIO as attachSocketIOLeaderboard } from './src/models/leaderboard.js';
 import { leaderboardRoutes } from './routes/leaderboard.js';
 import {lapLineTrackerRoutes} from './routes/lapLineTracker.js';
-//import { updateRaceMode, getNextRace } from './models/raceSessions.js';
-
 
 const devMode = process.env.DEV_MODE === 'true'; 
-/* if (!process.env.REACT_APP_FRONT_DESK_KEY || !process.env.REACT_APP_RACE_CONTROL_KEY || !process.env.LAP_LINE_TRACKER_KEY) {
-  console.error("ERROR: Missing environment variables. Check .env file.");
-  process.exit(1);
-}  
- */
-
-/* attachSocketIOLeaderboard(io);
-attachSocketIOLapLineTracker(io);
-attachSocketIORaceSessions(io);
-attachSocketIORaceControl(io);
-attachSocketIOFrontDesk(io); */
-
 const frontDeskKey = process.env.FRONT_DESK_KEY || 'defaultKey';
 const raceControlKey = process.env.RACE_CONTROL_KEY || 'defaultKey';
 const lapLineTrackerKey = process.env.LAP_LINE_TRACKER_KEY || 'defaultKey';
@@ -85,19 +65,6 @@ if (!frontDeskKey || !raceControlKey || !lapLineTrackerKey) {
 }
 console.log("Backend Loaded Keys:", { frontDeskKey, raceControlKey, lapLineTrackerKey });
 console.log('Backend DEV_MODE:', devMode);
-
-//const raceControlRoutes = createRaceControlRouter(devMode);
-//switching between dev/prod:
-/*if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.resolve(process.cwd(), '../frontend/build')));
-  app.get('*', (req, res) => {
-    res.sendFile(path.resolve(process.cwd(), '../frontend/build', 'index.html')), (err) => {
-      if (err) {
-        console.error("Failed to load index.html:", err);
-        res.status(500).send("Frontend build not found.");
-      }}
-  })
-    };*/
 
 const isProduction = process.env.NODE_ENV === "production"; 
 const frontendPath = isProduction
@@ -116,11 +83,29 @@ app.get('*', (req, res) => {
 app.use('/race/front-desk', accessControl(frontDeskKey)); //router
 app.use('/race/race-control', accessControl(raceControlKey));//createRaceControlRouter
 app.use('/leaderboard', leaderboardRoutes);
-app.use('/next-race', getNextRace);
 app.use('/race/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
-app.use('/next-race', getNextRace);
-app.use('/race-flag', updateRaceMode );//updateRaceMode  
-
+app.get('/next-race', (req, res) => {
+  const nextRace = getNextRace();
+  res.json(nextRace || { message: "No upcoming races" });
+});
+app.post('/race-flag', (req, res) => {
+  const { mode } = req.body;
+  const result = updateRaceMode(mode);
+  
+  if (result.error) {
+    return res.status(400).json(result);
+  }
+  
+  // If mode is Finish, automatically mark the race as completed
+  if (mode === 'Finish') {
+    const currentRace = getCurrentRace();
+    if (currentRace && currentRace.status === 'active') {
+      markRaceAsCompleted();
+    }
+  }
+  
+  res.json(result);
+});
 
 const PORT = process.env.PORT || 8080;
 server.listen(PORT, () => {

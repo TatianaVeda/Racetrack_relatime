@@ -27,9 +27,6 @@ const NextRace = () => {
       };
     }, []);  
     
-/*   if (!nextRace) {
-    return <p>No next race yet</p>;
-  } */
     if (!nextRace) {
       return <p>No next race available at the moment.</p>;
     }

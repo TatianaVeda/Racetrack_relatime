@@ -1,15 +1,6 @@
 //backend/src/routes/leaderboard.js
 
 import express from 'express';
-//import  { resetLeaderboard, addLap, getLeaderboard } from '../models/leaderboard.js';
-
-/* function getLeaderboard() {
-  return leaderboard.map((item) => ({
-    driver: item.driver,
-    car: item.car,
-    bestLap: Math.min(...item.lapTimes),
-  }));
- */
 const router = express.Router();
 router.get('/', (req, res) => {
   const leaderboard = getLeaderboard();
@@ -34,4 +25,3 @@ router.post('/add-lap', (req, res) => {
 
 export default router;
 export { router as leaderboardRoutes};
-

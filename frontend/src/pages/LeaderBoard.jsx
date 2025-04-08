@@ -11,115 +11,116 @@ import '../index.css';
 //const socket = io(process.env.REACT_APP_API_URL);//connect to server
 const Leaderboard = () => {
   const { raceTime, formattedRaceTime } = useTimer();
-  const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
-  const [flagMode, setFlagMode] = useState([]);
- // const { races, currentRace, nextRace } = useRaceUpdates();
-  //const [remainingTime, setRemainingTime] = useState(0);
+  const [flagMode, setFlagMode] = useState('Safe');
+  const { currentRace } = useRaceUpdates();
   
   useEffect(() => {
-    // listening for leaderboard updates
-     socket.on('leaderboardUpdated', (data) => {
-
-      consttransformedDrivers = data.laps.map((lap) => ({
-        car: lap.car,
-        name: lap.driver,
-        currentLap: lap.currentLap,
-        fastestLapTime: lap.fastestLap,
-        //remainingTime: calculateRemainingTime(lap),  // using helper function 
-      }));
-
-     /*  const sortedCars = transformedCars.sort(
-        (a,b) => a.fastestLapTime - b.fastestLapTime
-      ); */
-      const sortedDrivers = transformedDrivers.sort(
-        (a,b) => a.fastestLapTime - b.fastestLapTime
-      );
-
-      setDrivers(sortedDrivers); //setCars(sortedCars);
-    }); 
-
-      socket.on('timerUpdate', (time) => {
-      setRemainingTime(time); 
+    // Listen for leaderboard updates
+    socket.on('leaderboardUpdated', (data) => {
+      console.log('Leaderboard updated:', data);
+      if (Array.isArray(data)) {
+        // Sort drivers by fastest lap time (null values last)
+        const sortedDrivers = [...data].sort((a, b) => {
+          // If no fastest lap, sort by current lap count
+          if (!a.fastestLap && !b.fastestLap) return b.currentLap - a.currentLap;
+          if (!a.fastestLap) return 1;
+          if (!b.fastestLap) return -1;
+          return parseFloat(a.fastestLap) - parseFloat(b.fastestLap);
+        });
+        
+        setDrivers(sortedDrivers);
+      }
     });
-
+    
+    // Listen for race mode updates
     socket.on('raceModeUpdate', (data) => {
-      setFlagMode(data.mode);
-       });
-
-    // Cleanup on unmount removes the listener when the component unmounts)
+      console.log('Race mode updated:', data);
+      if (data && data.mode) {
+        setFlagMode(data.mode);
+      }
+    });
+    
+    // Request initial leaderboard data
+    socket.emit('requestLeaderboard');
+    
+    // Cleanup on unmount
     return () => {
       socket.off('leaderboardUpdated');
-      socket.off('timerUpdate');
       socket.off('raceModeUpdate');
     };
   }, []);
-
-
-    //define flag color depending on mode
+  
+  // Define flag color based on mode
   const getFlagStyle = (mode) => {
     switch (mode) {
-     case 'Safe':
-       return { backgroundColor: 'green' };
-     case 'Hazard':
-       return { backgroundColor: 'yellow' };
-     case 'Danger':
-       return { backgroundColor: 'red' };
-     case 'Finish':
-       return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
-       backgroundSize: 'cover',
-       };
-     default:
-       return {};
-     }
-   }; 
-   console.log("Race Timer:", raceTime, formattedRaceTime);
+      case 'Safe':
+        return { backgroundColor: 'green' };
+      case 'Hazard':
+        return { backgroundColor: 'yellow' };
+      case 'Danger':
+        return { backgroundColor: 'red' };
+      case 'Finish':
+        return { 
+          backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)',
+          backgroundSize: 'cover',
+        };
+      default:
+        return {};
+    }
+  };
+  
   return (
-    <div>
+    <div className="leaderboard-container">
       <h1>Leaderboard</h1>
       
-       <div style={{ 
-          width: '50px', 
-          height: '30px',
-           ...getFlagStyle(flagMode), 
-        }}></div>{/* Display the Flag */ }
-      <p>Current Race Mode: {flagMode}</p>  
-
-      {/* Display the Race Timer */ }
-      <div className="timer">
-      <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
-        <strong>Race Timer: {formattedRaceTime} </strong>
-      {/*   {remainingTime > 0 ? `${remainingTime}s` : 'No Active Races'} */}
+      {/* Display the current race flag */}
+      <div className="flag-container">
+        <div 
+          className="flag" 
+          style={{ 
+            width: '60px', 
+            height: '40px',
+            ...getFlagStyle(flagMode), 
+          }}
+        />
+        <p className="flag-mode">Race Mode: {flagMode}</p>
       </div>
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Position</th>
-            <th>Car</th>
-            <th>Driver</th>
-            <th>Current lap</th>
-            <th>Fastest lap time (s)</th>
-          </tr>
-        </thead>        
-        <tbody>
-       {/* {drivers.map((driver, index) => (
-            <tr key={index}>
-              <td>{index + 1}</td>
-              <td>{driver.name}</td>
-              <td>{driver.car}</td>
-              <td>{driver.currentLap}</td>
-              <td>{driver.fastestLapTime.toFixed(2)}s</td> 
-           {currentRace.cars.map((car) => (
-            <tr key={car.number}>
-              <td>{index + 1}</td>
-              <td>{car.number}</td>
-              <td>{car.driver}</td>
-              <td>{car.lapTime}</td>
-              <td>{car.fastestLapTime.toFixed(2)}s</td> {  fastest lap time for each driver, rounded to 2 decimal places } 
+      
+      {/* Display the Race Timer */}
+      <div className="timer">
+        <strong>Race Timer: {formattedRaceTime}</strong>
+      </div>
+      
+      {/* Display the leaderboard table */}
+      {drivers.length > 0 ? (
+        <table className="leaderboard-table">
+          <thead>
+            <tr>
+              <th>Position</th>
+              <th>Car #</th>
+              <th>Driver</th>
+              <th>Laps</th>
+              <th>Fastest Lap</th>
             </tr>
-          ))}*/}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {drivers.map((driver, index) => (
+              <tr key={`${driver.car}-${driver.driver}`}>
+                <td>{index + 1}</td>
+                <td>{driver.car}</td>
+                <td>{driver.driver}</td>
+                <td>{driver.currentLap}</td>
+                <td>
+                  {driver.fastestLap ? `${driver.fastestLap}s` : '-'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="no-data">No race data available</p>
+      )}
     </div>
   );
 };
