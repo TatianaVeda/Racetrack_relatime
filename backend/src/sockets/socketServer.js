@@ -20,6 +20,7 @@ import {
 
 import { lapCompleted } from './raceControl.js';
 import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from '../utils/timer.js';
+import { getLeaderboard, attachSocketIO } from '../models/leaderboard.js';
 
 let ioInstance = null;
 let raceData = [];
@@ -51,6 +52,9 @@ export function initSocket(server) {
      },
     });    
     //console.log("Loaded races into WebSocket memory:", raceData);
+    // Attach the ioInstance to the leaderboard model
+    attachSocketIO(ioInstance);
+    
     raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());     
     //raceData = getAllRaceSessions();
     //console.log("Loaded races into WebSocket memory:", JSON.stringify(raceSessions, null, 2));
@@ -276,8 +280,8 @@ export function initSocket(server) {
    
     
     socket.on("requestLeaderboard", () => {
-        console.log("Leaderboard requested...");
-        socket.emit("leaderboardFetched", getLeaderboard());
+        const leaderboardData = getLeaderboard();
+        socket.emit("leaderboardUpdated", leaderboardData);
       });
 
     socket.on("raceEndedMessage", (data) => {
