@@ -239,10 +239,10 @@ const RaceControl = () => {
        { currentMode === 'Finish' && raceEnded && (  
           <div>
           <p>The race is finished.</p> 
-          {/*<button onClick={handleFinishRace}>Finish Race</button>*/}
-             <button onClick={() => { 
+          <button onClick={() => { handleFinishRace}}>Finish Race</button>
+            {/* <button onClick={() => { 
               handleFinishRace('Finish'); 
-                }}>Finish Race</button> 
+                }}>Finish Race</button> */}
             { nextRace && (
             <div>
                 <h3>Next Race Participants:</h3>

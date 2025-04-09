@@ -19,15 +19,17 @@ import {
   } from '../models/raceSessions.js';
 
 import { lapCompleted } from './raceControl.js';
-import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer } from '../utils/timer.js';
+import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer, } from '../utils/timer.js';
 
 let ioInstance = null;
 let raceData = [];
+let raceTimer = 0;
 let flagMode = null;
 let currentRace = null;
 let nextRace = null;
 let raceSessions = [];
 //let isRunning = false;
+let isLapRunning = false;
 let isRunning = currentRace && currentRace.status === "active";
 // Loading state on server start
 //loadRaceSessions();
@@ -66,8 +68,8 @@ export function initSocket(server) {
       socket.on("get-timer-status", () => {
         socket.emit("timer-update", {
           type: 'race',
-          //time: raceTimer, 
-          isRunning: true,
+          time: raceTimer, 
+          isRunning: isRunning,
         });
       }); 
 
@@ -93,11 +95,11 @@ export function initSocket(server) {
         console.log("Received startRace event. Checking currentRace...");
          ioInstance.emit("raceStarted", { message: "Race has started!" });
                 
-        if (!currentRace || currentRace.status === "completed" ) {  //"pending"
+        if (!currentRace  ) {  //|| currentRace.status === "completed""pending"
           //const validRace = raceSessions.find((race) => race.status === "pending");
           //if (validRace) { //
             //currentRace = setCurrentRace(validRace.id, 'Safe');
-            console.log("No currentRace set, defaulting to:", currentRace);
+            //console.log("No currentRace set, defaulting to:", currentRace);
             // } else {
              //currentRace = null;
              console.warn("No valid race found to set as currentRace.");
@@ -109,11 +111,12 @@ export function initSocket(server) {
            currentRace.status = "active";
            currentRace.isRunning = true;
          //}saveRaceSessions(); 
-        const raceDuration = 600;
+        const raceTimer = 600;
         console.log(`Race ${currentRace.id} started, emitting currentRaceUpdated:`, currentRace);
         ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
-        ioInstance.emit("timer-update", { type: "race", /* time: raceDuration, */ isRunning: true });
-        //startRaceTimer(ioInstance, raceDuration);
+        ioInstance.emit("timer-update", { type: "race",  time: raceTimer, isRunning: true });
+        startRaceTimer(ioInstance, raceTimer);
+        startLapTimer(ioInstance);
       });
          
     socket.on('raceFinished', () => {
@@ -147,7 +150,7 @@ export function initSocket(server) {
     socket.on("stopRace", () => {
         if (isRunning) { 
         stopRaceTimer(ioInstance);
-        isRunning = false;
+        //isRunning = false;
         ioInstance.emit("timer-update", {
           isLapRunning: false
         });    
@@ -283,17 +286,17 @@ export function initSocket(server) {
           console.warn(`Race ${raceId} is not active. Ignoring lap.`);
           return;
         }        
-      //startLapTimer(ioInstance);      
+        socket.on('lap-finished', () => {
+        isLapRunning = false;
+        ioInstance.emit('timer-update', { type: 'lap', isRunning: isLapRunning });
+      }); 
+      
       console.log("lapCompleted event received!", data);
       lapCompleted(ioInstance, raceId, car, driver, lapTime);
-      //stopLapTimer(ioInstance);
-    });
-      
-   /*  socket.on('lap-completed', () => {
+      stopLapTimer(ioInstance);
       console.log('Lap completed, stopping timer...');
-        stopLapTimer(ioInstance);
-        startLapTimer(ioInstance);
-      });  */
+      startLapTimer(ioInstance);
+      }); 
     
     socket.on("requestLeaderboard", () => {
         console.log("Leaderboard requested...");
@@ -318,6 +321,8 @@ export function initSocket(server) {
     socket.on('start-lap-timer', () => {
         console.log('Lap timer started');
         startLapTimer(ioInstance);
+        isLapRunning = true;
+        ioInstance.emit('timer-update', { type: 'lap', isRunning: isLapRunning });
       });
       
     socket.on('transitionToNextRace', () => {

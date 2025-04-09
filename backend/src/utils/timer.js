@@ -1,11 +1,11 @@
 //backend/src/models/timer.js
 import { initSocket, getSocketInstance } from '../sockets/socketServer.js';
 
-let raceTimer = 0;
+export let raceTimer = 0;
 let raceTimerInterval = null;
 let isRunning = false;
 
-let lapTimer = 0;
+export let lapTimer = 0;
 let lapTimerInterval = null;
 let isLapRunning = false;
 let lapTimes = []; // Store completed lap times
@@ -24,7 +24,7 @@ export const startRaceTimer = (ioInstance, raceDuration) => {
     raceTimerInterval = setInterval(() => {
       if (raceTimer > 0) {
         raceTimer--;
-        broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRunning);
+       // broadcastTimerUpdate(ioInstance, 'race', raceTimer, isRunning);
         ioInstance.emit("timer-update", {
           type: 'race',
           time: raceTimer,
@@ -33,7 +33,7 @@ export const startRaceTimer = (ioInstance, raceDuration) => {
        } else {
         clearInterval(raceTimerInterval);
         isRunning = false;
-        //broadcastTimerUpdate(ioInstance, 'race', 0, isRaceRunning); 
+        broadcastTimerUpdate(ioInstance, 'race', 0, isRunning); 
         //ioInstance.emit('race-finished');       
       }
     }, 1000);
@@ -81,6 +81,7 @@ export const stopLapTimer = (ioInstance) => {
     lapTimes.push(lapTimer);
     console.log(`Lap completed: ${lapTimer} seconds`);
     ioInstance.emit('lap-finished', lapTimer);
+    ioInstance.emit('lapCompleted', lapTimer);
 
     lapTimer = 0;
     broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);
@@ -89,8 +90,16 @@ export const stopLapTimer = (ioInstance) => {
 
 export const broadcastTimerUpdate = (ioInstance, type, time, isRunning) => {
     console.log(`Emitting ${type} timer update: ${time} (Running: ${isRunning})`);
-    ioInstance.emit('timer-update', { type, time, isRunning });
-};
+    ioInstance.emit('timer-update', { //standardaized the structure of the timer-update event
+      type: 'race' || 'lap',
+      time: raceTimer || lapTimer,
+      isRunning: isRunning || isLapRunning,
+     });
+  };
+
+
+
+
 /*race timer logic - start, stop, reset, update timer */
 /* 
 let timer = 0;

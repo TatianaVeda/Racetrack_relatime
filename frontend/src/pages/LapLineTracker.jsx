@@ -7,11 +7,11 @@ import useTimer from '../hooks/useTimer.js';
 console.log("LapLineTracker loaded");
 
 const LapLineTracker = () => { //isLapRunning
-    const { currentRace, nextRace, races } = useRaceUpdates();
+    const { currentRace, nextRace } = useRaceUpdates();
     const [laps, setLaps] = useState({}); //stored laps per car
-    //const [showButtons, setShowButtons] = useState(false); 
     const [isLapRunning, setIsLapRunning] = useState(false);
-    const { isRunning } = useTimer(currentRace);
+    const {raceTime, isRunning} = useTimer();
+    //const { isLapRunning, setIsLapRunning } = useTimer();//currentRace
 
     // Try to auto-set started race from status "started" or "active"
  /*     useEffect(() => {
@@ -33,19 +33,29 @@ const LapLineTracker = () => { //isLapRunning
       console.log("LapLineTracker isLapRunning updated:", isLapRunning);
   }, [currentRace, isLapRunning]);
 
-  
-    useEffect(() => {
-           
-     socket.on("timer-update", ({ type, isLapRunning }) => {
-       if (type === "race") {
-      setIsLapRunning(isLapRunning);
-      //setLaps({});
-      }
+
+    useEffect(() => {         
+     socket.on("timer-update", ({ type, time, isLapRunning }) => {
+   /*    if (type === "race") {
+        time(raceTime);  } else */
+     if (type === "lap") {
+        setIsLapRunning(isLapRunning);
+       }
     });
+    
+     socket.on("currentRaceUpdated", (currentRace) => {
+      console.log("Race update received:", currentRace);
+      if (currentRace?.status === 'completed') {
+        setIsLapRunning(false);
+        setLaps({});
+      } else if (currentRace?.status === 'active') {
+        setIsLapRunning(true);
+      }
+    }); 
 
     const handleRaceFinished = () => {
       console.log("Race finished, disabling lap buttons.");
-      setIsLapRunning(false);
+      isLapRunning(false);
       setLaps({});
    };
     const handleLeaderboardUpdated = (data) => {
@@ -60,15 +70,7 @@ const LapLineTracker = () => { //isLapRunning
         console.error("Expected leaderboard 'entries' array, received:", data);
         }
     };
-    socket.on("currentRaceUpdated", (race) => {
-      console.log("Race update received:", race);
-      if (race?.status === 'completed') {
-        setIsLapRunning(false);
-        setLaps({});
-      } else if (race?.status === 'active') {
-        setIsLapRunning(true);
-      }
-    }); 
+   
 
    // socket.on("initialRaceData", handleInitialRaceData);
     socket.emit("get-timer-status");
@@ -76,29 +78,24 @@ const LapLineTracker = () => { //isLapRunning
     socket.on("leaderboardUpdated", handleLeaderboardUpdated);
     
     return () => {
-      socket.off("timer-update", handleTimerUpdate);
+      
       socket.off("currentRaceUpdated");
       socket.off("raceFinished", handleRaceFinished);
       socket.off("leaderboardUpdated", handleLeaderboardUpdated);
+      socket.off("timer-update");
+
       };
-    }, []);
+    }, [currentRace]);
+
+  console.log("Race Time:", raceTime);
+  console.log("Is Running:", isRunning); 
     
-    const showLapButtons =
-    currentRace &&
-    ((currentRace.status === "active")) && //|| (currentRace.status === "pending")
-    isLapRunning; //&& isRunning
-    // &&currentRace.id !== nextRace?.id; 
-
-    console.log("showLapButtons:", showLapButtons);
-    console.log("currentRace:", currentRace);
-    console.log("isLapRunning:", isLapRunning); // except nextRace
-
     const handleLapCompleted = (carNumber, driver) => { //lap completed event
       if (!currentRace || !isLapRunning) {
         console.warn("Cannot complete lap: Race is not active or lap is not running.");
         return;
     }
-    // Блокируем кнопку на время отправки события
+    // block button for 500 ms to sent event
     setIsLapRunning(false);
 
         socket.emit('lapCompleted', {
@@ -113,9 +110,19 @@ const LapLineTracker = () => { //isLapRunning
             [carNumber]: (prev[carNumber] || 0) + 1,
         }));
       console.log(`Lap completed: Car ${carNumber} - Driver ${driver}`);
-    // Разблокируем кнопку через небольшой таймаут
+    // unblock button after 500 ms
     setTimeout(() => setIsLapRunning(true), 500);
     };
+    
+    const showLapButtons =
+    currentRace &&
+    ((currentRace.status === "active")) && //|| (currentRace.status === "pending")
+    isLapRunning; //&& isRunning
+    // &&currentRace.id !== nextRace?.id; 
+
+    console.log("showLapButtons:", showLapButtons);
+    console.log("currentRace:", currentRace);
+    console.log("isLapRunning:", isLapRunning); // except nextRace
 
  // UI before race starts
   if (!currentRace || currentRace.status !== "active") {
