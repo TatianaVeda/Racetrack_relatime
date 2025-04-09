@@ -98,17 +98,16 @@ function addRaceSession(sessionName) {
   }
   raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());  
   const maxId = raceSessions.reduce((max, session) => Math.max(max, session.id), 0);
-  const newId = maxId + 1;
-
-  const newSession = { // create a new session object
-    id: newId, // generate a unique ID
+  const newSession = {
+    id: maxId + 1,
     sessionName,
     cars: [],
-    status: 'pending',
+    status: "pending",
+    isRunning: false,
+    startTime: null,
+    endTime: null
   };
-
-  raceSessions.push(newSession); // add the new session to the array
-  emitEvent("raceAdded", newSession);
+  raceSessions.push(newSession);
   saveRaceSessions();
   return newSession;
 }  
@@ -153,39 +152,28 @@ function editRaceSession(raceId, updated) {
 
 // add/edit cars to race (bulk-assign)
 function assignCarsToDrivers(raceId, assignments) {
-  raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
-  const session = raceSessions.find((session) => session.id === Number(raceId));
-  if (!session) {
-    console.error('Race not found. Available IDs:', raceSessions.map((s) => s.id));
+  const race = raceSessions.find((r) => r.id === Number(raceId));
+  if (!race) {
     return { error: `Race ${raceId} not found.` };
   }
-  if (!session.cars) {session.cars = [];}
-   
-  for (const { carNumber, driver } of assignments) { 
-    if (session.cars.length >= 8) {
-      console.warn(`Cannot add more cars to race ${raceId}. Max limit reached.`);
-      return { error: 'Cannot add more than 8 cars.' };
-    }
-    if (!carNumber || !driver) {
-      console.warn('Skipping invalid assignment: missing carNumber', { carNumber, driver });
-      return;
-    }
-    if (session.cars.some(c => c.number === carNumber)) {
-      console.warn(`Car #${carNumber} already exists in race ${raceId}.`);
-      continue;
-    }
-    if (session.cars.some(c => c.driver === driver)) {
-        console.warn(`Driver ${driver} is already assignedto another car in race ${raceId}.`);
-      return { error: `Driver ${driver} is already assigned to another car.` };
-      }
-    //adding car to the session
-    session.cars.push({ number: carNumber, driver });
-    }
   
-  saveRaceSessions(); 
-  console.log('Updated race session:', JSON.stringify(session, null, 2));
-  emitEvent('raceUpdated', session);
-  return session;
+  // Clear existing cars
+  race.cars = [];
+  
+  // Add new assignments with initialized lap fields
+  assignments.forEach(({ car, driver }) => {
+    race.cars.push({
+      number: car,
+      driver: driver,
+      lapTime: null,
+      currentLap: 0,
+      lastLapTimestamp: null
+    });
+  });
+  
+  saveRaceSessions();
+  emitEvent('raceUpdated', race);
+  return race;
 }
  function setCurrentRace(raceId, mode = 'Safe') {
   const race = raceSessions.find((race) => Number(race.id) === Number(raceId));

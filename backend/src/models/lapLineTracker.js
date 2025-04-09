@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { getLeaderboard, updateLeaderboard, resetLeaderboard } from './leaderboard.js'; 
+import { getLeaderboard } from './leaderboard.js'; 
 import  { loadRaceSessions, getAllRaceSessions, raceSessions} from './raceSessions.js';  
 
 const __filename = fileURLToPath(import.meta.url);
@@ -34,23 +34,10 @@ function loadLaps() {
 
 function saveLaps() {
     try {
-        /* const existingData = fs.existsSync(lapsFilePath) ? JSON.parse(fs.readFileSync(lapsFilePath, "utf-8")) : [];
-        const mergedLaps = [...existingData, ...laps].filter((lap, index, self) =>
-            index === self.findIndex((t) => (
-                t.raceId === lap.raceId && t.driver === lap.driver && t.car === lap.car && t.timestamp === lap.timestamp
-            ))
-        );
         fs.writeFileSync(lapsFilePath, JSON.stringify(laps, null, 2));
     } catch (err) {
-        console.error('Error saving laps.json:', err.message);
-    } */
-        const existingData = JSON.parse(fs.readFileSync('laps.json', 'utf8')) || [];
-        if (!Array.isArray(existingData)) throw new Error("laps.json is not an array");
-        existingData.push(newLap);
-        fs.writeFileSync('laps.json', JSON.stringify(existingData, null, 2));
-      } catch (error) {
-        console.error("Error processing laps.json:", error.message);
-      }
+        console.error('Error saving laps data:', err.message);
+    }
 }
 
 function addLap(raceId, car, driver, lapTime) {
@@ -96,7 +83,6 @@ function addLap(raceId, car, driver, lapTime) {
     saveLaps();
     console.log("Saved lap data:", laps);
 
-    updateLeaderboard( car, driver, lapTime); 
     emitEvent("leaderboardUpdated", getLeaderboard());
     console.log("Leaderboard after update:", getLeaderboard());
     const ONE_HOUR = 60 * 60 * 1000; //clean up old laps older than 1 hour
@@ -119,7 +105,6 @@ function getLapsForRace(raceId) {
     laps.splice(0, laps.length, ...filteredLaps);
 
     saveLaps();
-    resetLeaderboard();
     return { message: `Removed ${initialLength - laps.length} laps for race ID ${raceId}.` };
 }
 export {

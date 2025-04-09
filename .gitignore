@@ -1,3 +1,4 @@
 node_modules/
 #.env
 tanja_prep/
+**/raceSessions.json
