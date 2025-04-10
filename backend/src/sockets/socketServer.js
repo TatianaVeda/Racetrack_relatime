@@ -30,7 +30,7 @@ let nextRace = null;
 let raceSessions = [];
 //let isRunning = false;
 let isLapRunning = false;
-let isRunning = currentRace && currentRace.status === "active";
+let isRunning = false; //currentRace && currentRace.status === "active";
 // Loading state on server start
 //loadRaceSessions();
 raceSessions.splice(0, raceSessions.length, ...loadRaceSessions());
@@ -138,6 +138,7 @@ export function initSocket(server) {
              sessionName: completedRace.sessionName,
              status: completedRace.status,
            });
+          currentRace = null; 
           const nextRace = transitionToNextRace();
           if (!nextRace) {
             //console.log("SOCKET: raceFinished triggered.Transitioned to next race:", nextRace.id);
@@ -264,13 +265,6 @@ export function initSocket(server) {
         ioInstance.emit("currentRaceUpdated", currentRace);
       }); 
         
-   /*  function handleLapCompleted(data) {
-        console.log("lapCompleted event received!", data);
-        lapCompleted(ioInstance, data.raceId, data.car, data.driver, data.lapTime);
-         } */
-        //socket.emit("lapCompleted", { status: "received" });
-         //socket.off("lapCompleted", handleLapCompleted);
-                
     socket.on('lapCompleted', (data) => {
         const { raceId, car, driver, lapTime } = data;
          if (!raceId) {

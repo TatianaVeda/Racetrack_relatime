@@ -199,7 +199,7 @@ const RaceControl = () => {
             <br></br>
           {/* current race info *//*  */}
           {console.log("Current Race Data:", currentRace)}
-          { currentRace ? (   
+          { currentRace && currentRace.status !== "completed" ? (   
                 <div>
                     <h3>Current Race: {currentRace.sessionName} </h3>
                     {currentRace.cars && currentRace.cars.length > 0 ? (

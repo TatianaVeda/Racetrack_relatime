@@ -1,7 +1,7 @@
 //backend/src/models/timer.js
 import { initSocket, getSocketInstance } from '../sockets/socketServer.js';
 
-export let raceTimer = 0;
+let raceTimer = 0;
 let raceTimerInterval = null;
 let isRunning = false;
 
@@ -81,7 +81,7 @@ export const stopLapTimer = (ioInstance) => {
     lapTimes.push(lapTimer);
     console.log(`Lap completed: ${lapTimer} seconds`);
     ioInstance.emit('lap-finished', lapTimer);
-    ioInstance.emit('lapCompleted', lapTimer);
+    //ioInstance.emit('lapCompleted', lapTimer);
 
     lapTimer = 0;
     broadcastTimerUpdate(ioInstance, 'lap', lapTimer, isLapRunning);
