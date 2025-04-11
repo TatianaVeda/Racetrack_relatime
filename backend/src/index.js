@@ -57,8 +57,8 @@ console.log("WebSocket initialized:", ioInstance ? "Ready" : "Not initialized");
 import { accessControl } from './middleware/accessControl.js';
 //import { lapCompleted } from './src/sockets/raceControl.js';
 //import { attachSocketIO as attachSocketIOLeaderboard } from './src/models/leaderboard.js';
-import { leaderboardRoutes } from './routes/leaderboard.js';
-import {lapLineTrackerRoutes} from './routes/lapLineTracker.js';
+//import { leaderboardRoutes } from './routes/leaderboard.js';
+//import {lapLineTrackerRoutes} from './routes/lapLineTracker.js';
 //import { updateRaceMode, getNextRace } from './models/raceSessions.js';
 
 
@@ -115,11 +115,10 @@ app.get('*', (req, res) => {
 //app.get('/', (req, res) => res.send('Welcome to Beachside Racetrack'));frontDeskRoutes
 app.use('/race/front-desk', accessControl(frontDeskKey)); //router
 app.use('/race/race-control', accessControl(raceControlKey));//createRaceControlRouter
-app.use('/leaderboard', leaderboardRoutes);
+//app.use('/leaderboard');
 app.use('/next-race', getNextRace);
-app.use('/race/lap-line-tracker', accessControl(lapLineTrackerKey), lapLineTrackerRoutes);
-app.use('/next-race', getNextRace);
-app.use('/race-flag', updateRaceMode );//updateRaceMode  
+app.use('/race/lap-line-tracker', accessControl(lapLineTrackerKey));
+app.use('/race-flag', updateRaceMode ); 
 
 
 const PORT = process.env.PORT || 8080;

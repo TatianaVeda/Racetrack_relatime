@@ -17,7 +17,11 @@ import {
   getNextRace, 
   transitionToNextRace,
   } from '../models/raceSessions.js';
-
+import { 
+    getLeaderboard, 
+    resetLeaderboard, 
+    updateLeaderboard 
+  } from '../models/leaderboard.js';
 import { lapCompleted } from './raceControl.js';
 import { startRaceTimer, startLapTimer, stopLapTimer, stopRaceTimer, } from '../utils/timer.js';
 
@@ -28,6 +32,7 @@ let flagMode = null;
 let currentRace = null;
 let nextRace = null;
 let raceSessions = [];
+let validRace = raceData[0];
 //let isRunning = false;
 let isLapRunning = false;
 let isRunning = false; //currentRace && currentRace.status === "active";
@@ -91,23 +96,23 @@ export function initSocket(server) {
         });   
     
     socket.on("startRace", () => {
-       const currentRace = getCurrentRace();
+  console.log("Starting race...");
+  currentRace = setCurrentRace(validRace.id, "Safe");
+  ioInstance.emit("currentRaceUpdated", currentRace); // Отправляем обновление текущей гонки
+  startRaceTimer(ioInstance, 600); // Запускаем таймер
+});
+
+socket.on("get-timer-status", () => {
+  socket.emit("timer-update", { type: "race", isRunning: isRunning });
+      /*  const currentRace = getCurrentRace();
         console.log("Received startRace event. Checking currentRace...");
          ioInstance.emit("raceStarted", { message: "Race has started!" });
                 
-        if (!currentRace  ) {  //|| currentRace.status === "completed""pending"
-          //const validRace = raceSessions.find((race) => race.status === "pending");
-          //if (validRace) { //
-            //currentRace = setCurrentRace(validRace.id, 'Safe');
-            //console.log("No currentRace set, defaulting to:", currentRace);
-            // } else {
-             //currentRace = null;
+        if (!currentRace  ) {
              console.warn("No valid race found to set as currentRace.");
              console.log("No pending race found during server initialization.");
              return;
             }                      
-          //}
-         //if (currentRace.status !== "active") { 
            currentRace.status = "active";
            currentRace.isRunning = true;
          //}saveRaceSessions(); 
@@ -116,7 +121,7 @@ export function initSocket(server) {
         ioInstance.emit("currentRaceUpdated", currentRace);// Emit the current race to all clients
         ioInstance.emit("timer-update", { type: "race",  time: raceTimer, isRunning: true });
         startRaceTimer(ioInstance, raceTimer);
-        startLapTimer(ioInstance);
+        startLapTimer(ioInstance); */
       });
          
     socket.on('raceFinished', () => {
@@ -257,7 +262,7 @@ export function initSocket(server) {
       ioInstance.emit("timer-update", {
         type: 'race', time: 0, isRunning: false });
       } 
-   });  
+    });  
 
     socket.on("updateCurrentRace", (race) => {
         currentRace = race;
@@ -327,8 +332,26 @@ export function initSocket(server) {
           return;
       } 
        // ioInstance.emit('nextRaceActivated', nextRace);       
-      });     
- 
+      });
+
+    socket.on("requestLeaderboard", () => {
+        console.log("Leaderboard requested...");
+        const leaderboard = getLeaderboard();
+        socket.emit("leaderboardFetched", leaderboard);
+      });
+      
+    socket.on("resetLeaderboard", () => {
+        console.log("Resetting leaderboard...");
+        resetLeaderboard();
+        ioInstance.emit("leaderboardUpdated", getLeaderboard());
+      });
+
+    socket.on("updateLeaderboard", (data) => {
+        const { car, driver, lapTime } = data;
+        console.log("Updating leaderboard with data:", data);
+        updateLeaderboard(car, driver, lapTime);
+        ioInstance.emit("leaderboardUpdated", getLeaderboard());
+      }); 
           
     socket.on("connect_error", (err) => {
         console.error(`Connection error: ${err.message}`);

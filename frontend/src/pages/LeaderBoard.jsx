@@ -3,7 +3,7 @@
 // Cars should be sorted in the current leading order (fastest lap time). 
 
 import React, { useEffect, useState } from 'react';
-//import { io } from 'socket.io-client';
+
 import socket from '../config/socket.js';
 import useRaceUpdates from '../hooks/useRaceUpdates.js';
 import useTimer from '../hooks/useTimer.js';
@@ -14,30 +14,20 @@ const Leaderboard = () => {
   const [assigments, setAssigments] = useState([]);
   const [drivers, setDrivers] = useState([]);
   const [flagMode, setFlagMode] = useState([]);
- // const { races, currentRace, nextRace } = useRaceUpdates();
-  //const [remainingTime, setRemainingTime] = useState(0);
-  
+   
   useEffect(() => {
     // listening for leaderboard updates
-     socket.on('leaderboardUpdated', (data) => {
+    socket.emit("requestLeaderboard");
 
-      consttransformedDrivers = data.laps.map((lap) => ({
-        car: lap.car,
-        name: lap.driver,
-        currentLap: lap.currentLap,
-        fastestLapTime: lap.fastestLap,
-        //remainingTime: calculateRemainingTime(lap),  // using helper function 
-      }));
+    socket.on("leaderboardFetched", (data) => {
+      console.log("Leaderboard fetched:", data);
+      setDrivers(data);
+    });
 
-     /*  const sortedCars = transformedCars.sort(
-        (a,b) => a.fastestLapTime - b.fastestLapTime
-      ); */
-      const sortedDrivers = transformedDrivers.sort(
-        (a,b) => a.fastestLapTime - b.fastestLapTime
-      );
-
-      setDrivers(sortedDrivers); //setCars(sortedCars);
-    }); 
+    socket.on("leaderboardUpdated", (data) => {
+      console.log("Leaderboard updated:", data);
+      setDrivers(data);
+    });
 
       socket.on('timerUpdate', (time) => {
       setRemainingTime(time); 
@@ -55,8 +45,7 @@ const Leaderboard = () => {
     };
   }, []);
 
-
-    //define flag color depending on mode
+  //define flag color depending on mode
   const getFlagStyle = (mode) => {
     switch (mode) {
      case 'Safe':
@@ -73,7 +62,7 @@ const Leaderboard = () => {
        return {};
      }
    }; 
-   console.log("Race Timer:", raceTime, formattedRaceTime);
+  
   return (
     <div>
       <h1>Leaderboard</h1>
@@ -84,8 +73,6 @@ const Leaderboard = () => {
            ...getFlagStyle(flagMode), 
         }}></div>{/* Display the Flag */ }
       <p>Current Race Mode: {flagMode}</p>  
-
-      {/* Display the Race Timer */ }
       <div className="timer">
       <p>{raceTime > 0 ? "Race ongoing" : 'No Active Races'}</p>
         <strong>Race Timer: {formattedRaceTime} </strong>
@@ -102,22 +89,23 @@ const Leaderboard = () => {
           </tr>
         </thead>        
         <tbody>
-       {/* {drivers.map((driver, index) => (
+     {/*   {drivers.map((driver, index) => (
             <tr key={index}>
               <td>{index + 1}</td>
               <td>{driver.name}</td>
               <td>{driver.car}</td>
               <td>{driver.currentLap}</td>
-              <td>{driver.fastestLapTime.toFixed(2)}s</td> 
-           {currentRace.cars.map((car) => (
-            <tr key={car.number}>
+              <td>{driver.fastestLapTime.toFixed(2)}s</td>  */}
+           
+          {currentRace.cars.map((car, index) => (
+            <tr key={index}>
               <td>{index + 1}</td>
               <td>{car.number}</td>
               <td>{car.driver}</td>
               <td>{car.lapTime}</td>
-              <td>{car.fastestLapTime.toFixed(2)}s</td> {  fastest lap time for each driver, rounded to 2 decimal places } 
+              <td>{car.fastestLapTime.toFixed(2)}s</td>
             </tr>
-          ))}*/}
+          ))}
         </tbody>
       </table>
     </div>

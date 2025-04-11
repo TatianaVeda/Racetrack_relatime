@@ -46,7 +46,6 @@ function loadLeaderboard() {
       console.error("Error saving leaderboard.json:", err.message);
   }
 }
-
 loadLeaderboard();
 
 function resetLeaderboard() {
@@ -54,6 +53,8 @@ function resetLeaderboard() {
     //emitEvent('leaderboardReset', leaderboard);    
     //return leaderboard;
     leaderboard = [];
+    console.log("Leaderboard reset.");
+    saveLeaderboard();
     try {
       fs.writeFileSync(leaderboardFile, JSON.stringify([], null, 2)); // 🔥 Clear leaderboard.json
       console.log("✅ Leaderboard reset and saved to file.");
@@ -85,7 +86,7 @@ function addLap(raceId, driver, car, lapTime) {
 
   return entry;
   }
- function updateLeaderboard(car, driver, lapTime) {
+function updateLeaderboard(car, driver, lapTime) {
     console.log(`Updating Leaderboard:`, { car, driver, lapTime });
     
     if (!Array.isArray(leaderboard)) {
@@ -97,22 +98,20 @@ function addLap(raceId, driver, car, lapTime) {
     const now = Date.now();
     const DUPLICATE_LAP_INTERVAL = 5000;
   
-    let entry = leaderboard.find(lap => lap.car === car && lap.driver === driver  );
+    let entry = leaderboard.find(lap => lap.car === car && lap.driver === driver);
   
     if (entry) {   
       console.log(`🔄 Updating existing entry for ${driver} in ${car}`);   
       if (entry.lastLapTimestamp && (now - entry.lastLapTimestamp) < DUPLICATE_LAP_INTERVAL) { // check if this lap is a duplicate
-        console.warn(`Duplicate lap detected within 5 seconds. Ignoring.`);
+        console.warn(`Duplicate lap detected. Ignoring.`);
           return;
-      }
-        
+      }        
         entry.lastLapTimestamp = now;
         entry.lapTimes.push(lapTime);
         entry.fastestLap = Math.min(entry.fastestLap, lapTime);
         entry.currentLap += 1;
     } else {
         console.log(`➕ Adding NEW driver ${driver} with ${car} to the leaderboard.`);
-          
       entry = {
           car,
           driver,
@@ -123,7 +122,7 @@ function addLap(raceId, driver, car, lapTime) {
         };
       leaderboard.push(entry);
     }
-  
+    leaderboard.sort((a, b) => a.fastestLap - b.fastestLap);
     console.log(`✅ Leaderboard (After Update):`, JSON.stringify(leaderboard, null, 2));
     saveLeaderboard();
     emitEvent('leaderboardUpdated', getLeaderboard());
@@ -132,10 +131,10 @@ function addLap(raceId, driver, car, lapTime) {
   function getLeaderboard() {
     console.log(`📢 Fetching Leaderboard...`);
   console.log(`📌 Raw Leaderboard:`, JSON.stringify(leaderboard, null, 2));
-  if (!Array.isArray(leaderboard)) {
+ /*  if (!Array.isArray(leaderboard)) {
     console.error("Leaderboard is not an array! Resetting...");
     leaderboard = [];
-  }
+  } */
   const filtered = leaderboard
         .filter(entry => entry.fastestLap !== undefined) // Avoid undefined values
         .sort((a, b) => Number(a.fastestLap) - Number(b.fastestLap)); // Sort by fastest lap time
