@@ -10,7 +10,7 @@ import AccessKeyPrompt from '../components/AccessKeyPrompt.jsx';
 
 const RaceControl = () => {
     const [accessKey, setAccessKey] = useState(localStorage.getItem("accessKey") || "");
-    const [setNextRace] = useState(null);
+    //const [setNextRace] = useState(null);
     const [flagMode, setFlagMode] = useState([]);
     const [currentMode, setCurrentMode] = useState('Safe'); // Default race mode
     //const [timer] = useState(600); //();
@@ -46,74 +46,21 @@ const RaceControl = () => {
   
   useEffect(() => {       
     // Listen for race mode updates from the server
-
     socket.on('raceModeUpdate', (data) => {
       console.log('Race mode updated:', data.mode);
       setFlagMode(data.mode);    
       setCurrentMode(data.mode);   
       });  
       
-   /* socket.on('currentRaceUpdated', (updated) => {
-      console.log("Current race updated:", updated);
-      setRaces((prevRaces) =>
-        prevRaces.map((race) =>
-          race.id === updated.id ? { ...race, status: updated.status } : race
-        )
-      );
-      setCurrentRace(updated || null);
-    }); 
-  
-    socket.on('nextRaceActivated', (race) => {
-      setNextRace(race);
-     }); 
-    socket.on("leaderboardUpdated", (data) => console.log("Leaderboard:", data));
-    
-    socket.on("raceCompleted", (data) => {
-      if (!data || !data.raceId) {
-        console.error("Invalid raceCompleted data:", data);
-        return;
-      }
-      console.log("Race completed:", data);
-      setRaces((prevRaces) => {
-        if (!Array.isArray(prevRaces)) {
-          console.error("Races is not an array:", prevRaces);
-          return prevRaces;
-        }
-        prevRaces.map((race) =>
-          race.id === data.raceId ? { ...race, status: 'completed' } : race
-        );
-    });
-      setRaceEnded(true); // Mark the race as ended
-    });  */
-  
-  return () => {
+   return () => {
       socket.off('raceModeUpdate'); // Cleanup on unmount
-      //socket.off('currentRaceUpdated'); 
-      //socket.off('nextRaceActivated');
-      socket.off("leaderboardUpdated");
+      //socket.off("leaderboardUpdated");
       //socket.off("raceCompleted");
       //socket.disconnect();
     };
    }, [ setCurrentMode]); 
       
-    //define flag color depending on mode
-   const getFlagStyle = (mode) => {
-    switch (mode) {
-     case 'Safe':
-       return { backgroundColor: 'green' };
-     case 'Hazard':
-       return { backgroundColor: 'yellow' };
-     case 'Danger':
-       return { backgroundColor: 'red' };
-     case 'Finish':
-       return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
-       backgroundSize: 'cover',
-       };
-     default:
-       return {};
-     }
-   }; 
-    
+       
    const updateRaceMode = (mode) => {
         console.log(`Race mode changed to: ${mode}`);
         socket.emit('changeRaceMode', mode); 
@@ -138,7 +85,6 @@ const RaceControl = () => {
       setCurrentMode("Safe");
       console.log("Race started!");
       //socket.emit('startTimer', 600);// 10 minutes (600 seconds)
-      
       socket.emit('start-timer', 600); // Emit the 'start-timer' event
       socket.emit('start-lap-timer'); // Start the lap timer
       console.log("DEBUG Current Race:", currentRace);
@@ -199,7 +145,7 @@ const RaceControl = () => {
             <br></br>
           {/* current race info *//*  */}
           {console.log("Current Race Data:", currentRace)}
-          { currentRace && currentRace.status !== "completed" ? (   
+               { currentRace && currentRace.status !== "completed" ? (   
                 <div>
                     <h3>Current Race: {currentRace.sessionName} </h3>
                     {currentRace.cars && currentRace.cars.length > 0 ? (
@@ -213,19 +159,20 @@ const RaceControl = () => {
                  ) : (
                   <p>No current race available</p>
                   )}
+                  </div>
+                     ) : (
+                     <p>No current race set</p>
+                      )}
             {/*</div> */}
-            {(!raceInProgress && !raceEnded) && (
-              <button onClick={() => {
-                startRace();
-                  }}>Start Race</button>      
-              /* <button onClick={startRace}>
+            {(!raceInProgress && !raceEnded && races.length > 0) && (
+               /*<button onClick={() => {
+                 startRace();
+                  }}>Start Race : {races.length > 0 ? races[0].sessionName : "No Race Available"}</button>*/      
+             <button onClick={startRace}>
                 Start Race: {races.length > 0 ? races[0].sessionName : "No Race Available"}
-               </button> */
+               </button> 
             )}         
-           </div>
-           ) : null}
-           
-            {/*  {currentMode !== 'Finish'  && (  */}
+          {/*  {currentMode !== 'Finish'  && (  */}
            {(raceInProgress && !raceEnded) && ( 
             <div>  
             <p>Manage the race modes in real-time:</p>
@@ -239,10 +186,9 @@ const RaceControl = () => {
        { currentMode === 'Finish' && raceEnded && (  
           <div>
           <p>The race is finished.</p> 
-          <button onClick={() => { handleFinishRace}}>Finish Race</button>
-            {/* <button onClick={() => { 
-              handleFinishRace('Finish'); 
-                }}>Finish Race</button> */}
+          {/*<button onClick={() => { handleFinishRace}}>Finish Race</button>*/}
+             <button onClick={() => 
+              handleFinishRace('Finish')}>Finish Race</button> 
             { nextRace && (
             <div>
                 <h3>Next Race Participants:</h3>
@@ -253,12 +199,31 @@ const RaceControl = () => {
                   </ul>
                 </div>                
               )}                            
-            {/*<button onClick={startNextRace}>Start Next Race</button>*/}
-             <button onClick={() => { startNextRace(); }}>
-               Start Next Race </button> 
+            <button onClick={startNextRace}>Start Next Race</button>
+             {/*<button onClick={() => { startNextRace(); }}>
+               Start Next Race </button> */}
             </div> 
           )} 
       </div>     
       );
-    };          
+    };   
+    
+    //define flag color depending on mode
+   const getFlagStyle = (mode) => {
+    switch (mode) {
+     case 'Safe':
+       return { backgroundColor: 'green' };
+     case 'Hazard':
+       return { backgroundColor: 'yellow' };
+     case 'Danger':
+       return { backgroundColor: 'red' };
+     case 'Finish':
+       return { backgroundImage: 'url(https://upload.wikimedia.org/wikipedia/commons/9/99/F1_chequered_flag.svg)', // link to the chequered flag
+       backgroundSize: 'cover',
+       };
+     default:
+       return {};
+     }
+   }; 
+
 export default RaceControl;

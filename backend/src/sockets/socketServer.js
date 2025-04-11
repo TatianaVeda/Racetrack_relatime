@@ -96,14 +96,24 @@ export function initSocket(server) {
         });   
     
     socket.on("startRace", () => {
-  console.log("Starting race...");
-  currentRace = setCurrentRace(validRace.id, "Safe");
-  ioInstance.emit("currentRaceUpdated", currentRace); // Отправляем обновление текущей гонки
-  startRaceTimer(ioInstance, 600); // Запускаем таймер
-});
+         console.log("Starting race...");
+         const availableRaces = getAllRaceSessions();
+         if (!availableRaces || availableRaces.length === 0) {
+           console.error("Error: No race available to start!");
+           return;
+         }
+         const validRace = availableRaces[0];
+         currentRace = setCurrentRace(validRace.id, "Safe");
+         if (!currentRace) {
+           console.error("Error: Failed to set the default race.");
+           return;
+         }
+         ioInstance.emit("currentRaceUpdated", currentRace); // Отправляем обновление текущей гонки
+         startRaceTimer(ioInstance, 600); // Запускаем таймер
+       });
 
-socket.on("get-timer-status", () => {
-  socket.emit("timer-update", { type: "race", isRunning: isRunning });
+    socket.on("get-timer-status", () => {
+       socket.emit("timer-update", { type: "race", isRunning: isRunning });
       /*  const currentRace = getCurrentRace();
         console.log("Received startRace event. Checking currentRace...");
          ioInstance.emit("raceStarted", { message: "Race has started!" });
