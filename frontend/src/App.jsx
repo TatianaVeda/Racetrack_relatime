@@ -17,13 +17,8 @@ function App() {
   } */
   return (
     <Router>
-       <div>
-        {races.map((race) => (
-          <div key={race.id}></div> //{...race.sessionName}
-        ))       
-        }
       <Routes>
-      <Route path="/" element={<HomePage />} />
+        <Route path="/" element={<HomePage races={races} />} />
         <Route path="/race/front-desk" element={<ProtectedRoute Component={FrontDesk} endpoint="/race/front-desk" />} />
         <Route path="/race/race-control" element={<ProtectedRoute Component={RaceControl} endpoint="/race/race-control" />} />
         <Route path="/race/lap-line-tracker" element={<ProtectedRoute Component={LapLineTracker} endpoint="/race/lap-line-tracker" />} />
@@ -32,7 +27,6 @@ function App() {
         <Route path="/race-countdown" element={<RaceCountdown />} />
         <Route path="/race-flag" element={<RaceFlag />} />
       </Routes>
-      </div>
     </Router>
   );
 }

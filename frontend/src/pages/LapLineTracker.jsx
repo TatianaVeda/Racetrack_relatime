@@ -40,13 +40,17 @@ const LapLineTracker = () => { //isLapRunning
           socket.emit('currentRaceUpdated', races[0]);
       }
     }, [races, currentRace]);
-    const handleLapCompleted = (carNumber, driver) => { //lap completed event
+    const handleLapCompleted = (carNumber, driver) => {
+        if (currentRace?.status !== 'active') {
+            console.log('Cannot record lap: Race is not active');
+            return;
+        }
         console.log(`Lap completed: Car ${carNumber} - Driver ${driver}`);
         socket.emit('lapCompleted', {
             raceId: currentRace.id,
             car: carNumber,
             driver,
-            lapTime: Date.now() //timestamp
+            lapTime: Date.now()
         });
         setLaps((prev) => ({
             ...prev,
@@ -65,16 +69,16 @@ const LapLineTracker = () => { //isLapRunning
                     <button
                         key={car.number}
                         onClick={() => handleLapCompleted(car.number, car.driver)}
-                        disabled={!currentRace} //disable button if no race
+                        disabled={currentRace.status !== 'active'}
                         style={{
                             fontSize: '20px',
                             padding: '20px',
-                            background: '#008CBA',
+                            background: currentRace.status === 'active' ? '#008CBA' : '#cccccc',
                             color: 'white',
                             border: 'none',
-                            cursor: 'pointer',
+                            cursor: currentRace.status === 'active' ? 'pointer' : 'not-allowed',
                             borderRadius: '10px',
-                            opacity: currentRace ? 1 : 0.5, //dim button if no race
+                            opacity: currentRace.status === 'active' ? 1 : 0.5,
                         }}
                     >
                         {`Car #${car.number} - ${car.driver}`}
