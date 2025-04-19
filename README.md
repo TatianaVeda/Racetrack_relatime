@@ -101,7 +101,7 @@ The server can be started in two modes:
    ```
    In development mode:
    - The race countdown timer runs for 1 minute (instead of 10 minutes in production)
-   - Frontend runs on Vite's development server (typically http://localhost:5173)
+   - Frontend runs on Vite's development server (typically http://localhost:300)
    - Backend runs on http://localhost:3001
    - Hot Module Replacement (HMR) is enabled for faster development
    - Useful for quick testing and development iterations
@@ -157,7 +157,7 @@ Once the server is running, access the application through the following URLs:
 
 - Development Mode:
   - Backend: http://localhost:3001/
-  - Frontend (Vite dev server): http://localhost:5173/
+  - Frontend (Vite dev server): http://localhost:3000/
 
 - Production Mode:
   - All interfaces: http://localhost:3001/
@@ -184,9 +184,7 @@ Once the server is running, access the application through the following URLs:
    - Race Control (Safety): `789`
    - Lap-line Tracker (Observer): `456`
 
-3. **Data Persistence**: If data seems to be lost after server restart, check that the `/backend/data` directory exists and is writable.
-
-4. **Missing Icons**: The application has been configured to work without icon files, so you can ignore any icon-related console warnings.
+3. **Missing Icons**: The application has been configured to work without icon files, so you can ignore any icon-related console warnings.
 
 ## User Guide
 
