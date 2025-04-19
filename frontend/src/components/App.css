@@ -1,0 +1,17 @@
+/* Base styling for the application */
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f4f4f4;
+}
+
+.App {
+  text-align: center;
+}
+
+/* Hide logo in manifest to prevent 404 errors */
+link[rel="apple-touch-icon"],
+link[rel="icon"] {
+  display: none;
+} 
