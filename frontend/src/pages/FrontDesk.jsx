@@ -366,17 +366,53 @@ const FrontDesk = ({ socket }) => {
                   <tbody>
                     {selectedSession.drivers.map((driver) => (
                       <tr key={driver.id}>
-                        <td>{driver.name}</td>
+                        <td>
+                          {editingDriver && editingDriver.id === driver.id ? (
+                            <input
+                              type="text"
+                              value={editingDriver.tempName}
+                              onChange={(e) => setEditingDriver({
+                                ...editingDriver,
+                                tempName: e.target.value
+                              })}
+                            />
+                          ) : (
+                            driver.name
+                          )}
+                        </td>
                         <td className="car-number">
                           {driver.carNumber ? `#${driver.carNumber}` : 'Not assigned'}
                         </td>
                         <td>
-                          <button 
-                            className="remove-btn"
-                            onClick={() => handleRemoveDriver(driver.id)}
-                          >
-                            Remove
-                          </button>
+                          {editingDriver && editingDriver.id === driver.id ? (
+                            <>
+                              <button 
+                                onClick={() => handleEditDriver(driver.id, { driverName: editingDriver.tempName })}
+                              >
+                                Save
+                              </button>
+                              <button 
+                                onClick={() => setEditingDriver(null)}
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <button 
+                                className="edit-btn"
+                                onClick={() => startEditing(driver)}
+                              >
+                                Edit
+                              </button>
+                              <button 
+                                className="remove-btn"
+                                onClick={() => handleRemoveDriver(driver.id)}
+                              >
+                                Remove
+                              </button>
+                            </>
+                          )}
                         </td>
                       </tr>
                     ))}
