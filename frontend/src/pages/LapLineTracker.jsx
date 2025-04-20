@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getSocket, connectAsPublic } from '../config/socket';
+import { getSocket } from '../config/socket';
 
 const LapLineTracker = ({ socket }) => {
   const [currentRace, setCurrentRace] = useState(null);

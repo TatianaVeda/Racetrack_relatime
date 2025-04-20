@@ -101,7 +101,7 @@ The server can be started in two modes:
    ```
    In development mode:
    - The race countdown timer runs for 1 minute (instead of 10 minutes in production)
-   - Frontend runs on Vite's development server (typically http://localhost:300)
+   - Frontend runs on Vite's development server (typically http://localhost:3000)
    - Backend runs on http://localhost:3001
    - Hot Module Replacement (HMR) is enabled for faster development
    - Useful for quick testing and development iterations

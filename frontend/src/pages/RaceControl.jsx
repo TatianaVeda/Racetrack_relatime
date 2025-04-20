@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getSocket, connectAsPublic } from '../config/socket';
+import { getSocket } from '../config/socket';
 import { useRaceUpdates, startRace, changeRaceMode, endRaceSession } from '../hooks/useRaceUpdates';
 import TimerDisplay from '../components/TimerDisplay';
 

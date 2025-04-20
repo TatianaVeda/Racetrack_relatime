@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { connectAsPublic, getSocket } from '../config/socket';
+import { connectAsPublic } from '../config/socket';
 import { useRaceUpdates } from '../hooks/useRaceUpdates';
 import { useTimer } from '../hooks/useTimer';
 
