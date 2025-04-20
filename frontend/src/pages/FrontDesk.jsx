@@ -162,6 +162,12 @@ const FrontDesk = ({ socket }) => {
   const handleAddDriver = (e) => {
     e.preventDefault();
     if (!newDriverName.trim() || !selectedSessionId) return;
+
+    if (selectedSession.drivers.length >= 8) {
+      setError("Maximum of 8 drivers per session reached");
+      setTimeout(() => setError(null), 3000);
+      return;
+    }
     
     const socketToUse = getSocketInstance();
     if (!socketToUse) return;
@@ -324,8 +330,16 @@ const FrontDesk = ({ socket }) => {
                   onChange={(e) => setNewDriverName(e.target.value)}
                   placeholder="Driver Name"
                   required
+                  disabled={selectedSession.drivers.length >= 8}
                 />
-                <button type="submit">Add Driver</button>
+                <button type="submit"
+                disabled={selectedSession.drivers.length >= 8}
+                >Add Driver</button>
+                  {selectedSession.drivers.length >= 8 && (
+                    <div className="limit-message">
+                      Maximum drivers reached (8)
+                    </div>
+                  )}
               </form>
 
               <form onSubmit={handleAssignCar} className="assign-car-form">
