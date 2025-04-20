@@ -1,18 +1,1 @@
-[
-  {
-    "carNumber": 3,
-    "driverName": "b",
-    "id": "1745140886805",
-    "currentLap": 0,
-    "fastestLap": null,
-    "lastLapTime": null
-  },
-  {
-    "carNumber": 7,
-    "driverName": "bb",
-    "id": "1745140896430",
-    "currentLap": 0,
-    "fastestLap": null,
-    "lastLapTime": null
-  }
-]
+[]

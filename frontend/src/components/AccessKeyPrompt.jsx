@@ -49,22 +49,10 @@ const AccessKeyPrompt = ({ role, onAuthenticated }) => {
     }
   };
 
-  // For debugging - hard-coded keys based on role
-  const getHintKey = () => {
-    switch(role) {
-      case 'receptionist': return '123';
-      case 'observer': return '456';
-      case 'safety': return '789';
-      default: return '';
-    }
-  };
-
   return (
     <div className="access-key-prompt">
       <h2>Enter Access Key for {role}</h2>
-      <p>This interface requires authentication.</p>
-      <p className="hint"><small>Hint: Use "{getHintKey()}" for this demo</small></p>
-      
+      <p>This interface requires authentication.</p>      
       <form onSubmit={handleSubmit}>
         <div className="form-group">
           <label htmlFor="accessKey">Access Key:</label>
