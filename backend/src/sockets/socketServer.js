@@ -59,7 +59,11 @@ export const setupSocketServer = async (io, raceDuration) => {
     }
 
     // If we get here, authentication failed
-    return next(new Error('Authentication failed'));
+    // Add a 500ms delay before responding with auth failure
+    console.log(`Authentication failed for role: ${role}`);
+    setTimeout(() => {
+      next(new Error('Authentication failed'));
+    }, 500);
   });
 
   // Handle socket connections
