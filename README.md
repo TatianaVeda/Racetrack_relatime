@@ -260,33 +260,6 @@ All public displays include a "Fullscreen" button for optimal viewing on large s
 - The frontend is built with React and uses React Router for navigation.
 - Authentication is implemented using access keys stored in environment variables.
 
-## Communication flow in the project
-### Socket Event Communication Flow
-
-| Event                          | Emitted By        | Listened By       | Purpose                             |
-|--------------------------------|-------------------|-------------------|-------------------------------------|
-| init                           | Server            | All Components    | Sends initial application state     |
-| request:init                   | Client Components | Server            | Requests fresh initial state        |
-| race:start                     | RaceControl       | Server            | Starts a race                       |
-| race:started                   | Server            | All Components    | Notifies race has started           |
-| race:mode-change               | RaceControl       | Server            | Changes race safety mode            |
-| race:mode-change (broadcast)   | Server            | All Components    | Updates all clients with new mode   |
-| race:end-session               | RaceControl       | Server            | Ends current race                   |
-| race:session-ended             | Server            | All Components    | Notifies race has ended             |
-| lap:record                     | LapLineTracker    | Server            | Records a lap time                  |
-| lap:recorded                   | Server            | LapLineTracker    | Confirms lap was recorded           |
-| leaderboard:update             | Server            | LeaderBoard       | Updates lap times                   |
-| sessions:add                   | FrontDesk         | Server            | Adds a new race session             |
-| sessions:remove                | FrontDesk         | Server            | Removes a race session              |
-| sessions:add-driver            | FrontDesk         | Server            | Adds a driver to a session          |
-| sessions:remove-driver         | FrontDesk         | Server            | Removes a driver from a session     |
-| sessions:edit-driver           | FrontDesk         | Server            | Edits driver details                |
-| sessions:update                | Server            | Components        | Updates session data                |
-| timer:update                   | Server            | Components        | Updates race timer                  |
-| notification                   | Server            | Components        | Displays notifications              |
-| error                          | Server            | Components        | Handles errors                      |
-
-
 ## License
 
 This project is licensed under the MIT License. 
