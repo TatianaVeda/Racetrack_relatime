@@ -17,7 +17,16 @@ export class RaceSessions {
   // Initialize race sessions
   async init() {
     try {
-      await this.loadSessions();
+      // Ensure data directory exists
+      await fs.mkdir(dataDir, { recursive: true });
+      
+      // Try to load saved state
+      const loaded = await this.loadState();
+      
+      if (!loaded) {
+        console.log('No saved race sessions state found, loading from sessions file');
+        await this.loadSessions();
+      }
     } catch (error) {
       console.error('Error initializing race sessions:', error);
       this.sessions = [];
@@ -223,5 +232,47 @@ export class RaceSessions {
     this.currentSession = null;
     this.saveSessions();
     return { success: true };
+  }
+
+  // Save RaceSessions model state
+  async saveState() {
+    try {
+      // Ensure data directory exists
+      await fs.mkdir(dataDir, { recursive: true });
+      
+      const state = {
+        sessions: this.sessions,
+        currentSession: this.currentSession,
+        timestamp: Date.now()
+      };
+      
+      await fs.writeFile(raceSessionsPath, JSON.stringify(state, null, 2));
+      console.log(`Race sessions state saved to ${raceSessionsPath}`);
+      return true;
+    } catch (error) {
+      console.error('Error saving race sessions state:', error);
+      return false;
+    }
+  }
+  
+  // Load RaceSessions model state
+  async loadState() {
+    try {
+      const exists = await fs.access(raceSessionsPath).then(() => true).catch(() => false);
+      if (exists) {
+        const data = await fs.readFile(raceSessionsPath, 'utf8');
+        const state = JSON.parse(data);
+        
+        this.sessions = state.sessions || [];
+        this.currentSession = state.currentSession;
+        
+        console.log(`Race sessions state loaded from ${raceSessionsPath}`);
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Error loading race sessions state:', error);
+      return false;
+    }
   }
 } 

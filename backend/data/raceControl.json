@@ -1,7 +1,11 @@
 {
-  "inProgress": true,
-  "mode": "Safe",
-  "startTime": 1745083299939,
-  "endTime": 1745083359939,
-  "remainingTime": 60
+  "raceStatus": {
+    "inProgress": false,
+    "mode": "Danger",
+    "startTime": 1745335142122,
+    "endTime": 1745335484260,
+    "remainingTime": 60,
+    "interval": null
+  },
+  "timestamp": 1745335605437
 }

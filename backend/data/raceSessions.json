@@ -1,1 +1,23 @@
-[]
+{
+  "sessions": [
+    {
+      "id": "1745335489298",
+      "name": "55555557777",
+      "drivers": [
+        {
+          "id": "1745335492335",
+          "name": "77777",
+          "carNumber": 1
+        },
+        {
+          "id": "1745335507408",
+          "name": "777",
+          "carNumber": 2
+        }
+      ],
+      "status": "upcoming"
+    }
+  ],
+  "currentSession": null,
+  "timestamp": 1745335605434
+}

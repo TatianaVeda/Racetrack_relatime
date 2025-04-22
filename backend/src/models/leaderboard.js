@@ -18,7 +18,14 @@ export class Leaderboard {
     try {
       // Ensure data directory exists
       await fs.mkdir(dataDir, { recursive: true });
-      await this.loadLeaderboard();
+      
+      // Try to load saved state
+      const loaded = await this.loadState();
+      
+      if (!loaded) {
+        console.log('No saved leaderboard state found, loading from leaderboard file');
+        await this.loadLeaderboard();
+      }
     } catch (error) {
       console.error('Error initializing leaderboard:', error);
       this.leaderboard = [];
@@ -83,5 +90,45 @@ export class Leaderboard {
     this.leaderboard = [];
     this.saveLeaderboard();
     return this.leaderboard;
+  }
+
+  // Save Leaderboard model state
+  async saveState() {
+    try {
+      // Ensure data directory exists
+      await fs.mkdir(dataDir, { recursive: true });
+      
+      const state = {
+        leaderboard: this.leaderboard,
+        timestamp: Date.now()
+      };
+      
+      await fs.writeFile(leaderboardPath, JSON.stringify(state, null, 2));
+      console.log(`Leaderboard state saved to ${leaderboardPath}`);
+      return true;
+    } catch (error) {
+      console.error('Error saving leaderboard state:', error);
+      return false;
+    }
+  }
+  
+  // Load Leaderboard model state
+  async loadState() {
+    try {
+      const exists = await fs.access(leaderboardPath).then(() => true).catch(() => false);
+      if (exists) {
+        const data = await fs.readFile(leaderboardPath, 'utf8');
+        const state = JSON.parse(data);
+        
+        this.leaderboard = state.leaderboard || [];
+        
+        console.log(`Leaderboard state loaded from ${leaderboardPath}`);
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Error loading leaderboard state:', error);
+      return false;
+    }
   }
 } 

@@ -56,6 +56,11 @@ export class Timer {
     this.isRunning = true;
     this.endTime = Date.now() + (this.remaining * 1000);
 
+    // Call onTick immediately to update UI
+    if (this.onTick) {
+      this.onTick(this.remaining);
+    }
+
     this.interval = setInterval(() => {
       this.tick();
     }, 1000);
@@ -96,6 +101,17 @@ export class Timer {
       }
     }
 
+    return this.remaining;
+  }
+
+  // Add method to Timer class
+  setRemaining(seconds) {
+    this.remaining = seconds;
+    this.endTime = Date.now() + (seconds * 1000);
+    
+    if (this.onTick) {
+      this.onTick(this.remaining);
+    }
     return this.remaining;
   }
 

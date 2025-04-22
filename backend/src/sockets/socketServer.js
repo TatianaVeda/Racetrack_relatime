@@ -14,6 +14,7 @@ export const setupSocketServer = async (io, raceDuration) => {
   const leaderboard = new Leaderboard();
 
   // Initialize data from persistent storage
+  await raceControl.init();
   await raceSessions.init();
   await lapLineTracker.init();
   await leaderboard.init();
@@ -67,7 +68,7 @@ export const setupSocketServer = async (io, raceDuration) => {
   });
 
   // Handle socket connections
-  io.on('connection', (socket) => {
+  io.on('connection', async (socket) => {
     console.log(`Socket connected: ${socket.id}, Role: ${socket.role}`);
 
     // Send initial state to the client
@@ -81,8 +82,24 @@ export const setupSocketServer = async (io, raceDuration) => {
 
     // Add these right before socket.emit('init', initialState);
     console.log('Preparing to send initial state to client');
-    //console.log('Initial state:', JSON.stringify(initialState, null, 2));
     socket.emit('init', initialState);
+    
+    // Send timer state to client on connection
+    if (timer.isActive()) {
+      const remaining = timer.getRemaining();
+      console.log(`Sending active timer state to new client: ${remaining}s remaining`);
+      socket.emit('timer:update', { 
+        remaining: remaining,
+        isRunning: true
+      });
+    } else {
+      // Even if timer is not active, send its current state for consistency
+      console.log('Sending inactive timer state to new client');
+      socket.emit('timer:update', { 
+        remaining: timer.getRemaining(),
+        isRunning: false
+      });
+    }
 
     // Handle request for initial state
     socket.on('request:init', () => {
@@ -146,7 +163,9 @@ export const setupSocketServer = async (io, raceDuration) => {
 
           console.log('Starting lap tracker with drivers:', driversWithRequiredFields);
           
-          const lapTrackerResult = lapLineTracker.startRace(driversWithRequiredFields);
+          // Set lap tracker race in progress flag and start race
+          lapLineTracker.raceInProgress = true; 
+          lapLineTracker.startRace(driversWithRequiredFields);
           
           // Log the race status
           console.log('Current race status:', result.status);
@@ -167,6 +186,18 @@ export const setupSocketServer = async (io, raceDuration) => {
           // Start the timer
           timer.start();
           console.log('Race timer started');
+          
+          // Make sure all state is saved after race start
+          Promise.all([
+            raceControl.saveState(),
+            lapLineTracker.saveState(),
+            leaderboard.saveState(),
+            raceSessions.saveState()
+          ]).then(() => {
+            console.log('All race states saved after race start');
+          }).catch(error => {
+            console.error('Error saving race states:', error);
+          });
           
           // Broadcast the race status and session to all clients
           const updateData = {
@@ -201,6 +232,19 @@ export const setupSocketServer = async (io, raceDuration) => {
         if (data.mode === 'Finish') {
           console.log('Race mode changed to Finish, pausing timer');
           timer.pause();
+          
+          // Update lap line tracker to mark race as not in progress
+          lapLineTracker.raceInProgress = false;
+          
+          // Save updated state
+          Promise.all([
+            raceControl.saveState(),
+            lapLineTracker.saveState()
+          ]).then(() => {
+            console.log('Race states saved after changing to Finish mode');
+          }).catch(error => {
+            console.error('Error saving race states:', error);
+          });
         }
         
         io.emit('race:mode-change', result.status);

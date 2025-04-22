@@ -6,6 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const dataDir = path.join(__dirname, '../../data');
 const leaderboardPath = path.join(dataDir, 'leaderboard.json');
+const lapLineStatePath = path.join(dataDir, 'lapLineState.json');
 
 // Lap Line Tracker Model
 export class LapLineTracker {
@@ -20,7 +21,14 @@ export class LapLineTracker {
     try {
       // Ensure data directory exists
       await fs.mkdir(dataDir, { recursive: true });
-      await this.loadLeaderboard();
+      
+      // Try to load saved state
+      const loaded = await this.loadState();
+      
+      if (!loaded) {
+        console.log('No saved lap tracker state found, loading from leaderboard file');
+        await this.loadLeaderboard();
+      }
     } catch (error) {
       console.error('Error initializing lap line tracker:', error);
       // Start with empty leaderboard if file doesn't exist or has errors
@@ -31,8 +39,19 @@ export class LapLineTracker {
   // Load leaderboard data from file
   async loadLeaderboard() {
     try {
-      const data = await fs.readFile(leaderboardPath, 'utf8');
-      this.leaderboard = JSON.parse(data);
+      // Try to load from lap line state file first
+      const lapLineExists = await fs.access(lapLineStatePath).then(() => true).catch(() => false);
+      if (lapLineExists) {
+        console.log(`Loading lap tracker data from ${lapLineStatePath}`);
+        const data = await fs.readFile(lapLineStatePath, 'utf8');
+        const state = JSON.parse(data);
+        this.leaderboard = state.leaderboard || [];
+      } else {
+        // Fall back to leaderboard file for backward compatibility
+        console.log(`Lap line state file not found, trying leaderboard file ${leaderboardPath}`);
+        const data = await fs.readFile(leaderboardPath, 'utf8');
+        this.leaderboard = JSON.parse(data);
+      }
       
       // Ensure leaderboard is an array
       if (!Array.isArray(this.leaderboard)) {
@@ -48,14 +67,12 @@ export class LapLineTracker {
   // Save leaderboard data to file
   async saveLeaderboard() {
     try {
-      // Ensure data directory exists
-      await fs.mkdir(dataDir, { recursive: true });
-      
-      // Make sure we're saving valid data
-      const dataToSave = JSON.stringify(this.leaderboard || [], null, 2);
-      await fs.writeFile(leaderboardPath, dataToSave, 'utf8');
+      // Save to lap line state file instead of leaderboard file to avoid conflicts
+      await this.saveState();
+      return true;
     } catch (error) {
       console.error('Error saving leaderboard:', error);
+      return false;
     }
   }
 
@@ -179,5 +196,49 @@ export class LapLineTracker {
     this.raceInProgress = false;
     this.startTime = null;
     return this.leaderboard;
+  }
+  
+  // Save LapLineTracker model state
+  async saveState() {
+    try {
+      // Ensure data directory exists
+      await fs.mkdir(dataDir, { recursive: true });
+      
+      const state = {
+        leaderboard: this.leaderboard,
+        raceInProgress: this.raceInProgress,
+        startTime: this.startTime,
+        timestamp: Date.now()
+      };
+      
+      await fs.writeFile(lapLineStatePath, JSON.stringify(state, null, 2));
+      console.log(`Lap tracker state saved to ${lapLineStatePath}`);
+      return true;
+    } catch (error) {
+      console.error('Error saving lap tracker state:', error);
+      return false;
+    }
+  }
+  
+  // Load LapLineTracker model state
+  async loadState() {
+    try {
+      const exists = await fs.access(lapLineStatePath).then(() => true).catch(() => false);
+      if (exists) {
+        const data = await fs.readFile(lapLineStatePath, 'utf8');
+        const state = JSON.parse(data);
+        
+        this.leaderboard = state.leaderboard || [];
+        this.raceInProgress = state.raceInProgress || false;
+        this.startTime = state.startTime;
+        
+        console.log(`Lap tracker state loaded from ${lapLineStatePath}`);
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('Error loading lap tracker state:', error);
+      return false;
+    }
   }
 } 
