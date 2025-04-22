@@ -1,10 +1,10 @@
 {
-  "remainingSeconds": 60,
-  "percentRemaining": 100,
+  "remainingSeconds": 49,
+  "percentRemaining": 81.66666666666667,
   "isRunning": false,
-  "timestamp": 1745335605431,
-  "exactStopTime": 1745335605431,
+  "timestamp": 1745337986828,
+  "exactStopTime": 1745337986828,
   "totalDuration": 60,
-  "raceMode": "Danger",
-  "raceInProgress": false
+  "raceMode": "Finish",
+  "raceInProgress": true
 }

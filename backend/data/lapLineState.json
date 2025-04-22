@@ -1,42 +1,24 @@
 {
   "leaderboard": [
     {
-      "carNumber": 1,
-      "driverName": "444",
-      "currentLap": 4,
-      "fastestLap": 0.187,
-      "lastLapTime": 0.206,
-      "lapTimes": [
-        5.282,
-        0.187,
-        1.796,
-        0.206
-      ],
-      "lastLapTimeRaw": 0.206,
-      "lastLapTimeFormatted": "0.206s",
-      "lastLapStart": 1745335149595,
-      "fastestLapFormatted": "0.187s"
-    },
-    {
       "carNumber": 2,
-      "driverName": "44444444",
-      "currentLap": 4,
-      "fastestLap": 0.205,
-      "lastLapTime": 0.434,
-      "lapTimes": [
-        5.862,
-        0.377,
-        0.205,
-        0.434
-      ],
-      "lastLapTimeRaw": 0.434,
-      "lastLapTimeFormatted": "0.434s",
-      "lastLapStart": 1745335149002,
-      "fastestLapFormatted": "0.205s"
+      "driverName": "22222222",
+      "currentLap": 0,
+      "fastestLap": null,
+      "lastLapTime": null,
+      "lapTimes": []
     },
     {
       "carNumber": 3,
-      "driverName": "444444555",
+      "driverName": "33333333",
+      "currentLap": 0,
+      "fastestLap": null,
+      "lastLapTime": null,
+      "lapTimes": []
+    },
+    {
+      "carNumber": 4,
+      "driverName": "44444444444",
       "currentLap": 0,
       "fastestLap": null,
       "lastLapTime": null,
@@ -44,6 +26,6 @@
     }
   ],
   "raceInProgress": false,
-  "startTime": 1745335142124,
-  "timestamp": 1745335605434
+  "startTime": 1745337772215,
+  "timestamp": 1745337986831
 }

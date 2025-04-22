@@ -1,23 +1,26 @@
 {
-  "sessions": [
-    {
-      "id": "1745335489298",
-      "name": "55555557777",
-      "drivers": [
-        {
-          "id": "1745335492335",
-          "name": "77777",
-          "carNumber": 1
-        },
-        {
-          "id": "1745335507408",
-          "name": "777",
-          "carNumber": 2
-        }
-      ],
-      "status": "upcoming"
-    }
-  ],
-  "currentSession": null,
-  "timestamp": 1745335605434
+  "sessions": [],
+  "currentSession": {
+    "id": "1745337744984",
+    "name": "111111111111",
+    "drivers": [
+      {
+        "id": "1745337747832",
+        "name": "22222222",
+        "carNumber": 2
+      },
+      {
+        "id": "1745337751066",
+        "name": "33333333",
+        "carNumber": 3
+      },
+      {
+        "id": "1745337753248",
+        "name": "44444444444",
+        "carNumber": 4
+      }
+    ],
+    "status": "in-progress"
+  },
+  "timestamp": 1745337986830
 }
