@@ -1,5 +1,8 @@
 # Racetrack Information System
 
+![raceTrack](https://github.com/user-attachments/assets/a15681bd-d406-435c-afa9-18497771b9e5)
+
+
 A real-time information system for Beachside Racetrack to manage races and inform spectators.
 
 ## Features
@@ -261,5 +264,6 @@ All public displays include a "Fullscreen" button for optimal viewing on large s
 - Authentication is implemented using access keys stored in environment variables.
 
 ## License
+
 
 This project is licensed under the MIT License. 
